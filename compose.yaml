@@ -9,23 +9,35 @@ services:
       - "3307:3306"
     restart: always
     environment:
-      MYSQL_ROOT_PASSWORD: pass007
-      MYSQL_DATABASE: px-um-db
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD} # from .env
+      MYSQL_DATABASE: ${MYSQL_DATABASE} # from .env
     networks:
       - net
     volumes:
-      - database:/var/lib/mysql
+      - mysql-data:/var/lib/mysql
 
+  backend:
+    image: bitnami/java:21.0.5-11-debian-12-r4
+    ports:
+      - "8081:8080"
+    networks:
+      - net
+    volumes:
+      - ./backend:/spring-app
+    working_dir: /spring-app
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/${MYSQL_DATABASE} # from .env
+      SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME} # from .env
+      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD} # from .env
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    command: >
+      bash -c "./mvnw spring-boot:run"
+    depends_on:
+      - db
 
 networks:
   net:
     driver: bridge
 
-
 volumes:
-  database:
-    driver: local
-    driver_opts:
-      type: none
-      device: ./database # important
-      o: bind
+  mysql-data: 
