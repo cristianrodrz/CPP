@@ -26,11 +26,10 @@ services:
     working_dir: /spring-app
     environment:
       SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/${MYSQL_DATABASE} # from .env
-      SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME} # from .env
-      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD} # from .env
+      SPRING_DATASOURCE_USERNAME: root # from .env
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD} # from .env
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
-    command: >
-      bash -c "./mvnw spring-boot:run && tail -f /dev/null"
+    command: bash -c "./mvnw spring-boot:run && tail -f /dev/null"
     depends_on:
       - db
 
@@ -39,4 +38,4 @@ networks:
     driver: bridge
 
 volumes:
-  mysql-data: 
+  mysql-data:
