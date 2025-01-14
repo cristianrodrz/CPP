@@ -1,4 +1,3 @@
-version: '2.31.0'
 name: px-um
 
 services: 
@@ -31,7 +30,7 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD} # from .env
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
     command: >
-      bash -c "./mvnw spring-boot:run"
+      bash -c "./mvnw spring-boot:run && tail -f /dev/null"
     depends_on:
       - db
 
