@@ -1,6 +1,9 @@
 # database folder
 database/
 
+# env
+.env
+
 # Compiled class files
 *.class
 
@@ -38,10 +41,7 @@ spring.log
 .DS_Store
 Thumbs.db
 
-
-
-
-## spring initializr gitignore 
+## from spring initializr gitignore 
 
 HELP.md
 .gradle
@@ -81,5 +81,35 @@ out/
 ### VS Code ###
 .vscode/
 
-# env
-.env
+### from vite ###
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+.DS_Store
+dist
+dist-ssr
+coverage
+*.local
+
+/cypress/videos/
+/cypress/screenshots/
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+*.tsbuildinfo
