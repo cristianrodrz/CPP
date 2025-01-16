@@ -29,8 +29,7 @@
     methods: {
       async CheckConnection() {
         try {
-          const response = await fetch('http://184.107.4.32:8081/api/spring-test'); // server
-          // const response = await fetch('http://184.107.4.32:8081/api/spring-test'); // local dev
+          const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/spring-test`);
           if (!response.ok) {
             throw new Error('!ok');
           }
