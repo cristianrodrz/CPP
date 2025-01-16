@@ -52,7 +52,7 @@ docker compose down -v
 
 ![alt text](dockerExtension.png)
 
-2. Click the `Attach Visual Studio Code` on the `binami` container.
+2. Click the `Attach Visual Studio Code` on the `openjdk` container.
 
 ![alt text](image.png)
 
