@@ -8,9 +8,9 @@
         <span id="check-respons" :style="responseStyle">{{ response }}</span>
       </div>
     </div>
-  </template>
+</template>
   
-  <script>
+<script>
   export default {
     data() {
       return {
@@ -29,7 +29,8 @@
     methods: {
       async CheckConnection() {
         try {
-          const response = await fetch('http://localhost:8081/api/spring-test');
+          const response = await fetch('http://184.107.4.32:8081/api/spring-test'); // server
+          // const response = await fetch('http://184.107.4.32:8081/api/spring-test'); // local dev
           if (!response.ok) {
             throw new Error('!ok');
           }
@@ -43,4 +44,4 @@
       },
     },
   };
-  </script>
+</script>

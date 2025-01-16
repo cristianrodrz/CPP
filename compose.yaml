@@ -26,10 +26,10 @@ services:
     working_dir: /spring-app
     environment:
       SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/${MYSQL_DATABASE} # from .env
-      SPRING_DATASOURCE_USERNAME: root # from .env
+      SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD} # from .env
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
-    command: bash -c "chmod +x ./mvnw && ./mvnw spring-boot:run; tail -f /dev/null"
+    command: bash -c "chmod +x ./mvnw && ./mvnw spring-boot:run && tail -f /dev/null"
     depends_on:
       - db
 
