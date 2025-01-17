@@ -17,6 +17,7 @@ cd px-user-management
 ```env
 MYSQL_ROOT_PASSWORD=your_root_password
 MYSQL_DATABASE=your_database_name
+BACKEND_URL=http://localhost
 
 ```
 
@@ -28,10 +29,14 @@ docker compose up -d
 This will start:
 - MySQL database on port 3307
 - Spring Boot backend on port 8081
+- Vue frontend on port 5173
 
 4. Verify the application is running by visiting:
 ```
-http://localhost:8081
+http://localhost:3307 = db - HeidiSQL for connection
+http://localhost:8081 - backend
+http://localhost:5173 - frontend
+
 ```
 
 ## Stopping the Application
