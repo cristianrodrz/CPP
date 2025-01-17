@@ -33,7 +33,7 @@ This will start:
 
 4. Verify the application is running by visiting:
 ```
-http://localhost:3307 = db - HeidiSQL for connection
+http://localhost:3307 - db - HeidiSQL for connection
 http://localhost:8081 - backend
 http://localhost:5173 - frontend
 
