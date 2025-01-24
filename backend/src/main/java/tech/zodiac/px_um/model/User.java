@@ -1,5 +1,6 @@
 package tech.zodiac.px_um.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -8,7 +9,7 @@ import jakarta.validation.constraints.NotNull;
 @Entity
 public class User {
     @Id
-    @GeneratedValue(strategy=GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private Integer id;
     @NotBlank
     private String name;
@@ -22,14 +23,15 @@ public class User {
     private Role role;
 
     @NotBlank
-    @JsonIgnore // Ignores password in the response JSON
+    @JsonIgnore
     private String password;
 
     public enum Role {
         ADMIN, USER
     }
 
-    public User(){}
+    public User() {
+    }
 
     public User(Integer id, String name, String email, boolean isActive, Role role) {
         this.id = id;
@@ -40,7 +42,6 @@ public class User {
         this.password = password;
     }
 
-    // getters and setters
     public Integer getId() {
         return id;
     }
