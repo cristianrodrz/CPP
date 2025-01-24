@@ -33,8 +33,7 @@ public class User {
     public User() {
     }
 
-    public User(Integer id, String name, String email, boolean isActive, Role role) {
-        this.id = id;
+    public User(String name, String email, String password) {
         this.name = name;
         this.email = email;
         this.isActive = true;

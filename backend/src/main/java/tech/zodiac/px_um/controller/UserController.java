@@ -1,12 +1,13 @@
 package tech.zodiac.px_um.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import tech.zodiac.px_um.dto.UserRegistrationDto;
 import tech.zodiac.px_um.model.User;
-import tech.zodiac.px_um.repository.UserRepository;
+import tech.zodiac.px_um.service.UserService;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @RestController
@@ -14,22 +15,15 @@ import java.util.List;
 public class UserController {
 
     @Autowired
-    private PasswordEncoder passwordEncoder;
-
-    @Autowired
-    private UserRepository userRepository;
+    private UserService userService;
 
     @GetMapping
     public List<User> getUsers() {
-        List<User> userList = new ArrayList<User>();
-        userRepository.findAll().forEach(userList::add);
-        return userList;
+        return userService.findAll();
     }
 
     @PostMapping
-    public User createUser(@RequestBody User user) {
-        String hashedPassword = passwordEncoder.encode(user.getPassword());
-        user.setPassword(hashedPassword);
-        return userRepository.save(user);
+    public ResponseEntity<User> createUser(@RequestBody UserRegistrationDto user) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(null);
     }
 }
