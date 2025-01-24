@@ -21,6 +21,10 @@ public class User {
     @Enumerated(EnumType.STRING)
     private Role role;
 
+    @NotBlank
+    @JsonIgnore // Ignores password in the response JSON
+    private String password;
+
     public enum Role {
         ADMIN, USER
     }
@@ -33,8 +37,10 @@ public class User {
         this.email = email;
         this.isActive = true;
         this.role = Role.USER;
+        this.password = password;
     }
 
+    // getters and setters
     public Integer getId() {
         return id;
     }
@@ -73,6 +79,14 @@ public class User {
 
     public void setRole(Role role) {
         this.role = role;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
     }
 }
 
