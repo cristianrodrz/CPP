@@ -1,16 +1,23 @@
 package tech.zodiac.px_um.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 @Entity
 public class User {
     @Id
     @GeneratedValue(strategy=GenerationType.AUTO)
     private Integer id;
+    @NotBlank
     private String name;
+    @NotBlank
+    @Email
     private String email;
     private boolean isActive;
 
+    @NotNull
     @Enumerated(EnumType.STRING)
     private Role role;
 
