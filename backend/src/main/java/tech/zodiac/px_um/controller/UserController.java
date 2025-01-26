@@ -29,7 +29,7 @@ public class UserController {
         return userService.findAll();
     }
 
-    @PostMapping
+    @PostMapping("/registration")
     public ResponseEntity<User> createUser(@Valid @RequestBody UserRegistrationDto user) {
         try{
             User newUser = userService.register(user);
