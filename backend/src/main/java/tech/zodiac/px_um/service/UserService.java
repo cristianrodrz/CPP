@@ -1,6 +1,8 @@
 package tech.zodiac.px_um.service;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -37,12 +39,15 @@ public class UserService {
         return userRepository.save(userEntity);
     }
 
-    public List<String>login(String email, String password){
+    public Map<String,String>login(String email, String password){
         User user = userRepository.findByEmail(email).orElseThrow(() -> new RuntimeException("User not found"));
         if (!passwordEncoder.matches(passwordEncoder.encode(password), user.getPassword())) {
             throw new RuntimeException("Invalid password");
         }
-        return List.of(jwtService.generateAccessToken(user.getEmail()), jwtService.generateRefreshToken(user.getEmail()));
+        Map<String,String> tokenMap = new HashMap<>();
+        tokenMap.put("access_token",jwtService.generateAccessToken(user.getEmail()));
+        tokenMap.put("refresh_token",jwtService.generateRefreshToken(user.getEmail()));
+        return tokenMap;
     }
 
 }
