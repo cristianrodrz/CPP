@@ -8,7 +8,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletResponse;
 import tech.zodiac.px_um.dto.UserRegistrationDto;
+import tech.zodiac.px_um.exception.JwtValidationException;
 import tech.zodiac.px_um.model.User;
 import tech.zodiac.px_um.repository.UserRepository;
 
@@ -22,9 +25,6 @@ public class UserService {
     @Autowired
     private JwtService jwtService;
 
-
-
-
     public List<User> findAll() {
         return userRepository.findAll();
     }
@@ -33,21 +33,41 @@ public class UserService {
         User userEntity = new User(
                 user.getName(),
                 user.getEmail(),
-                passwordEncoder.encode(user.getPassword())
-        );
+                passwordEncoder.encode(user.getPassword()));
 
         return userRepository.save(userEntity);
     }
 
-    public Map<String,String>login(String email, String password){
+    //will return both access and refresh tokens
+    public Map<String, String> login(String email, String password, HttpServletResponse response) {
         User user = userRepository.findByEmail(email).orElseThrow(() -> new RuntimeException("User not found"));
-        if (!passwordEncoder.matches(passwordEncoder.encode(password), user.getPassword())) {
+        if (!passwordEncoder.matches(password, user.getPassword())) {
             throw new RuntimeException("Invalid password");
         }
-        Map<String,String> tokenMap = new HashMap<>();
-        tokenMap.put("access_token",jwtService.generateAccessToken(user.getEmail()));
-        tokenMap.put("refresh_token",jwtService.generateRefreshToken(user.getEmail()));
+        Map<String, String> tokenMap = new HashMap<>();
+        tokenMap.put("accessToken", jwtService.generateAccessToken(user.getEmail()));
+        tokenMap.put("refreshToken", jwtService.generateRefreshToken(user.getEmail()));
         return tokenMap;
+    }
+
+    //will only return the access token, as the refresh token is only used to generate a new access token
+    public Map<String, String> refreshAccessToken(String refreshToken) {
+        try{
+            String email = jwtService.extractEmail(refreshToken);
+            if(!jwtService.validateToken(refreshToken, email)){
+                throw new JwtValidationException("Invalid refresh token", "INVALID_REFRESH_TOKEN");
+            }; 
+            User user = userRepository.findByEmail(email).orElseThrow(() -> new RuntimeException("User not found"));
+            String accessToken = jwtService.generateAccessToken(user.getEmail());
+            Map<String, String> tokenMap = new HashMap<>();
+            tokenMap.put("accessToken", accessToken);
+            return tokenMap;
+        } 
+        catch (JwtValidationException e){
+            throw e  ;
+        }catch (Exception e) {
+            throw new RuntimeException("An error occurred while refreshing the access token");
+        }
     }
 
 }
