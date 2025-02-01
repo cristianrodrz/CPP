@@ -113,3 +113,5 @@ coverage
 *.sw?
 
 *.tsbuildinfo
+
+*.key
