@@ -59,7 +59,7 @@ public class UserController {
         } catch (Exception e) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage(), e);
         }
-    };
+    }
 
     @PostMapping("/refresh")
     public ResponseEntity<?> refreshAccessToken(
