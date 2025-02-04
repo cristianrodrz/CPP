@@ -55,7 +55,7 @@ public class UserController {
             refreshTokenCookie.setPath("/");
             refreshTokenCookie.setMaxAge(1000 * 60 * 60 * 24 * 7);
             response.addCookie(refreshTokenCookie);
-            tokenList.remove("refreshToken");
+            tokenList.remove("refresh_token");
             return ResponseEntity.ok(tokenList);
         } catch (Exception e) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage(), e);

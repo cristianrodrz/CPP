@@ -45,8 +45,8 @@ public class UserService {
             throw new RuntimeException("Invalid password");
         }
         Map<String, String> tokenMap = new HashMap<>();
-        tokenMap.put("accessToken", jwtService.generateAccessToken(user.getEmail()));
-        tokenMap.put("refreshToken", jwtService.generateRefreshToken(user.getEmail()));
+        tokenMap.put("access_token", jwtService.generateAccessToken(user.getEmail()));
+        tokenMap.put("refresh_oken", jwtService.generateRefreshToken(user.getEmail()));
         return tokenMap;
     }
 
@@ -60,7 +60,7 @@ public class UserService {
             User user = userRepository.findByEmail(email).orElseThrow(() -> new RuntimeException("User not found"));
             String accessToken = jwtService.generateAccessToken(user.getEmail());
             Map<String, String> tokenMap = new HashMap<>();
-            tokenMap.put("accessToken", accessToken);
+            tokenMap.put("access_token", accessToken);
             return tokenMap;
         } 
         catch (JwtValidationException e){
