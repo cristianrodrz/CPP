@@ -49,22 +49,23 @@ public class UserController {
     public ResponseEntity<?> login(@Valid @RequestBody UserLoginDto user, HttpServletResponse response) {
         try {
             Map<String, String> tokenList = userService.login(user.getEmail(), user.getPassword(), response);
-            Cookie refreshTokenCookie = new Cookie("refresh_token", tokenList.get("refreshToken"));
+            Cookie refreshTokenCookie = new Cookie("refresh_token", tokenList.get("refresh_token"));
             refreshTokenCookie.setHttpOnly(true);
             refreshTokenCookie.setSecure(true);
-            refreshTokenCookie.setPath("/users/refresh");
+            refreshTokenCookie.setPath("/");
+            refreshTokenCookie.setMaxAge(1000 * 60 * 60 * 24 * 7);
             response.addCookie(refreshTokenCookie);
-            tokenList.remove("refreshToken");
+            tokenList.remove("refresh_token");
             return ResponseEntity.ok(tokenList);
         } catch (Exception e) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage(), e);
         }
-    };
+    }
 
     @PostMapping("/refresh")
     public ResponseEntity<?> refreshAccessToken(
             @CookieValue(name = "refresh_token", required = false) String refreshToken, HttpServletRequest request) {
-        if (refreshToken == null) {
+        if (refreshToken == null || refreshToken.trim().isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Refresh token is required");
         }
         try {
@@ -80,7 +81,7 @@ public class UserController {
         Cookie refreshTokenCookie = new Cookie("refresh_token", "");
         refreshTokenCookie.setHttpOnly(true);
         refreshTokenCookie.setSecure(true);
-        refreshTokenCookie.setPath("/users/refresh");
+        refreshTokenCookie.setPath("/");
         refreshTokenCookie.setMaxAge(0);
 
         response.addCookie(refreshTokenCookie);

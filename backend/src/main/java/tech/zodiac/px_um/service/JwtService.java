@@ -23,6 +23,7 @@ public class JwtService {
 
     private final long ACCESS_TOKEN_EXPIRATION_TIME = 1000 * 60 * 60 * 12; // 12 hours
     private final long REFRESH_TOKEN_EXPIRATION_TIME = 1000 * 60 * 60 * 24 * 7; // 7 days
+
     private final String PUBLIC_KEY_PATH;
     private final String PRIVATE_KEY_PATH;
 
@@ -53,17 +54,23 @@ public class JwtService {
                 .compact();
     }
 
+    public boolean isTokenExpired(String token) {
+        try {
+            Date expiration = getClaimsFromToken(token).getExpiration();
+            return expiration.before(new Date());
+        } catch (ExpiredJwtException e) {
+            return true;
+        }
+    }
+
     public boolean validateToken(String token, String email) {
         try {
             String extractedEmail = extractEmail(token);
             if (!extractedEmail.equals(email)) {
                 throw new JwtValidationException("Email mismatch in token", "EMAIL_MISMATCH");
             }
-            return true;
-        } catch (ExpiredJwtException e) {
-            throw new JwtValidationException("Expired JWT token", "EXPIRED");
-        }
-        catch (JwtException e) {
+            return !isTokenExpired(token);
+        } catch (JwtException e) {
             throw new JwtValidationException("Invalid JWT token", "INVALID");
         }
     }
@@ -86,7 +93,8 @@ public class JwtService {
             String key = Files.readString(Paths.get(PRIVATE_KEY_PATH))
                     .replace("-----BEGIN PRIVATE KEY-----", "")
                     .replace("-----END PRIVATE KEY-----", "")
-                    .replaceAll("\\s", "");;
+                    .replaceAll("\\s", "");
+            ;
 
             byte[] keyBytes = Base64.getDecoder().decode(key);
 
@@ -104,7 +112,8 @@ public class JwtService {
             String key = Files.readString(Paths.get(PUBLIC_KEY_PATH))
                     .replace("-----BEGIN PUBLIC KEY-----", "")
                     .replace("-----END PUBLIC KEY-----", "")
-                    .replaceAll("\\s", "");;
+                    .replaceAll("\\s", "");
+            ;
 
             byte[] keyBytes = Base64.getDecoder().decode(key);
             X509EncodedKeySpec spec = new X509EncodedKeySpec(keyBytes);
