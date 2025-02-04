@@ -21,12 +21,8 @@ import java.util.Date;
 @Service
 public class JwtService {
 
-//    private final long ACCESS_TOKEN_EXPIRATION_TIME = 1000 * 60 * 60 * 12; // 12 hours
-//    private final long REFRESH_TOKEN_EXPIRATION_TIME = 1000 * 60 * 60 * 24 * 7; // 7 days
-
-    // Testing
-    private final long ACCESS_TOKEN_EXPIRATION_TIME = 1000 * 40;
-    private final long REFRESH_TOKEN_EXPIRATION_TIME = 1000 * 60 * 3;
+    private final long ACCESS_TOKEN_EXPIRATION_TIME = 1000 * 60 * 60 * 12; // 12 hours
+    private final long REFRESH_TOKEN_EXPIRATION_TIME = 1000 * 60 * 60 * 24 * 7; // 7 days
 
     private final String PUBLIC_KEY_PATH;
     private final String PRIVATE_KEY_PATH;

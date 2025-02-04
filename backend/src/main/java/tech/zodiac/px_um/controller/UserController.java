@@ -52,7 +52,8 @@ public class UserController {
             Cookie refreshTokenCookie = new Cookie("refresh_token", tokenList.get("refreshToken"));
             refreshTokenCookie.setHttpOnly(true);
             refreshTokenCookie.setSecure(true);
-            refreshTokenCookie.setPath("/users/refresh");
+            refreshTokenCookie.setPath("/");
+            refreshTokenCookie.setMaxAge(1000 * 60 * 60 * 24 * 7);
             response.addCookie(refreshTokenCookie);
             tokenList.remove("refreshToken");
             return ResponseEntity.ok(tokenList);
@@ -80,7 +81,7 @@ public class UserController {
         Cookie refreshTokenCookie = new Cookie("refresh_token", "");
         refreshTokenCookie.setHttpOnly(true);
         refreshTokenCookie.setSecure(true);
-        refreshTokenCookie.setPath("/users/refresh");
+        refreshTokenCookie.setPath("/");
         refreshTokenCookie.setMaxAge(0);
 
         response.addCookie(refreshTokenCookie);
