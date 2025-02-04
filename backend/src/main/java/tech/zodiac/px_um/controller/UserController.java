@@ -49,7 +49,7 @@ public class UserController {
     public ResponseEntity<?> login(@Valid @RequestBody UserLoginDto user, HttpServletResponse response) {
         try {
             Map<String, String> tokenList = userService.login(user.getEmail(), user.getPassword(), response);
-            Cookie refreshTokenCookie = new Cookie("refresh_token", tokenList.get("refreshToken"));
+            Cookie refreshTokenCookie = new Cookie("refresh_token", tokenList.get("refresh_token"));
             refreshTokenCookie.setHttpOnly(true);
             refreshTokenCookie.setSecure(true);
             refreshTokenCookie.setPath("/");
@@ -65,7 +65,7 @@ public class UserController {
     @PostMapping("/refresh")
     public ResponseEntity<?> refreshAccessToken(
             @CookieValue(name = "refresh_token", required = false) String refreshToken, HttpServletRequest request) {
-        if (refreshToken == null) {
+        if (refreshToken == null || refreshToken.trim().isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Refresh token is required");
         }
         try {

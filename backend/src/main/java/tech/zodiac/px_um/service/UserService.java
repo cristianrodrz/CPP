@@ -66,7 +66,7 @@ public class UserService {
         catch (JwtValidationException e){
             throw e  ;
         }catch (Exception e) {
-            throw new RuntimeException("An error occurred while refreshing the access token");
+            throw new RuntimeException("An error occurred while refreshing the access token",e);
         }
     }
 
