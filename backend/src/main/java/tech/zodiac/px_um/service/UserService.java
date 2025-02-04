@@ -46,7 +46,7 @@ public class UserService {
         }
         Map<String, String> tokenMap = new HashMap<>();
         tokenMap.put("access_token", jwtService.generateAccessToken(user.getEmail()));
-        tokenMap.put("refresh_oken", jwtService.generateRefreshToken(user.getEmail()));
+        tokenMap.put("refresh_token", jwtService.generateRefreshToken(user.getEmail()));
         return tokenMap;
     }
 
