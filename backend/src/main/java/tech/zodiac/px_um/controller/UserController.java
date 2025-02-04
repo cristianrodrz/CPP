@@ -53,7 +53,7 @@ public class UserController {
             refreshTokenCookie.setHttpOnly(true);
             refreshTokenCookie.setSecure(true);
             refreshTokenCookie.setPath("/");
-            refreshTokenCookie.setMaxAge(1000 * 60 * 60 * 24 * 7);
+            refreshTokenCookie.setMaxAge(60 * 60 * 24 * 7);
             response.addCookie(refreshTokenCookie);
             tokenList.remove("refresh_token");
             return ResponseEntity.ok(tokenList);
