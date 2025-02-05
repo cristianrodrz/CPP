@@ -66,7 +66,6 @@ public class JwtService {
         } else {
             throw new JwtValidationException("User with UserId=" + userId + " does not exist", "USER_NOT_FOUND");
         }
-
     }
 
     public String generateTokenWithExpirationTime(Integer userId, long expirationTime) {

@@ -14,7 +14,9 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
+import tech.zodiac.px_um.model.User;
 import tech.zodiac.px_um.service.JwtService;
+import tech.zodiac.px_um.service.UserService;
 
 
 import java.io.IOException;
@@ -37,14 +39,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             @NonNull HttpServletResponse response,
             @NonNull FilterChain filterChain
     ) throws IOException, ServletException {
-        HttpServletRequest httpRequest = (HttpServletRequest) request;
-        HttpServletResponse httpResponse = (HttpServletResponse) response;
-
-        String token = httpRequest.getHeader(HttpHeaders.AUTHORIZATION);
+        String token = request.getHeader(HttpHeaders.AUTHORIZATION);
         if (token != null && token.startsWith("Bearer ")) {
             token = token.substring(7);
             try {
                 Integer userId = jwtService.extractUserId(token);
+
                 if (jwtService.validateToken(token, userId)) {
                     UsernamePasswordAuthenticationToken authentication =
                             new UsernamePasswordAuthenticationToken(userId, null, new ArrayList<>());
@@ -52,63 +52,20 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     filterChain.doFilter(request, response);
                     return;
                 } else {
-                    httpResponse.setStatus(HttpStatus.UNAUTHORIZED.value());
-                    httpResponse.getWriter().write("Expired JWT token");
+                    response.setStatus(HttpStatus.UNAUTHORIZED.value());
+                    response.getWriter().write("Expired token");
                     return;
                 }
             } catch (ExpiredJwtException e) {
-                handleExpiredToken(httpRequest, httpResponse, filterChain);
+                response.setStatus(HttpStatus.UNAUTHORIZED.value());
+                response.getWriter().write("Access token expired");
                 return;
             } catch (JwtException e) {
-                httpResponse.setStatus(HttpStatus.UNAUTHORIZED.value());
-                httpResponse.getWriter().write("Invalid JWT token");
+                response.setStatus(HttpStatus.UNAUTHORIZED.value());
+                response.getWriter().write("Invalid token");
                 return;
             }
         }
         filterChain.doFilter(request, response);
-    }
-
-    private void handleExpiredToken(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws IOException, ServletException {
-        Cookie[] cookies = request.getCookies();
-        if (cookies == null) {
-            response.setStatus(HttpStatus.UNAUTHORIZED.value());
-            response.getWriter().write("Refresh token expired.");
-            return;
-        }
-
-        Optional<Cookie> refreshTokenCookie = Arrays.stream(cookies)
-                .filter(cookie -> "refresh_token".equals(cookie.getName()))
-                .findFirst();
-
-        if (refreshTokenCookie.isPresent()) {
-            try {
-                String refreshToken = refreshTokenCookie.get().getValue();
-                Integer userId = jwtService.extractUserId(refreshToken);
-
-                if (jwtService.validateToken(refreshToken, userId)) {
-                    String newAccessToken = jwtService.generateAccessToken(userId);
-
-                    response.setHeader(HttpHeaders.AUTHORIZATION, "Bearer " + newAccessToken);
-
-                    UsernamePasswordAuthenticationToken authentication =
-                            new UsernamePasswordAuthenticationToken(userId, null, new ArrayList<>());
-                    SecurityContextHolder.getContext().setAuthentication(authentication);
-
-                    filterChain.doFilter(request, response);
-                    return;
-                } else {
-                    response.setStatus(HttpStatus.UNAUTHORIZED.value());
-                    response.getWriter().write("Invalid refresh token.");
-                    return;
-                }
-            } catch (JwtException ex) {
-                response.setStatus(HttpStatus.UNAUTHORIZED.value());
-                response.getWriter().write("Invalid refresh token.");
-                return;
-            }
-        }
-
-        response.setStatus(HttpStatus.UNAUTHORIZED.value());
-        response.getWriter().write("Refresh token not found or expired.");
     }
 }

@@ -9,14 +9,20 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import tech.zodiac.px_um.filter.UserStatusFilter;
 
 @Configuration
 public class WebSecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
+    private final UserStatusFilter userStatusFilter;
 
-    public WebSecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
+    public WebSecurityConfig(
+            JwtAuthenticationFilter jwtAuthenticationFilter,
+            UserStatusFilter userStatusFilter
+            ) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+        this.userStatusFilter = userStatusFilter;
     }
 
     @Bean
@@ -27,6 +33,7 @@ public class WebSecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/users/login", "/users/registration", "/users/refresh").permitAll()
                         .anyRequest().authenticated())
+                .addFilterBefore(userStatusFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
