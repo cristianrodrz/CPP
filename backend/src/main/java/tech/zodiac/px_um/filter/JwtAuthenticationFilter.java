@@ -4,8 +4,6 @@ import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
-import jakarta.servlet.ServletRequest;
-import jakarta.servlet.ServletResponse;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -15,7 +13,6 @@ import org.springframework.lang.NonNull;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
-import org.springframework.web.filter.GenericFilterBean;
 import org.springframework.web.filter.OncePerRequestFilter;
 import tech.zodiac.px_um.service.JwtService;
 
@@ -47,10 +44,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if (token != null && token.startsWith("Bearer ")) {
             token = token.substring(7);
             try {
-                String email = jwtService.extractEmail(token);
-                if (jwtService.validateToken(token, email)) {
+                Integer userId = jwtService.extractUserId(token);
+                if (jwtService.validateToken(token, userId)) {
                     UsernamePasswordAuthenticationToken authentication =
-                            new UsernamePasswordAuthenticationToken(email, null, new ArrayList<>());
+                            new UsernamePasswordAuthenticationToken(userId, null, new ArrayList<>());
                     SecurityContextHolder.getContext().setAuthentication(authentication);
                     filterChain.doFilter(request, response);
                     return;
@@ -86,15 +83,15 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if (refreshTokenCookie.isPresent()) {
             try {
                 String refreshToken = refreshTokenCookie.get().getValue();
-                String email = jwtService.extractEmail(refreshToken);
+                Integer userId = jwtService.extractUserId(refreshToken);
 
-                if (jwtService.validateToken(refreshToken, email)) {
-                    String newAccessToken = jwtService.generateAccessToken(email);
+                if (jwtService.validateToken(refreshToken, userId)) {
+                    String newAccessToken = jwtService.generateAccessToken(userId);
 
                     response.setHeader(HttpHeaders.AUTHORIZATION, "Bearer " + newAccessToken);
 
                     UsernamePasswordAuthenticationToken authentication =
-                            new UsernamePasswordAuthenticationToken(email, null, new ArrayList<>());
+                            new UsernamePasswordAuthenticationToken(userId, null, new ArrayList<>());
                     SecurityContextHolder.getContext().setAuthentication(authentication);
 
                     filterChain.doFilter(request, response);

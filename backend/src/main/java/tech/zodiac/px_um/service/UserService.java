@@ -8,7 +8,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
 import tech.zodiac.px_um.dto.UserRegistrationDto;
 import tech.zodiac.px_um.exception.JwtValidationException;
@@ -45,20 +44,20 @@ public class UserService {
             throw new RuntimeException("Invalid password");
         }
         Map<String, String> tokenMap = new HashMap<>();
-        tokenMap.put("access_token", jwtService.generateAccessToken(user.getEmail()));
-        tokenMap.put("refresh_token", jwtService.generateRefreshToken(user.getEmail()));
+        tokenMap.put("access_token", jwtService.generateAccessToken(user.getId()));
+        tokenMap.put("refresh_token", jwtService.generateRefreshToken(user.getId()));
         return tokenMap;
     }
 
     //will only return the access token, as the refresh token is only used to generate a new access token
     public Map<String, String> refreshAccessToken(String refreshToken) {
         try{
-            String email = jwtService.extractEmail(refreshToken);
-            if(!jwtService.validateToken(refreshToken, email)){
+            Integer userId = jwtService.extractUserId(refreshToken);
+            if(!jwtService.validateToken(refreshToken, userId)){
                 throw new JwtValidationException("Invalid refresh token", "INVALID_REFRESH_TOKEN");
             }; 
-            User user = userRepository.findByEmail(email).orElseThrow(() -> new RuntimeException("User not found"));
-            String accessToken = jwtService.generateAccessToken(user.getEmail());
+            User user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
+            String accessToken = jwtService.generateAccessToken(user.getId());
             Map<String, String> tokenMap = new HashMap<>();
             tokenMap.put("access_token", accessToken);
             return tokenMap;

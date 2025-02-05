@@ -17,8 +17,7 @@ public class RefreshToken {
 
     }
 
-    public RefreshToken(Integer id, User user, String refreshToken) {
-        this.id = id;
+    public RefreshToken(User user, String refreshToken) {
         this.user = user;
         this.refreshToken = refreshToken;
     }

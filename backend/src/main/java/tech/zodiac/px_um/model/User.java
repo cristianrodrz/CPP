@@ -12,7 +12,6 @@ public class User {
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Integer id;
     private String name;
-    @Column(unique = true)
     private String email;
     private boolean isActive;
 
