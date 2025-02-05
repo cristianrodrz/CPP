@@ -19,6 +19,9 @@ import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.security.spec.PKCS8EncodedKeySpec;
 import java.security.spec.X509EncodedKeySpec;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Base64;
 import java.util.Date;
 import java.util.Optional;
@@ -60,7 +63,12 @@ public class JwtService {
         String refreshToken = generateTokenWithExpirationTime(userId, REFRESH_TOKEN_EXPIRATION_TIME);
         Optional<User> userOptional = userRepository.findById(userId);
         if (userOptional.isPresent()) {
-            RefreshToken token = new RefreshToken(userOptional.get(), hashingService.hash(refreshToken));
+            Instant expirationInstant = Instant.now().plusMillis(REFRESH_TOKEN_EXPIRATION_TIME);
+            RefreshToken token = new RefreshToken(
+                    userOptional.get(),
+                    hashingService.hash(refreshToken),
+                    LocalDateTime.ofInstant(expirationInstant, ZoneId.systemDefault())
+            );
             refreshTokenRepository.save(token);
             return refreshToken;
         } else {
