@@ -2,6 +2,8 @@ package tech.zodiac.px_um.model;
 
 import jakarta.persistence.*;
 
+import java.time.LocalDateTime;
+
 @Entity
 public class RefreshToken {
     @Id
@@ -10,16 +12,19 @@ public class RefreshToken {
     @ManyToOne
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
-    @Column(unique = true)
+    @Column(unique = true,nullable = false)
     private String refreshToken;
+    @Column(name = "expires_time", nullable = false)
+    private LocalDateTime expiresTime;
 
     public RefreshToken() {
 
     }
 
-    public RefreshToken(User user, String refreshToken) {
+    public RefreshToken(User user, String refreshToken, LocalDateTime expiresTime) {
         this.user = user;
         this.refreshToken = refreshToken;
+        this.expiresTime = expiresTime;
     }
 
     public Integer getId() {
@@ -46,4 +51,11 @@ public class RefreshToken {
         this.refreshToken = refreshToken;
     }
 
+    public LocalDateTime getExpiresTime() {
+        return expiresTime;
+    }
+
+    public void setExpiresTime(LocalDateTime expiresTime) {
+        this.expiresTime = expiresTime;
+    }
 }
