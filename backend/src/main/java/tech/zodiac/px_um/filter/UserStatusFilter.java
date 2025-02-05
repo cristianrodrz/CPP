@@ -1,0 +1,58 @@
+package tech.zodiac.px_um.filter;
+
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.lang.NonNull;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+import tech.zodiac.px_um.model.User;
+import tech.zodiac.px_um.service.JwtService;
+import tech.zodiac.px_um.service.UserService;
+
+import java.io.IOException;
+
+@Component
+public class UserStatusFilter extends OncePerRequestFilter {
+    private final JwtService jwtService;
+    private final UserService userService;
+
+    public UserStatusFilter(JwtService jwtService, UserService userService) {
+        this.jwtService = jwtService;
+        this.userService = userService;
+    }
+
+    @Override
+    public void doFilterInternal(
+            @NonNull HttpServletRequest request,
+            @NonNull HttpServletResponse response,
+            @NonNull FilterChain filterChain
+    ) throws IOException, ServletException {
+        String token = request.getHeader(HttpHeaders.AUTHORIZATION);
+        if (token != null && token.startsWith("Bearer ")) {
+            token = token.substring(7);
+
+            Integer userId = jwtService.extractUserId(token);
+            User user = userService.getUserById(userId);
+
+            if (user == null) {
+                response.setStatus(HttpStatus.UNAUTHORIZED.value());
+                response.getWriter().write("User not found");
+                return;
+            }
+
+            if (!user.isActive()) {
+                jwtService.deleteRefreshTokenByUserId(userId);
+                response.setStatus(HttpStatus.UNAUTHORIZED.value());
+                response.getWriter().write("User is inactive");
+                return;
+            }
+
+            request.setAttribute("user", user);
+        }
+        filterChain.doFilter(request, response);
+    }
+}
