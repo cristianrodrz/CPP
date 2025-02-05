@@ -6,6 +6,7 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -18,6 +19,7 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import tech.zodiac.px_um.dto.UserIdDto;
 import tech.zodiac.px_um.dto.UserLoginDto;
 import tech.zodiac.px_um.dto.UserRegistrationDto;
 import tech.zodiac.px_um.model.User;
@@ -31,60 +33,45 @@ public class UserController {
     private UserService userService;
 
     @GetMapping
-    public List<User> getUsers() {
-        return userService.findAll();
+    public ResponseEntity<List<User>> getUsers() {
+        return ResponseEntity.ok(userService.findAll());
     }
+
+    @PostMapping("/getUserById")
+    public ResponseEntity<User> getUserById(@Valid @RequestBody UserIdDto userID) {
+        return ResponseEntity.ok(userService.getUserById(userID.getId()));
+    }
+
+//    @PostMapping("/update")
+//    public ResponseEntity<User> updateUser(@Valid @RequestBody User user) {
+//
+//    }
 
     @PostMapping("/registration")
     public ResponseEntity<User> createUser(@Valid @RequestBody UserRegistrationDto user) {
-        try {
             User newUser = userService.register(user);
             return ResponseEntity.status(HttpStatus.CREATED).body(newUser);
-        } catch (Exception e) {
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage(), e);
-        }
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@Valid @RequestBody UserLoginDto user, HttpServletResponse response) {
-        try {
+    public ResponseEntity<Map<String, String>> login(@Valid @RequestBody UserLoginDto user, HttpServletResponse response) {
             Map<String, String> tokenList = userService.login(user.getEmail(), user.getPassword(), response);
-            Cookie refreshTokenCookie = new Cookie("refresh_token", tokenList.get("refresh_token"));
-            refreshTokenCookie.setHttpOnly(true);
-            refreshTokenCookie.setSecure(true);
-            refreshTokenCookie.setPath("/");
-            refreshTokenCookie.setMaxAge(60 * 60 * 24 * 7);
-            response.addCookie(refreshTokenCookie);
-            tokenList.remove("refresh_token");
             return ResponseEntity.ok(tokenList);
-        } catch (Exception e) {
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage(), e);
-        }
     }
 
     @PostMapping("/refresh")
-    public ResponseEntity<?> refreshAccessToken(
-            @CookieValue(name = "refresh_token", required = false) String refreshToken, HttpServletRequest request) {
+    public ResponseEntity<Map<String, String>> refreshAccessToken(String refreshToken, HttpServletRequest request) {
         if (refreshToken == null || refreshToken.trim().isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Refresh token is required");
         }
-        try {
             Map<String, String> tokensList = userService.refreshAccessToken(refreshToken);
             return ResponseEntity.ok(tokensList);
-        } catch (Exception e) {
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage(), e);
-        }
     }
 
     @PostMapping("/logout")
-    public ResponseEntity<String> logout(HttpServletRequest request, HttpServletResponse response) {
-        Cookie refreshTokenCookie = new Cookie("refresh_token", "");
-        refreshTokenCookie.setHttpOnly(true);
-        refreshTokenCookie.setSecure(true);
-        refreshTokenCookie.setPath("/");
-        refreshTokenCookie.setMaxAge(0);
-
-        response.addCookie(refreshTokenCookie);
+    public ResponseEntity<String> logout(HttpServletRequest request, UsernamePasswordAuthenticationToken authentication) {
+        userService.logout(request.getHeader("Refresh-Token")); //Not sure about the header
+        //Need to delete the refresh token using JWT service
         return ResponseEntity.ok("Logged out successfully");
     }
 
