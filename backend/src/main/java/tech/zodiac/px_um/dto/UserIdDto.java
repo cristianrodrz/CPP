@@ -1,6 +1,9 @@
 package tech.zodiac.px_um.dto;
 
+import jakarta.validation.constraints.NotNull;
+
 public class UserIdDto {
+    @NotNull
     private Integer id;
 
     // Getter and Setter
