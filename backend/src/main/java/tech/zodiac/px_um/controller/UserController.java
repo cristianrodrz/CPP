@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -19,6 +20,7 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import tech.zodiac.px_um.dto.UpdateUserDto;
 import tech.zodiac.px_um.dto.UserIdDto;
 import tech.zodiac.px_um.dto.UserLoginDto;
 import tech.zodiac.px_um.dto.UserRegistrationDto;
@@ -42,10 +44,12 @@ public class UserController {
         return ResponseEntity.ok(userService.getUserById(userID.getId()));
     }
 
-//    @PostMapping("/update")
-//    public ResponseEntity<User> updateUser(@Valid @RequestBody User user) {
-//
-//    }
+    @PostMapping("/update")
+    public ResponseEntity<User> updateUser(@Valid @RequestBody UpdateUserDto user, Authentication authentication) {
+        User updatedUser = userService.updateUser(user, Integer.decode(authentication.getName()));
+        return ResponseEntity.ok(updatedUser);
+
+    };
 
     @PostMapping("/registration")
     public ResponseEntity<User> createUser(@Valid @RequestBody UserRegistrationDto user) {
@@ -60,18 +64,19 @@ public class UserController {
     }
 
     @PostMapping("/refresh")
-    public ResponseEntity<Map<String, String>> refreshAccessToken(String refreshToken, HttpServletRequest request) {
-        if (refreshToken == null || refreshToken.trim().isEmpty()) {
+    public ResponseEntity<Map<String, String>> refreshAccessToken(HttpServletRequest request) {
+        String refreshToken = request.getHeader("Authorization").replace("Bearer ", "");
+        if (refreshToken.trim().isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Refresh token is required");
         }
             Map<String, String> tokensList = userService.refreshAccessToken(refreshToken);
             return ResponseEntity.ok(tokensList);
     }
 
+    //Able to enter with access token.
     @PostMapping("/logout")
     public ResponseEntity<String> logout(HttpServletRequest request, UsernamePasswordAuthenticationToken authentication) {
-        userService.logout(request.getHeader("Refresh-Token")); //Not sure about the header
-        //Need to delete the refresh token using JWT service
+        userService.logout(request.getHeader("Authorization").replace("Bearer ", ""));
         return ResponseEntity.ok("Logged out successfully");
     }
 

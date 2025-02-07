@@ -3,7 +3,6 @@ package tech.zodiac.px_um.service;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -12,6 +11,7 @@ import org.springframework.stereotype.Service;
 
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.web.server.ResponseStatusException;
+import tech.zodiac.px_um.dto.UpdateUserDto;
 import tech.zodiac.px_um.dto.UserRegistrationDto;
 import tech.zodiac.px_um.exception.JwtValidationException;
 import tech.zodiac.px_um.model.User;
@@ -41,25 +41,31 @@ public class UserService {
     public User getUserById(Integer userId) {
         return userRepository.findById(userId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"User not found"));
     }
-    public void updateUser(User user) {
+    public User updateUser(UpdateUserDto user, Integer userId) {
         User storedUser = userRepository.findById(user.getId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"User not found"));
+        if(!storedUser.getId().equals(userId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Update Other User detail is forbidden");
+        }
         storedUser.setName(user.getName());
         storedUser.setEmail(user.getEmail());
         storedUser.setPassword(passwordEncoder.encode(user.getPassword()));
-        storedUser.setRole(user.getRole());
-        storedUser.setActive(user.isActive());
         userRepository.save(storedUser);
+        return storedUser;
     }
 
     //will return both access and refresh tokens
     public Map<String, String> login(String email, String password, HttpServletResponse response) {
         User user = userRepository.findByEmail(email).orElseThrow(() -> new RuntimeException("User not found"));
+        if (!user.isActive()){
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,"User is Deactivate");
+        }
         if (!passwordEncoder.matches(password, user.getPassword())) {
             throw new RuntimeException("Invalid password");
         }
-        Map<String, String> tokenMap = new HashMap<>();
-        tokenMap.put("access_token", jwtService.generateAccessToken(user.getId()));
-        tokenMap.put("refresh_token", jwtService.generateRefreshToken(user.getId()));
+        Map<String, String> tokenMap = new HashMap<>(Map.of(
+                "access_token", jwtService.generateAccessToken(user.getId()),
+                "refresh_token", jwtService.generateRefreshToken(user.getId())
+        ));
         return tokenMap;
     }
 
