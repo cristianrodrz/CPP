@@ -4,8 +4,6 @@ import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
-import jakarta.servlet.ServletRequest;
-import jakarta.servlet.ServletResponse;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -15,9 +13,10 @@ import org.springframework.lang.NonNull;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
-import org.springframework.web.filter.GenericFilterBean;
 import org.springframework.web.filter.OncePerRequestFilter;
+import tech.zodiac.px_um.model.User;
 import tech.zodiac.px_um.service.JwtService;
+import tech.zodiac.px_um.service.UserService;
 
 
 import java.io.IOException;
@@ -40,78 +39,33 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             @NonNull HttpServletResponse response,
             @NonNull FilterChain filterChain
     ) throws IOException, ServletException {
-        HttpServletRequest httpRequest = (HttpServletRequest) request;
-        HttpServletResponse httpResponse = (HttpServletResponse) response;
-
-        String token = httpRequest.getHeader(HttpHeaders.AUTHORIZATION);
+        String token = request.getHeader(HttpHeaders.AUTHORIZATION);
         if (token != null && token.startsWith("Bearer ")) {
             token = token.substring(7);
             try {
-                String email = jwtService.extractEmail(token);
-                if (jwtService.validateToken(token, email)) {
+                Integer userId = jwtService.extractUserId(token);
+
+                if (jwtService.validateToken(token, userId)) {
                     UsernamePasswordAuthenticationToken authentication =
-                            new UsernamePasswordAuthenticationToken(email, null, new ArrayList<>());
+                            new UsernamePasswordAuthenticationToken(userId, null, new ArrayList<>());
                     SecurityContextHolder.getContext().setAuthentication(authentication);
-                    filterChain.doFilter(request, response);
-                    return;
-                } else {
-                    httpResponse.setStatus(HttpStatus.UNAUTHORIZED.value());
-                    httpResponse.getWriter().write("Expired JWT token");
-                    return;
-                }
-            } catch (ExpiredJwtException e) {
-                handleExpiredToken(httpRequest, httpResponse, filterChain);
-                return;
-            } catch (JwtException e) {
-                httpResponse.setStatus(HttpStatus.UNAUTHORIZED.value());
-                httpResponse.getWriter().write("Invalid JWT token");
-                return;
-            }
-        }
-        filterChain.doFilter(request, response);
-    }
-
-    private void handleExpiredToken(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws IOException, ServletException {
-        Cookie[] cookies = request.getCookies();
-        if (cookies == null) {
-            response.setStatus(HttpStatus.UNAUTHORIZED.value());
-            response.getWriter().write("Refresh token expired.");
-            return;
-        }
-
-        Optional<Cookie> refreshTokenCookie = Arrays.stream(cookies)
-                .filter(cookie -> "refresh_token".equals(cookie.getName()))
-                .findFirst();
-
-        if (refreshTokenCookie.isPresent()) {
-            try {
-                String refreshToken = refreshTokenCookie.get().getValue();
-                String email = jwtService.extractEmail(refreshToken);
-
-                if (jwtService.validateToken(refreshToken, email)) {
-                    String newAccessToken = jwtService.generateAccessToken(email);
-
-                    response.setHeader(HttpHeaders.AUTHORIZATION, "Bearer " + newAccessToken);
-
-                    UsernamePasswordAuthenticationToken authentication =
-                            new UsernamePasswordAuthenticationToken(email, null, new ArrayList<>());
-                    SecurityContextHolder.getContext().setAuthentication(authentication);
-
                     filterChain.doFilter(request, response);
                     return;
                 } else {
                     response.setStatus(HttpStatus.UNAUTHORIZED.value());
-                    response.getWriter().write("Invalid refresh token.");
+                    response.getWriter().write("Expired token");
                     return;
                 }
-            } catch (JwtException ex) {
+            } catch (ExpiredJwtException e) {
                 response.setStatus(HttpStatus.UNAUTHORIZED.value());
-                response.getWriter().write("Invalid refresh token.");
+                response.getWriter().write("Access token expired");
+                return;
+            } catch (JwtException e) {
+                response.setStatus(HttpStatus.UNAUTHORIZED.value());
+                response.getWriter().write("Invalid token");
                 return;
             }
         }
-
-        response.setStatus(HttpStatus.UNAUTHORIZED.value());
-        response.getWriter().write("Refresh token not found or expired.");
+        filterChain.doFilter(request, response);
     }
 }

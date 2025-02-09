@@ -7,6 +7,10 @@ import io.jsonwebtoken.Jwts;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import tech.zodiac.px_um.exception.JwtValidationException;
+import tech.zodiac.px_um.model.RefreshToken;
+import tech.zodiac.px_um.model.User;
+import tech.zodiac.px_um.repository.RefreshTokenRepository;
+import tech.zodiac.px_um.repository.UserRepository;
 
 import java.nio.file.Files;
 import java.nio.file.Paths;
@@ -15,39 +19,66 @@ import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.security.spec.PKCS8EncodedKeySpec;
 import java.security.spec.X509EncodedKeySpec;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Base64;
 import java.util.Date;
+import java.util.Optional;
 
 @Service
 public class JwtService {
 
-    private final long ACCESS_TOKEN_EXPIRATION_TIME = 1000 * 60 * 60 * 12; // 12 hours
+    private final long ACCESS_TOKEN_EXPIRATION_TIME = 1000 * 60 * 15; // 15 minutes
     private final long REFRESH_TOKEN_EXPIRATION_TIME = 1000 * 60 * 60 * 24 * 7; // 7 days
 
     private final String PUBLIC_KEY_PATH;
     private final String PRIVATE_KEY_PATH;
+    private final RefreshTokenRepository refreshTokenRepository;
+    private final UserRepository userRepository;
+    private final HashingService hashingService;
 
     private PublicKey publicKey;
     private PrivateKey privateKey;
 
-    public JwtService(@Value("${jwt.public-key-path}") String publicKeyPath, @Value("${jwt.private-key-path}") String privateKeyPath) {
+    public JwtService(@Value("${jwt.public-key-path}") String publicKeyPath,
+                      @Value("${jwt.private-key-path}") String privateKeyPath,
+                      RefreshTokenRepository refreshTokenRepository,
+                      UserRepository userRepository,
+                      HashingService hashingService) {
         PUBLIC_KEY_PATH = publicKeyPath;
         PRIVATE_KEY_PATH = privateKeyPath;
         privateKey = loadPrivateKey();
         publicKey = loadPublicKey();
+        this.refreshTokenRepository = refreshTokenRepository;
+        this.userRepository = userRepository;
+        this.hashingService = hashingService;
     }
 
-    public String generateAccessToken(String email) {
-        return generateTokenWithExpirationTime(email, ACCESS_TOKEN_EXPIRATION_TIME);
+    public String generateAccessToken(Integer userId) {
+        return generateTokenWithExpirationTime(userId, ACCESS_TOKEN_EXPIRATION_TIME);
     }
 
-    public String generateRefreshToken(String email) {
-        return generateTokenWithExpirationTime(email, REFRESH_TOKEN_EXPIRATION_TIME);
+    public String generateRefreshToken(Integer userId) {
+        String refreshToken = generateTokenWithExpirationTime(userId, REFRESH_TOKEN_EXPIRATION_TIME);
+        Optional<User> userOptional = userRepository.findById(userId);
+        if (userOptional.isPresent()) {
+            Instant expirationInstant = Instant.now().plusMillis(REFRESH_TOKEN_EXPIRATION_TIME);
+            RefreshToken token = new RefreshToken(
+                    userOptional.get(),
+                    hashingService.hash(refreshToken),
+                    LocalDateTime.ofInstant(expirationInstant, ZoneId.systemDefault())
+            );
+            refreshTokenRepository.save(token);
+            return refreshToken;
+        } else {
+            throw new JwtValidationException("User with UserId=" + userId + " does not exist", "USER_NOT_FOUND");
+        }
     }
 
-    public String generateTokenWithExpirationTime(String email, long expirationTime) {
+    public String generateTokenWithExpirationTime(Integer userId, long expirationTime) {
         return Jwts.builder()
-                .subject(email)
+                .subject(String.valueOf(userId))
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis() + expirationTime))
                 .signWith(privateKey)
@@ -63,11 +94,11 @@ public class JwtService {
         }
     }
 
-    public boolean validateToken(String token, String email) {
+    public boolean validateToken(String token, Integer userId) {
         try {
-            String extractedEmail = extractEmail(token);
-            if (!extractedEmail.equals(email)) {
-                throw new JwtValidationException("Email mismatch in token", "EMAIL_MISMATCH");
+            Integer extractedUserId = extractUserId(token);
+            if (!extractedUserId.equals(userId)) {
+                throw new JwtValidationException("UserId mismatch in token", "USERID_MISMATCH");
             }
             return !isTokenExpired(token);
         } catch (JwtException e) {
@@ -75,8 +106,22 @@ public class JwtService {
         }
     }
 
-    public String extractEmail(String token) {
-        return getClaimsFromToken(token).getSubject();
+    public Integer extractUserId(String token) {
+        return Integer.valueOf(getClaimsFromToken(token).getSubject());
+    }
+
+    public void deleteRefreshToken(String token) {
+        refreshTokenRepository
+                .findByRefreshToken(hashingService.hash(token))
+                .ifPresent(refreshTokenRepository::delete);
+    }
+
+    public void deleteRefreshTokenByUserId(Integer userId) {
+        Optional<User> optionalUser = userRepository.findById(userId);
+        if (optionalUser.isPresent()) {
+            User user = optionalUser.get();
+            refreshTokenRepository.deleteAllInBatch(refreshTokenRepository.findAllByUser(user));
+        }
     }
 
     private Claims getClaimsFromToken(String token) {

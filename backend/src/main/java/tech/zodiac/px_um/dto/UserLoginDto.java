@@ -1,4 +1,5 @@
 package tech.zodiac.px_um.dto;
+
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -27,5 +28,5 @@ public class UserLoginDto {
         this.password = password;
     }
 
-    
+
 }

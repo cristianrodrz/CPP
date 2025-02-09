@@ -3,13 +3,15 @@ package tech.zodiac.px_um.model;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Entity
 public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Integer id;
     private String name;
-    @Column(unique = true)
     private String email;
     private boolean isActive;
 
@@ -19,12 +21,17 @@ public class User {
     @JsonIgnore
     private String password;
 
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<RefreshToken> refreshtokens;
+
+    public User() {
+
+    }
+
     public enum Role {
         ADMIN, USER
     }
 
-    public User() {
-    }
 
     public User(String name, String email, String password) {
         this.name = name;
