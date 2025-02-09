@@ -12,7 +12,7 @@ public class RefreshToken {
     @ManyToOne
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
-    @Column(unique = true,nullable = false)
+    @Column(unique = true, nullable = false)
     private String refreshToken;
     @Column(name = "expires_time", nullable = false)
     private LocalDateTime expiresTime;

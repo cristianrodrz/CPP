@@ -20,7 +20,7 @@ public class WebSecurityConfig {
     public WebSecurityConfig(
             JwtAuthenticationFilter jwtAuthenticationFilter,
             UserStatusFilter userStatusFilter
-            ) {
+    ) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
         this.userStatusFilter = userStatusFilter;
     }

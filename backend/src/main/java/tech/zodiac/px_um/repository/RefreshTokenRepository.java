@@ -12,6 +12,7 @@ import java.util.Optional;
 
 public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Integer> {
     Optional<RefreshToken> findByRefreshToken(String token);
+
     List<RefreshToken> findAllByUser(User user);
 
     @Transactional

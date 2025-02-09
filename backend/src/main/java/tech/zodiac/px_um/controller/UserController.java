@@ -49,18 +49,18 @@ public class UserController {
         User updatedUser = userService.updateUser(user, Integer.decode(authentication.getName()));
         return ResponseEntity.ok(updatedUser);
 
-    };
+    }
 
     @PostMapping("/registration")
     public ResponseEntity<User> createUser(@Valid @RequestBody UserRegistrationDto user) {
-            User newUser = userService.register(user);
-            return ResponseEntity.status(HttpStatus.CREATED).body(newUser);
+        User newUser = userService.register(user);
+        return ResponseEntity.status(HttpStatus.CREATED).body(newUser);
     }
 
     @PostMapping("/login")
     public ResponseEntity<Map<String, String>> login(@Valid @RequestBody UserLoginDto user, HttpServletResponse response) {
-            Map<String, String> tokenList = userService.login(user.getEmail(), user.getPassword(), response);
-            return ResponseEntity.ok(tokenList);
+        Map<String, String> tokenList = userService.login(user.getEmail(), user.getPassword(), response);
+        return ResponseEntity.ok(tokenList);
     }
 
     @PostMapping("/refresh")
@@ -69,8 +69,8 @@ public class UserController {
         if (refreshToken.trim().isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Refresh token is required");
         }
-            Map<String, String> tokensList = userService.refreshAccessToken(refreshToken);
-            return ResponseEntity.ok(tokensList);
+        Map<String, String> tokensList = userService.refreshAccessToken(refreshToken);
+        return ResponseEntity.ok(tokensList);
     }
 
     //Able to enter with access token.

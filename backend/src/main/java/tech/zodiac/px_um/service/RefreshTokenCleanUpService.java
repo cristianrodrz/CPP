@@ -8,14 +8,17 @@ import org.springframework.stereotype.Service;
 import tech.zodiac.px_um.repository.RefreshTokenRepository;
 
 import java.time.LocalDateTime;
+
 @Service
 @Component
 public class RefreshTokenCleanUpService {
     private final Logger logger = LoggerFactory.getLogger(RefreshTokenCleanUpService.class);
     private final RefreshTokenRepository refreshTokenRepository;
+
     public RefreshTokenCleanUpService(RefreshTokenRepository refreshTokenRepository) {
         this.refreshTokenRepository = refreshTokenRepository;
     }
+
     @Scheduled(cron = "0 0 0 * * *")
     public void deleteAllExpiredTokens() {
         LocalDateTime now = LocalDateTime.now();
