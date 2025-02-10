@@ -89,13 +89,29 @@ public class UserService {
     public void deactivateUser(Integer userId, Integer ActionUserId) {
         User actionUser = userRepository.findById(ActionUserId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Action User not found"));
         User deactivateUser = userRepository.findById(userId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Target User not found"));
-        if (actionUser.getRole() == User.Role.ADMIN || deactivateUser == actionUser) {
+        if (actionUser.getRole() == User.Role.ADMIN ) {
             if (deactivateUser.isActive()) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "User is already deactivated");
             }
             deactivateUser.setActive(false);
             userRepository.save(deactivateUser);
         } else {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "NonAuthorized Access");
+        }
+    }
+
+    public void activateUser(Integer userId, Integer ActionUserId) {
+        User actionUser = userRepository.findById(ActionUserId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Action User not found"));
+        User activateUser = userRepository.findById(userId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Target User not found"));
+        if (actionUser.getRole() == User.Role.ADMIN) {
+            if (activateUser.isActive()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "User is already activated");
+
+            }
+            activateUser.setActive(true);
+            userRepository.save(activateUser);
+        }
+        else {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "NonAuthorized Access");
         }
     }
