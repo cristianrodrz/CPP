@@ -8,22 +8,17 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.CookieValue;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
-import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import tech.zodiac.px_um.dto.UpdateUserDto;
-import tech.zodiac.px_um.dto.UserIdDto;
 import tech.zodiac.px_um.dto.UserLoginDto;
 import tech.zodiac.px_um.dto.UserRegistrationDto;
+import tech.zodiac.px_um.exception.UserServiceException;
 import tech.zodiac.px_um.model.User;
 import tech.zodiac.px_um.service.UserService;
 
@@ -39,14 +34,20 @@ public class UserController {
         return ResponseEntity.ok(userService.findAll());
     }
 
-    @PostMapping("/getUserById")
-    public ResponseEntity<User> getUserById(@Valid @RequestBody UserIdDto userID) {
-        return ResponseEntity.ok(userService.getUserById(userID.getId()));
+    //Get user by id
+    @GetMapping("/{id}")
+    public ResponseEntity<?> getUserById(@PathVariable Integer id) {
+        try{
+        return ResponseEntity.ok(userService.getUserById(id));
+    }catch (UserServiceException e){
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error",e.getMessage()));
+        }
     }
 
-    @PostMapping("/update")
-    public ResponseEntity<User> updateUser(@Valid @RequestBody UpdateUserDto user, Authentication authentication) {
-        User updatedUser = userService.updateUser(user, Integer.decode(authentication.getName()));
+    //Update user by id
+    @PutMapping("/{id}")
+    public ResponseEntity<User> updateUser(@Valid @RequestBody UpdateUserDto user, Authentication authentication,@PathVariable Integer id) {
+        User updatedUser = userService.updateUser(user, Integer.decode(authentication.getName()),id);
         return ResponseEntity.ok(updatedUser);
 
     }

@@ -7,8 +7,6 @@ import jakarta.validation.constraints.Size;
 
 public class UpdateUserDto {
 
-    @NotNull(message = "Id cannot be null")
-    private Integer id;
 
     @NotBlank(message = "Name cannot be blank")
     private String name;
@@ -24,19 +22,11 @@ public class UpdateUserDto {
     }
 
     public UpdateUserDto(Integer id, String name, String email, String password) {
-        this.id = id;
         this.name = name;
         this.email = email;
         this.password = password;
     }
 
-    public Integer getId() {
-        return id;
-    }
-
-    public void setId(Integer id) {
-        this.id = id;
-    }
 
     public String getName() {
         return name;
