@@ -29,6 +29,8 @@ services:
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD} # from .env
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      JWT_PRIVATE_KEY_PATH: ${PRIVATE_KEY_PATH} # from .env
+      JWT_PUBLIC_KEY_PATH: ${PUBLIC_KEY_PATH} # from .env
     command: bash -c "chmod +x ./mvnw && ./mvnw spring-boot:run && tail -f /dev/null"
     depends_on:
       - db

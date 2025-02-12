@@ -1,13 +1,22 @@
 package tech.zodiac.px_um.service;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.web.server.ResponseStatusException;
+import tech.zodiac.px_um.dto.UpdateUserDto;
 import tech.zodiac.px_um.dto.UserRegistrationDto;
+import tech.zodiac.px_um.exception.JwtValidationException;
+import tech.zodiac.px_um.exception.UserServiceException;
 import tech.zodiac.px_um.model.User;
 import tech.zodiac.px_um.repository.UserRepository;
-
-import java.util.List;
 
 @Service
 public class UserService {
@@ -16,19 +25,100 @@ public class UserService {
     private UserRepository userRepository;
     @Autowired
     private PasswordEncoder passwordEncoder;
-
-    public List<User> findAll() {
-        return userRepository.findAll();
-    }
+    @Autowired
+    private JwtService jwtService;
 
     public User register(UserRegistrationDto user) {
         User userEntity = new User(
                 user.getName(),
                 user.getEmail(),
-                passwordEncoder.encode(user.getPassword())
-        );
+                passwordEncoder.encode(user.getPassword()));
 
         return userRepository.save(userEntity);
+    }
+
+    public List<User> findAll() {
+        return userRepository.findAll();
+    }
+
+    public User getUserById(Integer userId) {
+        return userRepository.findById(userId).orElseThrow(() -> new UserServiceException("User not found","USER_NOT_FOUND"));
+    }
+
+    public User updateUser(UpdateUserDto user, Integer actionUserId, Integer targetUserId) {
+        User storedUser = userRepository.findById(targetUserId).orElseThrow(() -> new UserServiceException("User not found","USER_NOT_FOUND"));
+        if (!storedUser.getId().equals(actionUserId)) {
+            throw new UserServiceException("Update Other User detail is forbidden","UPDATE_OTHER_USER_FORBIDDEN");
+        }
+        storedUser.setName(user.getName());
+        storedUser.setEmail(user.getEmail());
+        storedUser.setPassword(passwordEncoder.encode(user.getPassword()));
+        userRepository.save(storedUser);
+        return storedUser;
+    }
+
+    //will return both access and refresh tokens
+    public Map<String, String> login(String email, String password, HttpServletResponse response) {
+        User user = userRepository.findByEmail(email).orElseThrow(() -> new  UserServiceException("User is Deactivate","USER_DEACTIVATE"));
+        if (!user.isActive()) {
+            throw new UserServiceException("User is Deactivate","USER_DEACTIVATE");
+        }
+        if (!passwordEncoder.matches(password, user.getPassword())) {
+            throw new UserServiceException("Invalid password","INVALID_PASSWORD");
+        }
+        Map<String, String> tokenMap = new HashMap<>(Map.of(
+                "access_token", jwtService.generateAccessToken(user.getId()),
+                "refresh_token", jwtService.generateRefreshToken(user.getId())
+        ));
+        return tokenMap;
+    }
+
+    //will only return the access token, as the refresh token is only used to generate a new access token
+    public Map<String, String> refreshAccessToken(String refreshToken) {
+        Integer userId = jwtService.extractUserId(refreshToken);
+        if (!jwtService.validateToken(refreshToken, userId)) {
+            throw new JwtValidationException("Invalid refresh token", "INVALID_REFRESH_TOKEN");
+        }
+        ;
+        User user = userRepository.findById(userId).orElseThrow(() -> new UserServiceException("User not found","USER_NOT_FOUND"));
+        String accessToken = jwtService.generateAccessToken(user.getId());
+        Map<String, String> tokenMap = new HashMap<>();
+        tokenMap.put("access_token", accessToken);
+        return tokenMap;
+    }
+
+    public void deactivateUserById(Integer userId, Integer actionUserId) {
+        User actionUser = userRepository.findById(actionUserId).orElseThrow(() -> new UserServiceException("Action User not found","USER_NOT_FOUND"));
+        User deactivateUser = userRepository.findById(userId).orElseThrow(() -> new UserServiceException("Target User not found","USER_NOT_FOUND"));
+        if (actionUser.getRole() == User.Role.ADMIN ) {
+            if (deactivateUser.isActive()) {
+                throw new UserServiceException("User is already deactivated","USER_ALREADY_DEACTIVATED");
+            }
+            deactivateUser.setActive(false);
+            userRepository.save(deactivateUser);
+        } else {
+            throw new UserServiceException("NonAuthorized Access","ACCESS_DENIED");
+        }
+    }
+
+    public void activateUserById(Integer userId, Integer actionUserId) {
+        User actionUser = userRepository.findById(actionUserId).orElseThrow(() -> new UserServiceException("Action User not found","USER_NOT_FOUND"));
+        User activateUser = userRepository.findById(userId).orElseThrow(() -> new UserServiceException("Activate User not found","USER_NOT_FOUND"));
+        if (actionUser.getRole() == User.Role.ADMIN) {
+            if (activateUser.isActive()) {
+                throw new UserServiceException("User is already activated","USER_ALREADY_ACTIVATED");
+
+            }
+            activateUser.setActive(true);
+            userRepository.save(activateUser);
+        }
+        else {
+            throw new UserServiceException("NonAuthorized Access","ACCESS_DENIED");
+        }
+    }
+
+    public void logout(String refreshToken) {
+        jwtService.deleteRefreshToken(refreshToken);
     }
 
 }
