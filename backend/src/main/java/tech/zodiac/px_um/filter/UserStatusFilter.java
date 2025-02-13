@@ -31,6 +31,13 @@ public class UserStatusFilter extends OncePerRequestFilter {
             @NonNull HttpServletResponse response,
             @NonNull FilterChain filterChain
     ) throws IOException, ServletException {
+
+        // Bypass token validation for reset password
+        if (request.getRequestURI().endsWith("/reset-password")) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         String token = request.getHeader(HttpHeaders.AUTHORIZATION);
         if (token != null && token.startsWith("Bearer ")) {
             token = token.substring(7);

@@ -26,7 +26,7 @@ public class PasswordController {
     public ResponseEntity<String> resetPassword(
             @RequestHeader("Authorization") String authorizationHeader,
             @Valid @RequestBody ResetPasswordDto resetPasswordDto) {
-        String resetToken = authorizationHeader.substring(7);
+        String resetToken = authorizationHeader.replace("Bearer ", "");
         passwordService.resetPassword(resetToken, resetPasswordDto.getNewPassword());
         return ResponseEntity.ok("Password successfully reset");
     }

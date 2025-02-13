@@ -7,7 +7,6 @@ import jakarta.validation.constraints.Size;
 
 public class UpdateUserDto {
 
-
     @NotBlank(message = "Name cannot be blank")
     private String name;
 
