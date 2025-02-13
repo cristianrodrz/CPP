@@ -25,7 +25,7 @@ public class PasswordService {
     HashingService hashingService;
 
     private final Integer EXPIRES_IN_HOURS = 1;
-    private String FRONT_END_URL;
+    private final String FRONT_END_URL;
 
     public PasswordService(@Value("${front-end-url}") String frontEndUrl) {
         FRONT_END_URL = frontEndUrl;
