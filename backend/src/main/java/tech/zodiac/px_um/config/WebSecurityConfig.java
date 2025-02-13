@@ -32,7 +32,7 @@ public class WebSecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/users/login", "/users/registration", "/users/refresh",
-                                "/forgot-password").permitAll()
+                                "/forgot-password", "/reset-password").permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(userStatusFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);

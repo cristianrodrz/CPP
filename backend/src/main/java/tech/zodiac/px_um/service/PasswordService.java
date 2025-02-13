@@ -5,6 +5,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import tech.zodiac.px_um.model.ResetPasswordToken;
 import tech.zodiac.px_um.model.User;
+import tech.zodiac.px_um.repository.RefreshTokenRepository;
 import tech.zodiac.px_um.repository.ResetPasswordTokenRepository;
 import tech.zodiac.px_um.repository.UserRepository;
 
@@ -23,6 +24,9 @@ public class PasswordService {
 
     @Autowired
     HashingService hashingService;
+
+    @Autowired
+    RefreshTokenRepository refreshTokenRepository;
 
     private final Integer EXPIRES_IN_HOURS = 1;
     private final String FRONT_END_URL;
@@ -49,5 +53,29 @@ public class PasswordService {
         } else {
             throw new RuntimeException("User not found");
         }
+    }
+
+    public void resetPassword(String resetToken, String newPassword) {
+        Optional<ResetPasswordToken> resetTokenOptional = resetPasswordTokenRepository.findByResetPasswordToken(hashingService.hash(resetToken));
+
+        if (resetTokenOptional.isEmpty()) {
+            throw new RuntimeException("Invalid token");
+        }
+
+        ResetPasswordToken resetPasswordToken = resetTokenOptional.get();
+
+        if (resetPasswordToken.getExpiresTime().isBefore(LocalDateTime.now())) {
+            resetPasswordTokenRepository.delete(resetPasswordToken);
+            throw new RuntimeException("Token has expired");
+        }
+
+        User user = resetPasswordToken.getUser();
+        user.setPassword(hashingService.hash(newPassword));
+        userRepository.save(user);
+
+        resetPasswordTokenRepository.delete(resetPasswordToken);
+
+        // Delete all refresh tokens to log out all sessions
+        refreshTokenRepository.deleteAllInBatch(refreshTokenRepository.findAllByUser(user));
     }
 }
