@@ -31,7 +31,8 @@ public class WebSecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/users/login", "/users/registration", "/users/refresh").permitAll()
+                        .requestMatchers("/users/login", "/users/registration", "/users/refresh",
+                                "/forgot-password").permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(userStatusFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
