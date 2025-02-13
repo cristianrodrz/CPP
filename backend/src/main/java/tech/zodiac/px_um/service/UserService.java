@@ -117,8 +117,9 @@ public class UserService {
         }
     }
 
-    public void logout(String refreshToken) {
+    public String logout(String refreshToken) {
         jwtService.deleteRefreshToken(refreshToken);
+        return "Logout successful";
     }
 
 }

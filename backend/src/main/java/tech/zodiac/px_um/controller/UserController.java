@@ -8,7 +8,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -20,6 +19,7 @@ import tech.zodiac.px_um.dto.UserLoginDto;
 import tech.zodiac.px_um.dto.UserRegistrationDto;
 import tech.zodiac.px_um.exception.UserServiceException;
 import tech.zodiac.px_um.model.User;
+import tech.zodiac.px_um.repository.RefreshTokenRepository;
 import tech.zodiac.px_um.service.UserService;
 
 @RestController
@@ -28,6 +28,8 @@ public class UserController {
 
     @Autowired
     private UserService userService;
+    @Autowired
+    private RefreshTokenRepository refreshTokenRepository;
 
     @GetMapping
     public ResponseEntity<List<User>> getUsers() {
@@ -77,8 +79,8 @@ public class UserController {
     //Able to enter with access token.
     @PostMapping("/logout")
     public ResponseEntity<String> logout(HttpServletRequest request, UsernamePasswordAuthenticationToken authentication) {
-        userService.logout(request.getHeader("Authorization").replace("Bearer ", ""));
-        return ResponseEntity.ok("Logged out successfully");
+        String response = userService.logout(request.getHeader("Authorization").replace("Bearer ", ""));
+        return ResponseEntity.ok(response);
     }
 
 }
