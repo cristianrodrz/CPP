@@ -45,16 +45,19 @@ public class UserService {
         return userRepository.findById(userId).orElseThrow(() -> new UserServiceException("User not found","USER_NOT_FOUND"));
     }
 
-    public User updateUser(UpdateUserDto user, Integer actionUserId, Integer targetUserId) {
+    public User updateUser(UpdateUserDto updateUserDto, Integer actionUserId, Integer targetUserId) {
         User storedUser = userRepository.findById(targetUserId).orElseThrow(() -> new UserServiceException("User not found","USER_NOT_FOUND"));
         if (!storedUser.getId().equals(actionUserId)) {
             throw new UserServiceException("Update Other User detail is forbidden","UPDATE_OTHER_USER_FORBIDDEN");
         }
-        storedUser.setName(user.getName());
-        storedUser.setEmail(user.getEmail());
-        storedUser.setPassword(passwordEncoder.encode(user.getPassword()));
-        userRepository.save(storedUser);
-        return storedUser;
+        if (updateUserDto.getName() != null) {
+            storedUser.setName(updateUserDto.getName());
+        }
+        if (updateUserDto.getEmail() != null) {
+            storedUser.setEmail(updateUserDto.getEmail());
+        }
+
+        return userRepository.save(storedUser);
     }
 
     //will return both access and refresh tokens

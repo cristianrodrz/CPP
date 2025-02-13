@@ -7,25 +7,18 @@ import jakarta.validation.constraints.Size;
 
 public class UpdateUserDto {
 
-    @NotBlank(message = "Name cannot be blank")
     private String name;
 
     @Email(message = "Invalid email format")
-    @NotBlank(message = "Email cannot be blank")
     private String email;
-
-    @Size(min = 8, message = "Password must be at least 8 characters")
-    private String password;
 
     public UpdateUserDto() {
     }
 
-    public UpdateUserDto(Integer id, String name, String email, String password) {
+    public UpdateUserDto(String name, String email) {
         this.name = name;
         this.email = email;
-        this.password = password;
     }
-
 
     public String getName() {
         return name;
@@ -41,13 +34,5 @@ public class UpdateUserDto {
 
     public void setEmail(String email) {
         this.email = email;
-    }
-
-    public String getPassword() {
-        return password;
-    }
-
-    public void setPassword(String password) {
-        this.password = password;
     }
 }

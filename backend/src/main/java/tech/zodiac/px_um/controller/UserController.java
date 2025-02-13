@@ -47,7 +47,7 @@ public class UserController {
     }
 
     //Update user by id
-    @PutMapping("/{id}")
+    @PatchMapping("/{id}")
     public ResponseEntity<User> updateUser(@Valid @RequestBody UpdateUserDto user, Authentication authentication,@PathVariable Integer id) {
         User updatedUser = userService.updateUser(user, Integer.decode(authentication.getName()),id);
         return ResponseEntity.ok(updatedUser);
@@ -79,7 +79,7 @@ public class UserController {
     //Able to enter with access token.
     @PostMapping("/logout")
     public ResponseEntity<String> logout(HttpServletRequest request, UsernamePasswordAuthenticationToken authentication) {
-        String response = userService.logout(request.getHeader("Authorization").replace("Bearer ", ""));
+        String response = userService.logout(request.getHeader("Authorization").replace("Bearer ",  ""));
         return ResponseEntity.ok(response);
     }
 
