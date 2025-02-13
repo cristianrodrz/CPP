@@ -11,18 +11,23 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import tech.zodiac.px_um.filter.UserStatusFilter;
 
+import java.util.Set;
+
 @Configuration
 public class WebSecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final UserStatusFilter userStatusFilter;
+    private final Set<String> excludedEndpoints;
 
     public WebSecurityConfig(
             JwtAuthenticationFilter jwtAuthenticationFilter,
-            UserStatusFilter userStatusFilter
+            UserStatusFilter userStatusFilter,
+            Set<String> excludedEndpoints
     ) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
         this.userStatusFilter = userStatusFilter;
+        this.excludedEndpoints = excludedEndpoints;
     }
 
     @Bean
@@ -31,8 +36,7 @@ public class WebSecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/users/login", "/users/registration", "/users/refresh",
-                                "/forgot-password", "/reset-password").permitAll()
+                        .requestMatchers(excludedEndpoints.toArray(new String[0])).permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(userStatusFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);

@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import tech.zodiac.px_um.exception.JwtValidationException;
 import tech.zodiac.px_um.model.RefreshToken;
+import tech.zodiac.px_um.model.TokenType;
 import tech.zodiac.px_um.model.User;
 import tech.zodiac.px_um.repository.RefreshTokenRepository;
 import tech.zodiac.px_um.repository.UserRepository;
@@ -56,11 +57,11 @@ public class JwtService {
     }
 
     public String generateAccessToken(Integer userId) {
-        return generateTokenWithExpirationTime(userId, ACCESS_TOKEN_EXPIRATION_TIME);
+        return generateTokenWithExpirationTime(userId, ACCESS_TOKEN_EXPIRATION_TIME, TokenType.ACCESS);
     }
 
     public String generateRefreshToken(Integer userId) {
-        String refreshToken = generateTokenWithExpirationTime(userId, REFRESH_TOKEN_EXPIRATION_TIME);
+        String refreshToken = generateTokenWithExpirationTime(userId, REFRESH_TOKEN_EXPIRATION_TIME, TokenType.REFRESH);
         Optional<User> userOptional = userRepository.findById(userId);
         if (userOptional.isPresent()) {
             Instant expirationInstant = Instant.now().plusMillis(REFRESH_TOKEN_EXPIRATION_TIME);
@@ -76,34 +77,15 @@ public class JwtService {
         }
     }
 
-    public String generateTokenWithExpirationTime(Integer userId, long expirationTime) {
-        return Jwts.builder()
-                .subject(String.valueOf(userId))
-                .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + expirationTime))
-                .signWith(privateKey)
-                .compact();
+
+    public boolean validateAccessToken(String token, Integer userId) {
+        return validateToken(token, userId) && extractTokenType(token) == TokenType.ACCESS;
     }
 
-    public boolean isTokenExpired(String token) {
-        try {
-            Date expiration = getClaimsFromToken(token).getExpiration();
-            return expiration.before(new Date());
-        } catch (ExpiredJwtException e) {
-            return true;
-        }
-    }
-
-    public boolean validateToken(String token, Integer userId) {
-        try {
-            Integer extractedUserId = extractUserId(token);
-            if (!extractedUserId.equals(userId)) {
-                throw new JwtValidationException("UserId mismatch in token", "USERID_MISMATCH");
-            }
-            return !isTokenExpired(token);
-        } catch (JwtException e) {
-            throw new JwtValidationException("Invalid JWT token", "INVALID");
-        }
+    public boolean validateRefreshToken(String token, Integer userId) {
+        return validateToken(token, userId)
+                && refreshTokenRepository.findByRefreshToken(hashingService.hash(token)).isPresent()
+                && extractTokenType(token) == TokenType.REFRESH;
     }
 
     public Integer extractUserId(String token) {
@@ -124,12 +106,47 @@ public class JwtService {
         }
     }
 
+    private boolean isTokenExpired(String token) {
+        try {
+            Date expiration = getClaimsFromToken(token).getExpiration();
+            return expiration.before(new Date());
+        } catch (ExpiredJwtException e) {
+            return true;
+        }
+    }
+
+    private boolean validateToken(String token, Integer userId) {
+        try {
+            Integer extractedUserId = extractUserId(token);
+            if (!extractedUserId.equals(userId)) {
+                throw new JwtValidationException("UserId mismatch in token", "USERID_MISMATCH");
+            }
+            return !isTokenExpired(token);
+        } catch (JwtException e) {
+            throw new JwtValidationException("Invalid JWT token", "INVALID");
+        }
+    }
+
+    private TokenType extractTokenType(String token) {
+        return TokenType.valueOf(getClaimsFromToken(token).get("type", String.class));
+    }
+
     private Claims getClaimsFromToken(String token) {
         return Jwts.parser()
                 .verifyWith(publicKey)
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();
+    }
+
+    private String generateTokenWithExpirationTime(Integer userId, long expirationTime, TokenType tokenType) {
+        return Jwts.builder()
+                .subject(String.valueOf(userId))
+                .issuedAt(new Date())
+                .expiration(new Date(System.currentTimeMillis() + expirationTime))
+                .claim("type", tokenType.name())
+                .signWith(privateKey)
+                .compact();
     }
 
     private PrivateKey loadPrivateKey() {

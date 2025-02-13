@@ -79,10 +79,9 @@ public class UserService {
     //will only return the access token, as the refresh token is only used to generate a new access token
     public Map<String, String> refreshAccessToken(String refreshToken) {
         Integer userId = jwtService.extractUserId(refreshToken);
-        if (!jwtService.validateToken(refreshToken, userId)) {
+        if (!jwtService.validateRefreshToken(refreshToken, userId)) {
             throw new JwtValidationException("Invalid refresh token", "INVALID_REFRESH_TOKEN");
         }
-        ;
         User user = userRepository.findById(userId).orElseThrow(() -> new UserServiceException("User not found","USER_NOT_FOUND"));
         String accessToken = jwtService.generateAccessToken(user.getId());
         Map<String, String> tokenMap = new HashMap<>();

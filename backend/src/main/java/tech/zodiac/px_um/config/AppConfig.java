@@ -7,6 +7,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import tech.zodiac.px_um.service.HashingService;
 import tech.zodiac.px_um.service.Sha256HashingService;
 
+import java.util.Set;
+
 @Configuration
 public class AppConfig {
     @Bean
@@ -17,5 +19,16 @@ public class AppConfig {
     @Bean
     public HashingService hashingService() {
         return new Sha256HashingService();
+    }
+
+    @Bean
+    public Set<String> excludedEndpoints() {
+        return Set.of(
+                "/users/login",
+                "/users/registration",
+                "/users/refresh",
+                "/forgot-password",
+                "/reset-password"
+        );
     }
 }
