@@ -3,6 +3,7 @@ package tech.zodiac.px_um.service;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -46,16 +47,15 @@ public class UserService {
     }
 
     public User updateUser(UpdateUserDto updateUserDto, Integer actionUserId, Integer targetUserId) {
-        User storedUser = userRepository.findById(targetUserId).orElseThrow(() -> new UserServiceException("User not found","USER_NOT_FOUND"));
+        User storedUser = userRepository.findById(targetUserId)
+                .orElseThrow(() -> new UserServiceException("User not found", "USER_NOT_FOUND"));
+
         if (!storedUser.getId().equals(actionUserId)) {
-            throw new UserServiceException("Update Other User detail is forbidden","UPDATE_OTHER_USER_FORBIDDEN");
+            throw new UserServiceException("Update Other User detail is forbidden", "UPDATE_OTHER_USER_FORBIDDEN");
         }
-        if (updateUserDto.getName() != null) {
-            storedUser.setName(updateUserDto.getName());
-        }
-        if (updateUserDto.getEmail() != null) {
-            storedUser.setEmail(updateUserDto.getEmail());
-        }
+
+        Optional.ofNullable(updateUserDto.getName()).ifPresent(storedUser::setName);
+        Optional.ofNullable(updateUserDto.getEmail()).ifPresent(storedUser::setEmail);
 
         return userRepository.save(storedUser);
     }
