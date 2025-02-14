@@ -95,7 +95,9 @@ public class JwtService {
     public void deleteRefreshToken(String token) {
         refreshTokenRepository
                 .findByRefreshToken(hashingService.hash(token))
-                .ifPresent(refreshTokenRepository::delete);
+                .ifPresentOrElse(refreshTokenRepository::delete,
+                        () -> {throw new JwtValidationException("Refresh token not found", "REFRESH_TOKEN_NOT_FOUND");}
+                );
     }
 
     public void deleteRefreshTokenByUserId(Integer userId) {
@@ -103,6 +105,8 @@ public class JwtService {
         if (optionalUser.isPresent()) {
             User user = optionalUser.get();
             refreshTokenRepository.deleteAllInBatch(refreshTokenRepository.findAllByUser(user));
+        } else {
+            throw new JwtValidationException("User with UserId=" + userId + " does not exist", "USER_NOT_FOUND");
         }
     }
 
