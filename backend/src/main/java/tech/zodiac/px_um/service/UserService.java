@@ -45,16 +45,19 @@ public class UserService {
         return userRepository.findById(userId).orElseThrow(() -> new UserServiceException("User not found","USER_NOT_FOUND"));
     }
 
-    public User updateUser(UpdateUserDto user, Integer actionUserId, Integer targetUserId) {
+    public User updateUser(UpdateUserDto updateUserDto, Integer actionUserId, Integer targetUserId) {
         User storedUser = userRepository.findById(targetUserId).orElseThrow(() -> new UserServiceException("User not found","USER_NOT_FOUND"));
         if (!storedUser.getId().equals(actionUserId)) {
             throw new UserServiceException("Update Other User detail is forbidden","UPDATE_OTHER_USER_FORBIDDEN");
         }
-        storedUser.setName(user.getName());
-        storedUser.setEmail(user.getEmail());
-        storedUser.setPassword(passwordEncoder.encode(user.getPassword()));
-        userRepository.save(storedUser);
-        return storedUser;
+        if (updateUserDto.getName() != null) {
+            storedUser.setName(updateUserDto.getName());
+        }
+        if (updateUserDto.getEmail() != null) {
+            storedUser.setEmail(updateUserDto.getEmail());
+        }
+
+        return userRepository.save(storedUser);
     }
 
     //will return both access and refresh tokens
@@ -76,10 +79,9 @@ public class UserService {
     //will only return the access token, as the refresh token is only used to generate a new access token
     public Map<String, String> refreshAccessToken(String refreshToken) {
         Integer userId = jwtService.extractUserId(refreshToken);
-        if (!jwtService.validateToken(refreshToken, userId)) {
+        if (!jwtService.validateRefreshToken(refreshToken, userId)) {
             throw new JwtValidationException("Invalid refresh token", "INVALID_REFRESH_TOKEN");
         }
-        ;
         User user = userRepository.findById(userId).orElseThrow(() -> new UserServiceException("User not found","USER_NOT_FOUND"));
         String accessToken = jwtService.generateAccessToken(user.getId());
         Map<String, String> tokenMap = new HashMap<>();
@@ -117,8 +119,9 @@ public class UserService {
         }
     }
 
-    public void logout(String refreshToken) {
+    public String logout(String refreshToken) {
         jwtService.deleteRefreshToken(refreshToken);
+        return "Logout successful";
     }
 
 }

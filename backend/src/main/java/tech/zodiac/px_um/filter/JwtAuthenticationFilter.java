@@ -23,14 +23,17 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Optional;
+import java.util.Set;
 
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
+    private final Set<String> excludedEndpoints;
 
-    public JwtAuthenticationFilter(JwtService jwtService) {
+    public JwtAuthenticationFilter(JwtService jwtService, Set<String> excludedEndpoints) {
         this.jwtService = jwtService;
+        this.excludedEndpoints = excludedEndpoints;
     }
 
     @Override
@@ -39,13 +42,20 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             @NonNull HttpServletResponse response,
             @NonNull FilterChain filterChain
     ) throws IOException, ServletException {
+
+        // Bypass token validation for excluded endpoints
+        if (excludedEndpoints.contains(request.getRequestURI())) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         String token = request.getHeader(HttpHeaders.AUTHORIZATION);
         if (token != null && token.startsWith("Bearer ")) {
             token = token.substring(7);
             try {
                 Integer userId = jwtService.extractUserId(token);
 
-                if (jwtService.validateToken(token, userId)) {
+                if (jwtService.validateAccessToken(token, userId)) {
                     UsernamePasswordAuthenticationToken authentication =
                             new UsernamePasswordAuthenticationToken(userId, null, new ArrayList<>());
                     SecurityContextHolder.getContext().setAuthentication(authentication);
