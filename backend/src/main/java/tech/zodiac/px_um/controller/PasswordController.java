@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
+import tech.zodiac.px_um.dto.ChangePasswordDto;
 import tech.zodiac.px_um.dto.ForgotPasswordDto;
 import tech.zodiac.px_um.dto.ResetPasswordDto;
 import tech.zodiac.px_um.service.PasswordService;
@@ -29,5 +30,16 @@ public class PasswordController {
         String resetToken = authorizationHeader.replace("Bearer ", "");
         passwordService.resetPassword(resetToken, resetPasswordDto.getNewPassword());
         return ResponseEntity.ok("Password successfully reset");
+    }
+
+    @PostMapping("/change-password")
+    public ResponseEntity<String> changePassword(
+            @RequestHeader("Authorization") String authorizationHeader,
+            @Valid @RequestBody ChangePasswordDto changePasswordDto
+    ){
+        String UpdateUserID = authorizationHeader.replace("Bearer ", "");
+        passwordService.changePassword(UpdateUserID, changePasswordDto.getOldPassword(), changePasswordDto.getNewPassword());
+        return ResponseEntity.ok("Password update successfully ");
+
     }
 }
