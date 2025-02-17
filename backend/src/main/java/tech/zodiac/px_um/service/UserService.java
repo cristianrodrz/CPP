@@ -124,4 +124,27 @@ public class UserService {
         return "Logout successful";
     }
 
+    @Transactional
+    public void changePassword(Integer userId, String currentPassword, String newPassword) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new UserServiceException("User not found", "USER_NOT_FOUND"));
+
+        if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
+            throw new UserServiceException("Incorrect current password", "INCORRECT_PASSWORD");
+        }
+
+        if (!isValidPassword(newPassword)) {
+            throw new UserServiceException("New password does not meet security requirements", "WEAK_PASSWORD");
+        }
+
+        user.setPassword(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+
+        refreshTokenRepository.deleteByUserId(userId);
+    }
+
+    private boolean isValidPassword(String password) {
+        return password.length() >= 8 && password.matches(".*[!@#$%^&*].*");
+    }
+
 }
