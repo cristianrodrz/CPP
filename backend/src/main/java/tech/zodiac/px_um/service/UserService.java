@@ -119,12 +119,6 @@ public class UserService {
         }
     }
 
-    public String logout(String refreshToken) {
-        jwtService.deleteRefreshToken(refreshToken);
-        return "Logout successful";
-    }
-
-    @Transactional
     public void changePassword(Integer userId, String currentPassword, String newPassword) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new UserServiceException("User not found", "USER_NOT_FOUND"));
@@ -140,11 +134,18 @@ public class UserService {
         user.setPassword(passwordEncoder.encode(newPassword));
         userRepository.save(user);
 
-        refreshTokenRepository.deleteByUserId(userId);
+        jwtService.deleteRefreshTokenByUserId(userId);
     }
 
     private boolean isValidPassword(String password) {
         return password.length() >= 8 && password.matches(".*[!@#$%^&*].*");
     }
+
+    public String logout(String refreshToken) {
+        jwtService.deleteRefreshToken(refreshToken);
+        return "Logout successful";
+    }
+
+
 
 }

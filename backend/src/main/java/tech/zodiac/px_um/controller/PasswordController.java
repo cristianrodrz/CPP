@@ -12,12 +12,15 @@ import tech.zodiac.px_um.dto.ChangePasswordDto;
 import tech.zodiac.px_um.dto.ForgotPasswordDto;
 import tech.zodiac.px_um.dto.ResetPasswordDto;
 import tech.zodiac.px_um.service.PasswordService;
+import tech.zodiac.px_um.service.UserService;
 
 @RestController
 public class PasswordController {
 
     @Autowired
     private PasswordService passwordService;
+    @Autowired
+    private UserService userService;
 
     @PostMapping("/forgot-password")
     public ResponseEntity<String> forgotPassword(@Valid @RequestBody ForgotPasswordDto forgotPasswordDto) {
@@ -39,7 +42,7 @@ public class PasswordController {
             Authentication authentication
     ){
         Integer updateUserID = Integer.valueOf(authentication.getName());
-        passwordService.changePassword(updateUserID, changePasswordDto.getCurrent_password(), changePasswordDto.getNew_password());
+        userService.changePassword(updateUserID, changePasswordDto.getCurrent_password(), changePasswordDto.getNew_password());
         return ResponseEntity.ok("Password update successfully ");
 
     }
