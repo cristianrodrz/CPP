@@ -38,8 +38,8 @@ public class PasswordController {
             @Valid @RequestBody ChangePasswordDto changePasswordDto,
             Authentication authentication
     ){
-        String UpdateUserID = authentication.getName();
-        passwordService.changePassword(UpdateUserID, changePasswordDto.getOldPassword(), changePasswordDto.getNewPassword());
+        String updateUserID = authentication.getName();
+        passwordService.changePassword(updateUserID, changePasswordDto.getOldPassword(), changePasswordDto.getNewPassword());
         return ResponseEntity.ok("Password update successfully ");
 
     }
