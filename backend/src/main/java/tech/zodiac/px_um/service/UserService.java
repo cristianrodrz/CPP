@@ -138,7 +138,7 @@ public class UserService {
     }
 
     private boolean isValidPassword(String password) {
-        return password.length() >= 8 && password.matches(".*[!@#$%^&*].*");
+        return password.length() >= 8;
     }
 
     public String logout(String refreshToken) {
