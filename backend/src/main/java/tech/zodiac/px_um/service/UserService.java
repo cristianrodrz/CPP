@@ -3,6 +3,7 @@ package tech.zodiac.px_um.service;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -46,16 +47,15 @@ public class UserService {
     }
 
     public User updateUser(UpdateUserDto updateUserDto, Integer actionUserId, Integer targetUserId) {
-        User storedUser = userRepository.findById(targetUserId).orElseThrow(() -> new UserServiceException("User not found","USER_NOT_FOUND"));
+        User storedUser = userRepository.findById(targetUserId)
+                .orElseThrow(() -> new UserServiceException("User not found", "USER_NOT_FOUND"));
+
         if (!storedUser.getId().equals(actionUserId)) {
-            throw new UserServiceException("Update Other User detail is forbidden","UPDATE_OTHER_USER_FORBIDDEN");
+            throw new UserServiceException("Update Other User detail is forbidden", "UPDATE_OTHER_USER_FORBIDDEN");
         }
-        if (updateUserDto.getName() != null) {
-            storedUser.setName(updateUserDto.getName());
-        }
-        if (updateUserDto.getEmail() != null) {
-            storedUser.setEmail(updateUserDto.getEmail());
-        }
+
+        Optional.ofNullable(updateUserDto.getName()).ifPresent(storedUser::setName);
+        Optional.ofNullable(updateUserDto.getEmail()).ifPresent(storedUser::setEmail);
 
         return userRepository.save(storedUser);
     }
@@ -119,9 +119,33 @@ public class UserService {
         }
     }
 
+    public void changePassword(Integer userId, String currentPassword, String newPassword) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new UserServiceException("User not found", "USER_NOT_FOUND"));
+
+        if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
+            throw new UserServiceException("Incorrect current password", "INCORRECT_PASSWORD");
+        }
+
+        if (!isValidPassword(newPassword)) {
+            throw new UserServiceException("New password does not meet security requirements", "WEAK_PASSWORD");
+        }
+
+        user.setPassword(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+
+        jwtService.deleteRefreshTokenByUserId(userId);
+    }
+
+    private boolean isValidPassword(String password) {
+        return password.length() >= 8;
+    }
+
     public String logout(String refreshToken) {
         jwtService.deleteRefreshToken(refreshToken);
         return "Logout successful";
     }
+
+
 
 }

@@ -2,6 +2,7 @@ package tech.zodiac.px_um.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import tech.zodiac.px_um.model.ResetPasswordToken;
 import tech.zodiac.px_um.model.User;
@@ -24,6 +25,9 @@ public class PasswordService {
 
     @Autowired
     HashingService hashingService;
+
+    @Autowired
+    PasswordEncoder passwordEncoder;
 
     @Autowired
     RefreshTokenRepository refreshTokenRepository;
@@ -70,7 +74,7 @@ public class PasswordService {
         }
 
         User user = resetPasswordToken.getUser();
-        user.setPassword(hashingService.hash(newPassword));
+        user.setPassword(passwordEncoder.encode(newPassword));
         userRepository.save(user);
 
         resetPasswordTokenRepository.delete(resetPasswordToken);
