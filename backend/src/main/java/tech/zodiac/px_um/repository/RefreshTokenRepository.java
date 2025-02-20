@@ -19,4 +19,7 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Inte
     void deleteByExpiresTimeBefore(LocalDateTime dateTime);
 
     Collection<Object> findByExpiresTimeBefore(LocalDateTime dateTime);
+
+    @Transactional
+    void deleteByUserId(Integer userId);
 }

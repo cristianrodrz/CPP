@@ -14,15 +14,18 @@ import tech.zodiac.px_um.service.JwtService;
 import tech.zodiac.px_um.service.UserService;
 
 import java.io.IOException;
+import java.util.Set;
 
 @Component
 public class UserStatusFilter extends OncePerRequestFilter {
     private final JwtService jwtService;
     private final UserService userService;
+    private final Set<String> excludedEndpoints;
 
-    public UserStatusFilter(JwtService jwtService, UserService userService) {
+    public UserStatusFilter(JwtService jwtService, UserService userService, Set<String> excludedEndpoints) {
         this.jwtService = jwtService;
         this.userService = userService;
+        this.excludedEndpoints = excludedEndpoints;
     }
 
     @Override
@@ -31,6 +34,13 @@ public class UserStatusFilter extends OncePerRequestFilter {
             @NonNull HttpServletResponse response,
             @NonNull FilterChain filterChain
     ) throws IOException, ServletException {
+
+        // Bypass token validation for excluded endpoints
+        if (excludedEndpoints.contains(request.getRequestURI())) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         String token = request.getHeader(HttpHeaders.AUTHORIZATION);
         if (token != null && token.startsWith("Bearer ")) {
             token = token.substring(7);
