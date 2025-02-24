@@ -51,7 +51,7 @@ public class UserService {
             if (pageString.equalsIgnoreCase("all"))
                 pageable = Pageable.unpaged();
             else {
-                int pageNumber = Integer.parseInt(pageString);
+                int pageNumber = Integer.parseInt(pageString) - 1;
                 pageable = PageRequest.of(pageNumber, USERS_PER_PAGE, Sort.by(Sort.Direction.ASC, "id"));
             }
         } else {
