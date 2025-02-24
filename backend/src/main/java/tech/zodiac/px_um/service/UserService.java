@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -16,6 +17,7 @@ import tech.zodiac.px_um.dto.UpdateUserDto;
 import tech.zodiac.px_um.dto.UserRegistrationDto;
 import tech.zodiac.px_um.exception.JwtValidationException;
 import tech.zodiac.px_um.exception.UserServiceException;
+import tech.zodiac.px_um.model.Role;
 import tech.zodiac.px_um.model.User;
 import tech.zodiac.px_um.repository.UserRepository;
 
@@ -29,6 +31,8 @@ public class UserService {
     @Autowired
     private JwtService jwtService;
 
+    private final Integer USERS_PER_PAGE = 5;
+
     public User register(UserRegistrationDto user) {
         User userEntity = new User(
                 user.getName(),
@@ -36,6 +40,33 @@ public class UserService {
                 passwordEncoder.encode(user.getPassword()));
 
         return userRepository.save(userEntity);
+    }
+
+    public List<User> findUsersByCriteria(Optional<String> page, Optional<String> role, Optional<String> name) {
+
+        Pageable pageable;
+
+        if (page.isPresent()) {
+            String pageString = page.get();
+            if (pageString.equalsIgnoreCase("all"))
+                return findAll();
+            else {
+                int pageNumber = Integer.parseInt(pageString);
+                pageable = PageRequest.of(pageNumber, USERS_PER_PAGE, Sort.by(Sort.Direction.ASC, "id"));
+            }
+        } else {
+            pageable = PageRequest.of(0, USERS_PER_PAGE);
+        }
+
+        if (role.isPresent() && name.isPresent()) {
+            return userRepository.findAllByRoleAndNameContainingIgnoreCase(Role.valueOf(role.get().toUpperCase()), name.get(), pageable);
+        } else if (role.isPresent()) {
+            return userRepository.findAllByRole(Role.valueOf(role.get().toUpperCase()), pageable);
+        } else if (name.isPresent()) {
+            return userRepository.findAllByNameContainingIgnoreCase(name.get(), pageable);
+        } else {
+            return userRepository.findAll(pageable).getContent();
+        }
     }
 
     public List<User> findAll() {
@@ -54,8 +85,19 @@ public class UserService {
             throw new UserServiceException("Update Other User detail is forbidden", "UPDATE_OTHER_USER_FORBIDDEN");
         }
 
-        Optional.ofNullable(updateUserDto.getName()).ifPresent(storedUser::setName);
-        Optional.ofNullable(updateUserDto.getEmail()).ifPresent(storedUser::setEmail);
+        Optional.ofNullable(updateUserDto.getName()).ifPresent(name -> {
+            if (name.isBlank())
+                throw new UserServiceException("Name cannot be blank", "NAME_NOT_BLANK");
+            else
+                storedUser.setName(name);
+        });
+        Optional.ofNullable(updateUserDto.getEmail()).ifPresent( email -> {
+            if(email.isBlank())
+                throw new UserServiceException("Email cannot be blank", "EMAIL_NOT_BLANK");
+            else
+                storedUser.setEmail(email);
+        }
+        );
 
         return userRepository.save(storedUser);
     }
@@ -92,7 +134,7 @@ public class UserService {
     public void deactivateUserById(Integer userId, Integer actionUserId) {
         User actionUser = userRepository.findById(actionUserId).orElseThrow(() -> new UserServiceException("Action User not found","USER_NOT_FOUND"));
         User deactivateUser = userRepository.findById(userId).orElseThrow(() -> new UserServiceException("Target User not found","USER_NOT_FOUND"));
-        if (actionUser.getRole() == User.Role.ADMIN ) {
+        if (actionUser.getRole() == Role.ADMIN ) {
             if (deactivateUser.isActive()) {
                 throw new UserServiceException("User is already deactivated","USER_ALREADY_DEACTIVATED");
             }
@@ -106,7 +148,7 @@ public class UserService {
     public void activateUserById(Integer userId, Integer actionUserId) {
         User actionUser = userRepository.findById(actionUserId).orElseThrow(() -> new UserServiceException("Action User not found","USER_NOT_FOUND"));
         User activateUser = userRepository.findById(userId).orElseThrow(() -> new UserServiceException("Activate User not found","USER_NOT_FOUND"));
-        if (actionUser.getRole() == User.Role.ADMIN) {
+        if (actionUser.getRole() == Role.ADMIN) {
             if (activateUser.isActive()) {
                 throw new UserServiceException("User is already activated","USER_ALREADY_ACTIVATED");
 

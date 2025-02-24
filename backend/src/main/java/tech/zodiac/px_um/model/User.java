@@ -3,7 +3,6 @@ package tech.zodiac.px_um.model;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -26,10 +25,6 @@ public class User {
 
     public User() {
 
-    }
-
-    public enum Role {
-        ADMIN, USER
     }
 
 
