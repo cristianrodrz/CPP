@@ -49,7 +49,7 @@ public class UserService {
         if (page.isPresent()) {
             String pageString = page.get();
             if (pageString.equalsIgnoreCase("all"))
-                return findAll();
+                pageable = Pageable.unpaged();
             else {
                 int pageNumber = Integer.parseInt(pageString);
                 pageable = PageRequest.of(pageNumber, USERS_PER_PAGE, Sort.by(Sort.Direction.ASC, "id"));
