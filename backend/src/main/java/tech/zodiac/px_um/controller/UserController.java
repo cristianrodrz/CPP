@@ -58,9 +58,9 @@ public class UserController {
     }
 
     @PostMapping("/registration")
-    public ResponseEntity<User> createUser(@Valid @RequestBody UserRegistrationDto user) {
-        User newUser = userService.register(user);
-        return ResponseEntity.status(HttpStatus.CREATED).body(newUser);
+    public ResponseEntity<?> createUser(@Valid @RequestBody UserRegistrationDto user) {
+        Map<String,Object> map= userService.register(user);
+        return ResponseEntity.status(HttpStatus.CREATED).body(map);
     }
 
     @PostMapping("/login")

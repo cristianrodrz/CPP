@@ -19,6 +19,7 @@ import tech.zodiac.px_um.exception.JwtValidationException;
 import tech.zodiac.px_um.exception.UserServiceException;
 import tech.zodiac.px_um.model.Role;
 import tech.zodiac.px_um.model.User;
+import tech.zodiac.px_um.model.VerificationToken;
 import tech.zodiac.px_um.repository.UserRepository;
 
 @Service
@@ -30,16 +31,23 @@ public class UserService {
     private PasswordEncoder passwordEncoder;
     @Autowired
     private JwtService jwtService;
+    @Autowired
+    private VerificationService verificationService;
 
     private final Integer USERS_PER_PAGE = 5;
 
-    public User register(UserRegistrationDto user) {
+    public Map<String, Object> register(UserRegistrationDto user) {
         User userEntity = new User(
                 user.getName(),
                 user.getEmail(),
                 passwordEncoder.encode(user.getPassword()));
 
-        return userRepository.save(userEntity);
+        userRepository.save(userEntity);
+        String tokenUrl = verificationService.generateVerificationToken(userEntity.getId());
+        Map<String, Object> tokenMap = new HashMap<>();
+        tokenMap.put("user",userEntity);
+        tokenMap.put("token_url",tokenUrl);
+        return  tokenMap;
     }
 
     public List<User> findUsersByCriteria(Optional<String> page, Optional<String> role, Optional<String> name) {
