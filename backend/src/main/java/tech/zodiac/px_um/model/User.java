@@ -13,7 +13,7 @@ public class User {
     private String name;
     private String email;
     private boolean isActive;
-
+    private boolean isVerified;
     @Enumerated(EnumType.STRING)
     private Role role;
 
@@ -34,6 +34,7 @@ public class User {
         this.isActive = true;
         this.role = Role.USER;
         this.password = password;
+        this.isVerified = false;
     }
 
     public Integer getId() {
