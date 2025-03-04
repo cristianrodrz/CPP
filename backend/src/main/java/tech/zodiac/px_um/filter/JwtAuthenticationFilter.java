@@ -7,6 +7,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.lang.NonNull;
@@ -30,10 +31,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final Set<String> excludedEndpoints;
+    private final Set<String> refreshEndpoints;
 
-    public JwtAuthenticationFilter(JwtService jwtService, Set<String> excludedEndpoints) {
+    public JwtAuthenticationFilter(JwtService jwtService, Set<String> excludedEndpoints, @Qualifier("refreshEndpoints") Set<String> refreshEndpoints) {
         this.jwtService = jwtService;
         this.excludedEndpoints = excludedEndpoints;
+        this.refreshEndpoints = refreshEndpoints;
     }
 
     @Override
@@ -43,8 +46,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             @NonNull FilterChain filterChain
     ) throws IOException, ServletException {
 
+        String requestURI = request.getRequestURI();
+
         // Bypass token validation for excluded endpoints
-        if (excludedEndpoints.contains(request.getRequestURI())) {
+        if (excludedEndpoints.contains(requestURI)) {
             filterChain.doFilter(request, response);
             return;
         }
@@ -55,16 +60,31 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             try {
                 Integer userId = jwtService.extractUserId(token);
 
-                if (jwtService.validateAccessToken(token, userId)) {
-                    UsernamePasswordAuthenticationToken authentication =
-                            new UsernamePasswordAuthenticationToken(userId, null, new ArrayList<>());
-                    SecurityContextHolder.getContext().setAuthentication(authentication);
-                    filterChain.doFilter(request, response);
-                    return;
+                if (refreshEndpoints.contains(requestURI)) {
+                    if (jwtService.validateRefreshToken(token, userId)) {
+                        UsernamePasswordAuthenticationToken authentication =
+                                new UsernamePasswordAuthenticationToken(userId, null, new ArrayList<>());
+                        SecurityContextHolder.getContext().setAuthentication(authentication);
+                        filterChain.doFilter(request, response);
+                        return;
+                    } else {
+                        response.setStatus(HttpStatus.UNAUTHORIZED.value());
+                        response.getWriter().write("Expired token");
+                        return;
+                    }
                 } else {
-                    response.setStatus(HttpStatus.UNAUTHORIZED.value());
-                    response.getWriter().write("Expired token");
-                    return;
+
+                    if (jwtService.validateAccessToken(token, userId)) {
+                        UsernamePasswordAuthenticationToken authentication =
+                                new UsernamePasswordAuthenticationToken(userId, null, new ArrayList<>());
+                        SecurityContextHolder.getContext().setAuthentication(authentication);
+                        filterChain.doFilter(request, response);
+                        return;
+                    } else {
+                        response.setStatus(HttpStatus.UNAUTHORIZED.value());
+                        response.getWriter().write("Expired token");
+                        return;
+                    }
                 }
             } catch (ExpiredJwtException e) {
                 response.setStatus(HttpStatus.UNAUTHORIZED.value());

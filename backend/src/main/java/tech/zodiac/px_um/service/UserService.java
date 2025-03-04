@@ -1,26 +1,23 @@
 package tech.zodiac.px_um.service;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.*;
-import org.springframework.http.HttpStatus;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-
-import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.web.server.ResponseStatusException;
 import tech.zodiac.px_um.dto.UpdateUserDto;
 import tech.zodiac.px_um.dto.UserRegistrationDto;
 import tech.zodiac.px_um.exception.JwtValidationException;
 import tech.zodiac.px_um.exception.UserServiceException;
 import tech.zodiac.px_um.model.Role;
 import tech.zodiac.px_um.model.User;
-import tech.zodiac.px_um.model.VerificationToken;
 import tech.zodiac.px_um.repository.UserRepository;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 @Service
 public class UserService {
@@ -50,7 +47,7 @@ public class UserService {
         return  tokenMap;
     }
 
-    public List<User> findUsersByCriteria(Optional<String> page, Optional<String> role, Optional<String> name) {
+    public List<User> findUsersByCriteria(Optional<String> page, Optional<String> roleOptional, Optional<String> nameOptional) {
 
         Pageable pageable;
 
@@ -60,21 +57,16 @@ public class UserService {
                 pageable = Pageable.unpaged();
             else {
                 int pageNumber = Integer.parseInt(pageString) - 1;
-                pageable = PageRequest.of(pageNumber, USERS_PER_PAGE, Sort.by(Sort.Direction.ASC, "id"));
+                pageable = PageRequest.of(pageNumber, USERS_PER_PAGE);
             }
         } else {
             pageable = PageRequest.of(0, USERS_PER_PAGE);
         }
 
-        if (role.isPresent() && name.isPresent()) {
-            return userRepository.findAllByRoleAndNameContainingIgnoreCase(Role.valueOf(role.get().toUpperCase()), name.get(), pageable);
-        } else if (role.isPresent()) {
-            return userRepository.findAllByRole(Role.valueOf(role.get().toUpperCase()), pageable);
-        } else if (name.isPresent()) {
-            return userRepository.findAllByNameContainingIgnoreCase(name.get(), pageable);
-        } else {
-            return userRepository.findAll(pageable).getContent();
-        }
+        Role role = roleOptional.map(s -> Role.valueOf(s.toUpperCase())).orElse(null);
+        String name = nameOptional.orElse(null);
+
+        return userRepository.findAllByRoleAndName(role, name, pageable);
     }
 
     public List<User> findAll() {
