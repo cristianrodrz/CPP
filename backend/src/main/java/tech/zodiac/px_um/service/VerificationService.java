@@ -39,7 +39,7 @@ public class VerificationService {
         Optional<User> userOptional = userRepository.findByEmail(email);
         if (userOptional.isPresent()) {
             User user = userOptional.get();
-            Optional<VerificationToken> storedToken = verificationTokenRepository.findByUser(user.get());
+            Optional<VerificationToken> storedToken = verificationTokenRepository.findByUser(user);
             storedToken.ifPresent(verificationTokenRepository::delete);
 
             VerificationToken verificationToken = new VerificationToken();
