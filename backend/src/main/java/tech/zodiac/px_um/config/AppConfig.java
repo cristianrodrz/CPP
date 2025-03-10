@@ -27,7 +27,8 @@ public class AppConfig {
                 "/users/login",
                 "/users/registration",
                 "/forgot-password",
-                "/reset-password"
+                "/reset-password",
+                "/verify-link"
         );
     }
 
