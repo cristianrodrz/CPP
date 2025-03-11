@@ -99,7 +99,7 @@ public class UserService {
 
     //will return both access and refresh tokens
     public Map<String, String> login(String email, String password, HttpServletResponse response) {
-        User user = userRepository.findByEmail(email).orElseThrow(() -> new UserServiceException("User is Deactivate", "USER_DEACTIVATE"));
+        User user = userRepository.findByEmail(email).orElseThrow(() -> new UserServiceException("User Not Found", "USER_NOT_FOUND"));
         if (!user.isActive()) {
             throw new UserServiceException("User is Deactivate", "USER_DEACTIVATE");
         }
