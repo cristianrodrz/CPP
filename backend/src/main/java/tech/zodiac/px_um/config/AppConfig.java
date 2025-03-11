@@ -26,9 +26,18 @@ public class AppConfig {
         return Set.of(
                 "/users/login",
                 "/users/registration",
-                "/users/refresh",
                 "/forgot-password",
-                "/reset-password"
+                "/reset-password",
+                "/verify-link",
+                "/verify-user"
+        );
+    }
+
+    @Bean
+    public Set<String> refreshEndpoints() {
+        return Set.of(
+                "/users/logout",
+                "/users/refresh"
         );
     }
 }
