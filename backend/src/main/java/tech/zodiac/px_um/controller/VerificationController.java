@@ -15,13 +15,19 @@ public class VerificationController {
     private VerificationService verificationService;
 
     @PostMapping("/verify-link")
-    public ResponseEntity<String> getVerifyLink(@Valid @RequestBody VerificationDto verificationDto){
+    public ResponseEntity<String> getVerifyLink(@Valid @RequestBody VerificationDto verificationDto) {
         return ResponseEntity.ok(verificationService.generateVerificationToken(verificationDto.getEmail()));
     }
 
     @PostMapping("/resend-verify-link")
-    public ResponseEntity<String> resendVerify(Authentication authentication){
+    public ResponseEntity<String> resendVerify(Authentication authentication) {
         return ResponseEntity.ok(verificationService.resendVerificationToken(Integer.decode(authentication.getName())));
     }
 
+    @PostMapping("/verify-user")
+    public ResponseEntity<String> verifyLink(@RequestHeader("Authorization") String authorizationHeader) {
+        String verifyToken = authorizationHeader.replace("Bearer ", "");
+        verificationService.verifyUser(verifyToken);
+        return ResponseEntity.ok("User successfully verified");
+    }
 }

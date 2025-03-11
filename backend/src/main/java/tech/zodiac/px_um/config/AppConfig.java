@@ -28,7 +28,8 @@ public class AppConfig {
                 "/users/registration",
                 "/forgot-password",
                 "/reset-password",
-                "/verify-link"
+                "/verify-link",
+                "/verify-user"
         );
     }
 

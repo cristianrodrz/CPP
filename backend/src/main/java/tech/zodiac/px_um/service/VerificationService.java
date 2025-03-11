@@ -52,7 +52,7 @@ public class VerificationService {
         } else {
             throw new RuntimeException("User not found");
         }
-    };
+    }
 
     public String resendVerificationToken(Integer userID) {
         Optional<User> userOptional = userRepository.findById(userID);
