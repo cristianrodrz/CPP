@@ -3,7 +3,6 @@ package tech.zodiac.px_um.model;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -14,7 +13,7 @@ public class User {
     private String name;
     private String email;
     private boolean isActive;
-
+    private boolean isVerified;
     @Enumerated(EnumType.STRING)
     private Role role;
 
@@ -28,10 +27,6 @@ public class User {
 
     }
 
-    public enum Role {
-        ADMIN, USER
-    }
-
 
     public User(String name, String email, String password) {
         this.name = name;
@@ -39,6 +34,7 @@ public class User {
         this.isActive = true;
         this.role = Role.USER;
         this.password = password;
+        this.isVerified = false;
     }
 
     public Integer getId() {
@@ -87,6 +83,14 @@ public class User {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public boolean isVerified() {
+        return isVerified;
+    }
+
+    public void setVerified(boolean verified) {
+        isVerified = verified;
     }
 }
 

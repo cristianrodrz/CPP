@@ -2,6 +2,7 @@ package tech.zodiac.px_um.controller;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -32,8 +33,10 @@ public class UserController {
     private RefreshTokenRepository refreshTokenRepository;
 
     @GetMapping
-    public ResponseEntity<List<User>> getUsers() {
-        return ResponseEntity.ok(userService.findAll());
+    public ResponseEntity<List<User>> getUsers(@RequestParam Optional<String> page,
+                                               @RequestParam Optional<String> role,
+                                               @RequestParam Optional<String> name) {
+        return ResponseEntity.ok(userService.findUsersByCriteria(page, role, name));
     }
 
     //Get user by id

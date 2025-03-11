@@ -1,23 +1,23 @@
 package tech.zodiac.px_um.service;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-
-import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.web.server.ResponseStatusException;
 import tech.zodiac.px_um.dto.UpdateUserDto;
 import tech.zodiac.px_um.dto.UserRegistrationDto;
 import tech.zodiac.px_um.exception.JwtValidationException;
 import tech.zodiac.px_um.exception.UserServiceException;
+import tech.zodiac.px_um.model.Role;
 import tech.zodiac.px_um.model.User;
 import tech.zodiac.px_um.repository.UserRepository;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 @Service
 public class UserService {
@@ -28,6 +28,10 @@ public class UserService {
     private PasswordEncoder passwordEncoder;
     @Autowired
     private JwtService jwtService;
+    @Autowired
+    private VerificationService verificationService;
+
+    private final Integer USERS_PER_PAGE = 5;
 
     public User register(UserRegistrationDto user) {
         User userEntity = new User(
@@ -38,12 +42,34 @@ public class UserService {
         return userRepository.save(userEntity);
     }
 
+    public List<User> findUsersByCriteria(Optional<String> page, Optional<String> roleOptional, Optional<String> nameOptional) {
+
+        Pageable pageable;
+
+        if (page.isPresent()) {
+            String pageString = page.get();
+            if (pageString.equalsIgnoreCase("all"))
+                pageable = Pageable.unpaged();
+            else {
+                int pageNumber = Integer.parseInt(pageString) - 1;
+                pageable = PageRequest.of(pageNumber, USERS_PER_PAGE);
+            }
+        } else {
+            pageable = PageRequest.of(0, USERS_PER_PAGE);
+        }
+
+        Role role = roleOptional.map(s -> Role.valueOf(s.toUpperCase())).orElse(null);
+        String name = nameOptional.orElse(null);
+
+        return userRepository.findAllByRoleAndName(role, name, pageable);
+    }
+
     public List<User> findAll() {
         return userRepository.findAll();
     }
 
     public User getUserById(Integer userId) {
-        return userRepository.findById(userId).orElseThrow(() -> new UserServiceException("User not found","USER_NOT_FOUND"));
+        return userRepository.findById(userId).orElseThrow(() -> new UserServiceException("User not found", "USER_NOT_FOUND"));
     }
 
     public User updateUser(UpdateUserDto updateUserDto, Integer actionUserId, Integer targetUserId) {
@@ -54,20 +80,31 @@ public class UserService {
             throw new UserServiceException("Update Other User detail is forbidden", "UPDATE_OTHER_USER_FORBIDDEN");
         }
 
-        Optional.ofNullable(updateUserDto.getName()).ifPresent(storedUser::setName);
-        Optional.ofNullable(updateUserDto.getEmail()).ifPresent(storedUser::setEmail);
+        Optional.ofNullable(updateUserDto.getName()).ifPresent(name -> {
+            if (name.isBlank())
+                throw new UserServiceException("Name cannot be blank", "NAME_NOT_BLANK");
+            else
+                storedUser.setName(name);
+        });
+        Optional.ofNullable(updateUserDto.getEmail()).ifPresent(email -> {
+                    if (email.isBlank())
+                        throw new UserServiceException("Email cannot be blank", "EMAIL_NOT_BLANK");
+                    else
+                        storedUser.setEmail(email);
+                }
+        );
 
         return userRepository.save(storedUser);
     }
 
     //will return both access and refresh tokens
     public Map<String, String> login(String email, String password, HttpServletResponse response) {
-        User user = userRepository.findByEmail(email).orElseThrow(() -> new  UserServiceException("User is Deactivate","USER_DEACTIVATE"));
+        User user = userRepository.findByEmail(email).orElseThrow(() -> new UserServiceException("User Not Found", "USER_NOT_FOUND"));
         if (!user.isActive()) {
-            throw new UserServiceException("User is Deactivate","USER_DEACTIVATE");
+            throw new UserServiceException("User is Deactivate", "USER_DEACTIVATE");
         }
         if (!passwordEncoder.matches(password, user.getPassword())) {
-            throw new UserServiceException("Invalid password","INVALID_PASSWORD");
+            throw new UserServiceException("Invalid password", "INVALID_PASSWORD");
         }
         Map<String, String> tokenMap = new HashMap<>(Map.of(
                 "access_token", jwtService.generateAccessToken(user.getId()),
@@ -82,7 +119,7 @@ public class UserService {
         if (!jwtService.validateRefreshToken(refreshToken, userId)) {
             throw new JwtValidationException("Invalid refresh token", "INVALID_REFRESH_TOKEN");
         }
-        User user = userRepository.findById(userId).orElseThrow(() -> new UserServiceException("User not found","USER_NOT_FOUND"));
+        User user = userRepository.findById(userId).orElseThrow(() -> new UserServiceException("User not found", "USER_NOT_FOUND"));
         String accessToken = jwtService.generateAccessToken(user.getId());
         Map<String, String> tokenMap = new HashMap<>();
         tokenMap.put("access_token", accessToken);
@@ -90,32 +127,31 @@ public class UserService {
     }
 
     public void deactivateUserById(Integer userId, Integer actionUserId) {
-        User actionUser = userRepository.findById(actionUserId).orElseThrow(() -> new UserServiceException("Action User not found","USER_NOT_FOUND"));
-        User deactivateUser = userRepository.findById(userId).orElseThrow(() -> new UserServiceException("Target User not found","USER_NOT_FOUND"));
-        if (actionUser.getRole() == User.Role.ADMIN ) {
+        User actionUser = userRepository.findById(actionUserId).orElseThrow(() -> new UserServiceException("Action User not found", "USER_NOT_FOUND"));
+        User deactivateUser = userRepository.findById(userId).orElseThrow(() -> new UserServiceException("Target User not found", "USER_NOT_FOUND"));
+        if (actionUser.getRole() == Role.ADMIN) {
             if (deactivateUser.isActive()) {
-                throw new UserServiceException("User is already deactivated","USER_ALREADY_DEACTIVATED");
+                throw new UserServiceException("User is already deactivated", "USER_ALREADY_DEACTIVATED");
             }
             deactivateUser.setActive(false);
             userRepository.save(deactivateUser);
         } else {
-            throw new UserServiceException("NonAuthorized Access","ACCESS_DENIED");
+            throw new UserServiceException("NonAuthorized Access", "ACCESS_DENIED");
         }
     }
 
     public void activateUserById(Integer userId, Integer actionUserId) {
-        User actionUser = userRepository.findById(actionUserId).orElseThrow(() -> new UserServiceException("Action User not found","USER_NOT_FOUND"));
-        User activateUser = userRepository.findById(userId).orElseThrow(() -> new UserServiceException("Activate User not found","USER_NOT_FOUND"));
-        if (actionUser.getRole() == User.Role.ADMIN) {
+        User actionUser = userRepository.findById(actionUserId).orElseThrow(() -> new UserServiceException("Action User not found", "USER_NOT_FOUND"));
+        User activateUser = userRepository.findById(userId).orElseThrow(() -> new UserServiceException("Activate User not found", "USER_NOT_FOUND"));
+        if (actionUser.getRole() == Role.ADMIN) {
             if (activateUser.isActive()) {
-                throw new UserServiceException("User is already activated","USER_ALREADY_ACTIVATED");
+                throw new UserServiceException("User is already activated", "USER_ALREADY_ACTIVATED");
 
             }
             activateUser.setActive(true);
             userRepository.save(activateUser);
-        }
-        else {
-            throw new UserServiceException("NonAuthorized Access","ACCESS_DENIED");
+        } else {
+            throw new UserServiceException("NonAuthorized Access", "ACCESS_DENIED");
         }
     }
 
@@ -145,7 +181,6 @@ public class UserService {
         jwtService.deleteRefreshToken(refreshToken);
         return "Logout successful";
     }
-
 
 
 }
