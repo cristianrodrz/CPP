@@ -52,9 +52,17 @@ public class VerificationService {
         } else {
             throw new RuntimeException("User not found");
         }
-    }
+    };
 
-    ;
+    public String resendVerificationToken(Integer userID) {
+        Optional<User> userOptional = userRepository.findById(userID);
+        if (userOptional.isPresent()) {
+            return generateVerificationToken(userOptional.get().getEmail());
+        }
+        else {
+            throw new RuntimeException("User not found");
+        }
+    }
 
     public void verifyUser(String token) {
         Optional<VerificationToken> verificationToken = verificationTokenRepository.findBytoken(hashingService.hash(token));
