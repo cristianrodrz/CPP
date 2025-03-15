@@ -18,7 +18,9 @@ public class UserActionLog {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Integer id;
-    private Integer userId;
+    @ManyToOne
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
     @Enumerated(EnumType.STRING)
     private ActionType actionType;
     private LocalDateTime timestamp;

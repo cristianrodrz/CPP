@@ -20,7 +20,9 @@ public class EmailVerificationLog {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Integer id;
-    private Integer userId;
+    @ManyToOne
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
     private LocalDateTime timestamp;
     @Enumerated
     private EmailEventType eventType;
