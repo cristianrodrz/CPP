@@ -1,6 +1,8 @@
 package tech.zodiac.px_um.service;
 
 import jakarta.servlet.http.HttpServletResponse;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -21,6 +23,7 @@ import java.util.Optional;
 
 @Service
 public class UserService {
+    private static final Logger logger = LogManager.getLogger(UserService.class);
 
     @Autowired
     private UserRepository userRepository;
@@ -33,12 +36,13 @@ public class UserService {
 
     private final Integer USERS_PER_PAGE = 5;
 
+
     public User register(UserRegistrationDto user) {
         User userEntity = new User(
                 user.getName(),
                 user.getEmail(),
                 passwordEncoder.encode(user.getPassword()));
-
+        logger.info("Registering user {}: " + userEntity.getEmail());
         return userRepository.save(userEntity);
     }
 
