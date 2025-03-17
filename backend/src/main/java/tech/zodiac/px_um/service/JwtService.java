@@ -39,8 +39,8 @@ public class JwtService {
     private final UserRepository userRepository;
     private final HashingService hashingService;
 
-    private PublicKey publicKey;
-    private PrivateKey privateKey;
+    private final PublicKey publicKey;
+    private final PrivateKey privateKey;
 
     public JwtService(@Value("${jwt.public-key-path}") String publicKeyPath,
                       @Value("${jwt.private-key-path}") String privateKeyPath,
@@ -160,7 +160,6 @@ public class JwtService {
                     .replace("-----BEGIN PRIVATE KEY-----", "")
                     .replace("-----END PRIVATE KEY-----", "")
                     .replaceAll("\\s", "");
-            ;
 
             byte[] keyBytes = Base64.getDecoder().decode(key);
 
@@ -179,7 +178,6 @@ public class JwtService {
                     .replace("-----BEGIN PUBLIC KEY-----", "")
                     .replace("-----END PUBLIC KEY-----", "")
                     .replaceAll("\\s", "");
-            ;
 
             byte[] keyBytes = Base64.getDecoder().decode(key);
             X509EncodedKeySpec spec = new X509EncodedKeySpec(keyBytes);

@@ -13,8 +13,7 @@ import tech.zodiac.px_um.dto.UpdateUserDto;
 import tech.zodiac.px_um.dto.UserRegistrationDto;
 import tech.zodiac.px_um.exception.JwtValidationException;
 import tech.zodiac.px_um.exception.UserServiceException;
-import tech.zodiac.px_um.model.Role;
-import tech.zodiac.px_um.model.User;
+import tech.zodiac.px_um.model.*;
 import tech.zodiac.px_um.repository.UserRepository;
 
 import java.util.HashMap;
@@ -24,16 +23,20 @@ import java.util.Optional;
 
 @Service
 public class UserService {
-    private static final Logger logger = LogManager.getLogger(UserService.class);
-
     @Autowired
     private UserRepository userRepository;
+
     @Autowired
     private PasswordEncoder passwordEncoder;
+
     @Autowired
     private JwtService jwtService;
+
     @Autowired
-    private VerificationService verificationService;
+    private UserActionLogService userActionLogService;
+
+    @Autowired
+    private PasswordResetLogService passwordResetLogService;
 
     private final Integer USERS_PER_PAGE = 5;
 
@@ -43,8 +46,11 @@ public class UserService {
                 user.getName(),
                 user.getEmail(),
                 passwordEncoder.encode(user.getPassword()));
-        logger.info("Registering user {}: " + userEntity.getEmail());
-        return userRepository.save(userEntity);
+        User savedUser = userRepository.save(userEntity);
+
+        userActionLogService.addUserActionLog(savedUser, ActionType.USER_CREATION, Status.SUCCESS, "User Registered", null);
+
+        return savedUser;
     }
 
     public List<User> findUsersByCriteria(Optional<String> page, Optional<String> roleOptional, Optional<String> nameOptional) {
@@ -78,47 +84,68 @@ public class UserService {
     }
 
     public User updateUser(UpdateUserDto updateUserDto, Integer actionUserId, Integer targetUserId) {
+
+        StringBuilder detailMessage = new StringBuilder();
+
+
         User storedUser = userRepository.findById(targetUserId)
                 .orElseThrow(() -> new UserServiceException("User not found", "USER_NOT_FOUND"));
 
         if (!storedUser.getId().equals(actionUserId)) {
-            throw new UserServiceException("Update Other User detail is forbidden", "UPDATE_OTHER_USER_FORBIDDEN");
+            String errorMessage = "Update Other User detail is forbidden";
+            userActionLogService.addUserActionLog(storedUser, ActionType.PROFILE_UPDATE, Status.FAILURE, errorMessage, null);
+            throw new UserServiceException(errorMessage, "UPDATE_OTHER_USER_FORBIDDEN");
         }
 
         Optional.ofNullable(updateUserDto.getName()).ifPresent(name -> {
             if (name.isBlank())
                 throw new UserServiceException("Name cannot be blank", "NAME_NOT_BLANK");
-            else
+            else {
+                detailMessage.append("username from " + storedUser.getName() + " to " + name);
                 storedUser.setName(name);
+            }
         });
         Optional.ofNullable(updateUserDto.getEmail()).ifPresent(email -> {
                     if (email.isBlank())
                         throw new UserServiceException("Email cannot be blank", "EMAIL_NOT_BLANK");
-                    else
+                    else {
+                        detailMessage.append(", email from " + storedUser.getEmail() + " to " + email);
                         storedUser.setEmail(email);
+                    }
                 }
         );
 
+        User savedUser = userRepository.save(storedUser);
+        userActionLogService.addUserActionLog(savedUser, ActionType.PROFILE_UPDATE, Status.SUCCESS, detailMessage.toString(), null);
         return userRepository.save(storedUser);
     }
 
     //will return both access and refresh tokens
     public Map<String, String> login(String email, String password, HttpServletRequest request, HttpServletResponse response) {
-
         String remoteAddr = request.getRemoteAddr();
-        System.out.println(remoteAddr);
-
         User user = userRepository.findByEmail(email).orElseThrow(() -> new UserServiceException("User Not Found", "USER_NOT_FOUND"));
+
+        String detailMessage;
+
         if (!user.isActive()) {
-            throw new UserServiceException("User is Deactivate", "USER_DEACTIVATE");
+            detailMessage = "User is Deactivated";
+            userActionLogService.addUserActionLog(user, ActionType.LOGIN, Status.FAILURE, "reason: " + detailMessage, remoteAddr);
+            throw new UserServiceException(detailMessage, "USER_DEACTIVATE");
         }
         if (!passwordEncoder.matches(password, user.getPassword())) {
-            throw new UserServiceException("Invalid password", "INVALID_PASSWORD");
+            detailMessage = "Invalid Password";
+            userActionLogService.addUserActionLog(user, ActionType.LOGIN, Status.FAILURE, "reason: " + detailMessage, remoteAddr);
+            throw new UserServiceException(detailMessage, "INVALID_PASSWORD");
         }
+
         Map<String, String> tokenMap = new HashMap<>(Map.of(
                 "access_token", jwtService.generateAccessToken(user.getId()),
                 "refresh_token", jwtService.generateRefreshToken(user.getId())
         ));
+
+        detailMessage = "Login successful";
+        userActionLogService.addUserActionLog(user, ActionType.LOGIN, Status.SUCCESS, detailMessage, remoteAddr);
+
         return tokenMap;
     }
 
@@ -178,6 +205,8 @@ public class UserService {
 
         user.setPassword(passwordEncoder.encode(newPassword));
         userRepository.save(user);
+
+        passwordResetLogService.addPasswordResetLog(user, PasswordEventType.PASSWORD_CHANGED);
 
         jwtService.deleteRefreshTokenByUserId(userId);
     }
