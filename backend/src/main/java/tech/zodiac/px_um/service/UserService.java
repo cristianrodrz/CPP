@@ -1,5 +1,6 @@
 package tech.zodiac.px_um.service;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -102,7 +103,11 @@ public class UserService {
     }
 
     //will return both access and refresh tokens
-    public Map<String, String> login(String email, String password, HttpServletResponse response) {
+    public Map<String, String> login(String email, String password, HttpServletRequest request, HttpServletResponse response) {
+
+        String remoteAddr = request.getRemoteAddr();
+        System.out.println(remoteAddr);
+
         User user = userRepository.findByEmail(email).orElseThrow(() -> new UserServiceException("User Not Found", "USER_NOT_FOUND"));
         if (!user.isActive()) {
             throw new UserServiceException("User is Deactivate", "USER_DEACTIVATE");
