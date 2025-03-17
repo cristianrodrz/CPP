@@ -129,9 +129,7 @@ public class UserService {
     //will return both access and refresh tokens
     public Map<String, String> login(String email, String password, HttpServletRequest request, HttpServletResponse response) {
         String detailMessage;
-
         String remoteAddr = request.getRemoteAddr();
-        System.out.println(remoteAddr);
 
         User user = userRepository.findByEmail(email).orElseThrow(() -> new UserServiceException("User Not Found", "USER_NOT_FOUND"));
         if (!user.isActive()) {
