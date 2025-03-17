@@ -4,6 +4,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import tech.zodiac.px_um.model.EmailEventType;
+import tech.zodiac.px_um.model.PasswordEventType;
 import tech.zodiac.px_um.model.ResetPasswordToken;
 import tech.zodiac.px_um.model.User;
 import tech.zodiac.px_um.repository.RefreshTokenRepository;
@@ -32,6 +34,14 @@ public class PasswordService {
     @Autowired
     RefreshTokenRepository refreshTokenRepository;
 
+    // log service
+    @Autowired
+    PasswordResetLogService passwordResetLogService;
+
+    // log service
+    @Autowired
+    EmailVerificationLogService emailVerificationLogService;
+
     private final Integer EXPIRES_IN_HOURS = 1;
     private final String FRONT_END_URL;
 
@@ -53,7 +63,13 @@ public class PasswordService {
             resetPasswordToken.setExpiresTime(LocalDateTime.now().plusHours(EXPIRES_IN_HOURS));
             resetPasswordTokenRepository.save(resetPasswordToken);
 
-            return FRONT_END_URL + "/reset-password?token=" + token;
+            String url = FRONT_END_URL + "/reset-password?token=" + token;
+
+            // log
+            passwordResetLogService.addPasswordResetLog(user, PasswordEventType.URL_CREATED);
+            emailVerificationLogService.addEmailVerificationLog(user, EmailEventType.SENT, email);
+
+            return url;
         } else {
             throw new RuntimeException("User not found");
         }
@@ -78,6 +94,9 @@ public class PasswordService {
         userRepository.save(user);
 
         resetPasswordTokenRepository.delete(resetPasswordToken);
+
+        // log
+        passwordResetLogService.addPasswordResetLog(user, PasswordEventType.PASSWORD_CHANGED);
 
         // Delete all refresh tokens to log out all sessions
         refreshTokenRepository.deleteAllInBatch(refreshTokenRepository.findAllByUser(user));

@@ -27,6 +27,10 @@ public class VerificationService {
     @Autowired
     VerificationTokenRepository verificationTokenRepository;
 
+    // log
+    @Autowired
+    EmailVerificationLogService emailVerificationLogService;
+
     private final Integer EXPIRES_IN_HOURS = 1;
     private final String FRONT_END_URL;
 
@@ -48,7 +52,12 @@ public class VerificationService {
             verificationToken.setToken(hashingService.hash(token));
             verificationToken.setExpiresTime(LocalDateTime.now().plusHours(EXPIRES_IN_HOURS));
             verificationTokenRepository.save(verificationToken);
-            return FRONT_END_URL + "/verify-user?token=" + token;
+            String url = FRONT_END_URL + "/verify-user?token=" + token;
+
+            // log
+            emailVerificationLogService.addEmailVerificationLog(user, EmailEventType.SENT, email);
+
+            return url;
         } else {
             throw new RuntimeException("User not found");
         }
@@ -74,6 +83,10 @@ public class VerificationService {
             User user = verificationToken.get().getUser();
             user.setVerified(true);
             userRepository.save(user);
+
+            // log
+            emailVerificationLogService.addEmailVerificationLog(user, EmailEventType.VERIFIED, null);
+
             verificationTokenRepository.delete(verificationToken.get());
         } else {
             throw new RuntimeException("Token not found");
