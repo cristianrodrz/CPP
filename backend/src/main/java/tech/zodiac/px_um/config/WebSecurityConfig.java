@@ -1,5 +1,6 @@
 package tech.zodiac.px_um.config;
 
+import org.springframework.beans.factory.annotation.Qualifier;
 import tech.zodiac.px_um.filter.JwtAuthenticationFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -19,15 +20,18 @@ public class WebSecurityConfig {
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final UserStatusFilter userStatusFilter;
     private final Set<String> excludedEndpoints;
+    private final Set<String> adminEndpoints;
 
     public WebSecurityConfig(
             JwtAuthenticationFilter jwtAuthenticationFilter,
             UserStatusFilter userStatusFilter,
-            Set<String> excludedEndpoints
+            @Qualifier("excludedEndpoints") Set<String> excludedEndpoints,
+            @Qualifier("adminEndpoints") Set<String> adminEndpoints
     ) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
         this.userStatusFilter = userStatusFilter;
         this.excludedEndpoints = excludedEndpoints;
+        this.adminEndpoints = adminEndpoints;
     }
 
     @Bean
@@ -37,6 +41,7 @@ public class WebSecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(excludedEndpoints.toArray(new String[0])).permitAll()
+                        .requestMatchers(adminEndpoints.toArray(new String[0])).hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .addFilterBefore(userStatusFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
