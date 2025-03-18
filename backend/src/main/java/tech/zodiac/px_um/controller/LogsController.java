@@ -2,11 +2,9 @@ package tech.zodiac.px_um.controller;
 
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import tech.zodiac.px_um.model.LogType;
+import tech.zodiac.px_um.model.LogRequest;
 import tech.zodiac.px_um.service.LogService;
 
 import java.time.LocalDateTime;
@@ -36,5 +34,12 @@ public class LogsController {
                                                ) {
         return ResponseEntity.ok().body(logService.getUserActionLogs(type, userId, eventType, before,
                                                                     after, status, ipAddress, email, page));
+    }
+
+    // New POST method for saving logs
+    @PostMapping("/save")
+    public ResponseEntity<?> saveLog(@RequestBody LogRequest logRequest) {
+        logService.saveLog(logRequest);
+        return ResponseEntity.ok().build();
     }
 }
