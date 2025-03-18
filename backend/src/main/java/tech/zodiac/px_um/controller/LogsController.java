@@ -24,15 +24,15 @@ public class LogsController {
     @GetMapping("users")
     public ResponseEntity<List<?>> getUserLogs(@RequestParam LogType type,
                                                @RequestParam Optional<Integer> userId,
-                                               @RequestParam Optional<String> eventType,
+                                               @RequestParam Optional<String> event,
                                                @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Optional<LocalDateTime> before,
                                                @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Optional<LocalDateTime> after,
                                                @RequestParam Optional<String> status,
-                                               @RequestParam Optional<String> ipAddress,
+                                               @RequestParam Optional<String> ip,
                                                @RequestParam Optional<String> email,
                                                @RequestParam Optional<String> page
                                                ) {
-        return ResponseEntity.ok().body(logService.getUserActionLogs(type, userId, eventType, before,
-                                                                    after, status, ipAddress, email, page));
+        return ResponseEntity.ok().body(logService.getUserActionLogs(type, userId, event, before,
+                                                                    after, status, ip, email, page));
     }
 }

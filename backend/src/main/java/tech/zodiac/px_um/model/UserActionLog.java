@@ -21,10 +21,10 @@ public class UserActionLog {
     @ManyToOne
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
-    @Enumerated(EnumType.STRING)
+    @Enumerated
     private ActionType actionType;
     private LocalDateTime timestamp;
-    @Enumerated(EnumType.STRING)
+    @Enumerated
     private Status status;
     @Column(columnDefinition = "TEXT")
     private String details;
