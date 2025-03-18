@@ -40,4 +40,11 @@ public class AppConfig {
                 "/users/refresh"
         );
     }
+
+    @Bean
+    public Set<String> adminEndpoints() {
+        return Set.of(
+                "/logs/**"
+        );
+    }
 }
