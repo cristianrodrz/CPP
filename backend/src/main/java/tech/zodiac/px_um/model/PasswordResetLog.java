@@ -22,6 +22,6 @@ public class PasswordResetLog {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
     private LocalDateTime timestamp;
-    @Enumerated(EnumType.STRING)
+    @Enumerated
     private PasswordEventType eventType;
 }
