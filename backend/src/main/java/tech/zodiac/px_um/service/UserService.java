@@ -46,10 +46,14 @@ public class UserService {
     private final Integer USERS_PER_PAGE = 5;
 
     public User register(UserRegistrationDto user) {
+        if (userRepository.findByEmail(user.getEmail()).isPresent()) {
+            throw new RuntimeException("User with the email " + user.getEmail() + " already exists.");
+        }
         User userEntity = new User(
                 user.getName(),
                 user.getEmail(),
                 passwordEncoder.encode(user.getPassword()));
+
         User savedUser = userRepository.save(userEntity);
 
         userActionLogService.addUserActionLog(savedUser, ActionType.USER_CREATION, Status.SUCCESS, "User Registered", null);
