@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import tech.zodiac.px_um.model.EmailEventType;
 import tech.zodiac.px_um.model.User;
 import tech.zodiac.px_um.model.VerificationToken;
 import tech.zodiac.px_um.repository.UserRepository;
@@ -27,7 +28,6 @@ public class VerificationService {
     @Autowired
     VerificationTokenRepository verificationTokenRepository;
 
-    // log
     @Autowired
     EmailVerificationLogService emailVerificationLogService;
 
@@ -54,7 +54,6 @@ public class VerificationService {
             verificationTokenRepository.save(verificationToken);
             String url = FRONT_END_URL + "/verify-user?token=" + token;
 
-            // log
             emailVerificationLogService.addEmailVerificationLog(user, EmailEventType.SENT, email);
 
             return url;
@@ -84,7 +83,6 @@ public class VerificationService {
             user.setVerified(true);
             userRepository.save(user);
 
-            // log
             emailVerificationLogService.addEmailVerificationLog(user, EmailEventType.VERIFIED, null);
 
             verificationTokenRepository.delete(verificationToken.get());

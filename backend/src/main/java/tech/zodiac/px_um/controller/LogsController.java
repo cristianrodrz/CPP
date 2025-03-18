@@ -35,11 +35,4 @@ public class LogsController {
         return ResponseEntity.ok().body(logService.getUserActionLogs(type, userId, eventType, before,
                                                                     after, status, ipAddress, email, page));
     }
-
-    // New POST method for saving logs
-    @PostMapping("/save")
-    public ResponseEntity<?> saveLog(@RequestBody LogRequest logRequest) {
-        logService.saveLog(logRequest);
-        return ResponseEntity.ok().build();
-    }
 }

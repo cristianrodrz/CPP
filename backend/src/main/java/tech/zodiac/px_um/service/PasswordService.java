@@ -34,11 +34,9 @@ public class PasswordService {
     @Autowired
     RefreshTokenRepository refreshTokenRepository;
 
-    // log service
     @Autowired
     PasswordResetLogService passwordResetLogService;
 
-    // log service
     @Autowired
     EmailVerificationLogService emailVerificationLogService;
 
@@ -65,7 +63,6 @@ public class PasswordService {
 
             String url = FRONT_END_URL + "/reset-password?token=" + token;
 
-            // log
             passwordResetLogService.addPasswordResetLog(user, PasswordEventType.URL_CREATED);
             emailVerificationLogService.addEmailVerificationLog(user, EmailEventType.SENT, email);
 
@@ -95,7 +92,6 @@ public class PasswordService {
 
         resetPasswordTokenRepository.delete(resetPasswordToken);
 
-        // log
         passwordResetLogService.addPasswordResetLog(user, PasswordEventType.PASSWORD_CHANGED);
 
         // Delete all refresh tokens to log out all sessions

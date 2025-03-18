@@ -6,6 +6,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import tech.zodiac.px_um.model.*;
+import tech.zodiac.px_um.model.LogRequest;
 import tech.zodiac.px_um.repository.EmailVerificationLogRepository;
 import tech.zodiac.px_um.repository.PasswordResetLogRepository;
 import tech.zodiac.px_um.repository.UserActionLogRepository;
@@ -17,8 +18,6 @@ import java.util.Optional;
 
 @Service
 public class LogService {
-
-    private static final Logger logger = LoggerFactory.getLogger(LogService.class);
     private final int LOGS_PER_PAGE = 5;
 
     private final UserRepository userRepository;
@@ -57,36 +56,6 @@ public class LogService {
             case USER_ACTION -> getUserActionLogs(user, before, after, eventTypeOptional, ipAddress, status, pageable);
         };
 
-    }
-
-    //log entry
-    public void saveLog(LogRequest logRequest) {
-        User user = userRepository.findById(logRequest.getUserId())
-                .orElseThrow(() -> new RuntimeException("User not found"));
-        LocalDateTime timestamp = Optional.ofNullable(logRequest.getTimestamp()).orElse(LocalDateTime.now());
-
-        switch (logRequest.getType()) {
-            case USER_ACTION -> {
-                UserActionLog log = new UserActionLog(
-                        null, user, ActionType.valueOf(logRequest.getEventType().toUpperCase()),
-                        timestamp, Status.valueOf(logRequest.getStatus().toUpperCase()),
-                        logRequest.getDetails(), logRequest.getIpAddress());
-                userActionLogRepository.save(log);
-            }
-            case EMAIL_VERIFICATION -> {
-                EmailVerificationLog log = new EmailVerificationLog(
-                        null, user, EmailEventType.valueOf(logRequest.getEventType().toUpperCase()),
-                        timestamp, logRequest.getEmail());
-                emailVerificationLogRepository.save(log);
-            }
-            case PASSWORD_RESET -> {
-                PasswordResetLog log = new PasswordResetLog(
-                        null, user, PasswordEventType.valueOf(logRequest.getEventType().toUpperCase()), timestamp);
-                passwordResetLogRepository.save(log);
-            }
-            default -> throw new IllegalArgumentException("Invalid log type");
-        }
-        logger.info("Saved log: {}", logRequest);
     }
 
     private List<PasswordResetLog> getPasswordResetLogs(User user, LocalDateTime before,LocalDateTime after,

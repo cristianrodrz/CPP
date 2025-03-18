@@ -13,10 +13,9 @@ import tech.zodiac.px_um.dto.UpdateUserDto;
 import tech.zodiac.px_um.dto.UserRegistrationDto;
 import tech.zodiac.px_um.exception.JwtValidationException;
 import tech.zodiac.px_um.exception.UserServiceException;
-import tech.zodiac.px_um.model.ActionType;
-import tech.zodiac.px_um.model.Role;
-import tech.zodiac.px_um.model.Status;
-import tech.zodiac.px_um.model.User;
+import tech.zodiac.px_um.model.*;
+import tech.zodiac.px_um.model.LogRequest;
+import tech.zodiac.px_um.repository.PasswordResetLogRepository;
 import tech.zodiac.px_um.repository.UserRepository;
 
 import java.util.HashMap;
@@ -39,7 +38,10 @@ public class UserService {
     private VerificationService verificationService;
 
     @Autowired
-    private LogService logService;
+    private UserActionLogService userActionLogService;
+
+    @Autowired
+    private PasswordResetLogService passwordResetLogService;
 
     private final Integer USERS_PER_PAGE = 5;
 
@@ -50,17 +52,8 @@ public class UserService {
                 passwordEncoder.encode(user.getPassword()));
         User savedUser = userRepository.save(userEntity);
 
-        
-        // log
-        logService.saveLog(new LogRequest(
-                savedUser.getId(),
-                "USER_CREATION",
-                ActionType.USER_CREATION.toString(),
-                Status.SUCCESS.toString(),
-                "User Registered",
-                null
-        ));
-        
+        userActionLogService.addUserActionLog(savedUser, ActionType.USER_CREATION, Status.SUCCESS, "User Registered", null);
+
         return savedUser;
     }
 
@@ -102,8 +95,8 @@ public class UserService {
         if (!storedUser.getId().equals(actionUserId)) {
             String errorMessage = "Update Other User detail is forbidden";
 
-            // log
-            logService.saveLog(new LogRequest(storedUser.getId(), "PROFILE_UPDATE", ActionType.PROFILE_UPDATE.toString(), Status.FAILURE.toString(), errorMessage, null));
+            userActionLogService.addUserActionLog(storedUser, ActionType.PROFILE_UPDATE, Status.FAILURE, errorMessage, null);
+
             throw new UserServiceException(errorMessage, "UPDATE_OTHER_USER_FORBIDDEN");
         }
 
@@ -111,7 +104,7 @@ public class UserService {
             if (name.isBlank())
                 throw new UserServiceException("Name cannot be blank", "NAME_NOT_BLANK");
             else {
-                detailMessage.append("username from " + storedUser.getName() + " to " + name);
+                detailMessage.append("username from '" + storedUser.getName() + "' to '" + name+ "' ");
                 storedUser.setName(name);
             }
         });
@@ -119,7 +112,7 @@ public class UserService {
                     if (email.isBlank())
                         throw new UserServiceException("Email cannot be blank", "EMAIL_NOT_BLANK");
                     else {
-                        detailMessage.append(", email from " + storedUser.getEmail() + " to " + email);
+                        detailMessage.append(", email from '" + storedUser.getEmail() + "' to '" + email + "' ");
                         storedUser.setEmail(email);
                     }
                 }
@@ -128,14 +121,8 @@ public class UserService {
         User savedUser = userRepository.save(storedUser);
 
         // log
-        logService.saveLog(new LogRequest(
-                savedUser.getId(),
-                "PROFILE_UPDATE",
-                ActionType.PROFILE_UPDATE.toString(),
-                Status.SUCCESS.toString(),
-                detailMessage.toString(),
-                null
-        ));
+        userActionLogService.addUserActionLog(savedUser, ActionType.PROFILE_UPDATE, Status.SUCCESS, detailMessage.toString(), null);
+
         return savedUser;
     }
 
@@ -148,29 +135,15 @@ public class UserService {
         if (!user.isActive()) {
             detailMessage = "User is Deactivated";
 
-            // log
-            logService.saveLog(new LogRequest(
-                    user.getId(),
-                    "LOGIN",
-                    ActionType.LOGIN.toString(),
-                    Status.FAILURE.toString(),
-                    "reason: " + detailMessage,
-                    remoteAddr
-            ));
+            userActionLogService.addUserActionLog(user, ActionType.LOGIN, Status.FAILURE, "reason: " + detailMessage, remoteAddr);
+
             throw new UserServiceException(detailMessage, "USER_DEACTIVATE");
         }
         if (!passwordEncoder.matches(password, user.getPassword())) {
             detailMessage = "Invalid Password";
 
-            // log
-            logService.saveLog(new LogRequest(
-                    user.getId(),
-                    "LOGIN",
-                    ActionType.LOGIN.toString(),
-                    Status.FAILURE.toString(),
-                    "reason: " + detailMessage,
-                    remoteAddr
-            ));
+            userActionLogService.addUserActionLog(user, ActionType.LOGIN, Status.FAILURE, "reason: " + detailMessage, remoteAddr);
+
             throw new UserServiceException(detailMessage, "INVALID_PASSWORD");
         }
         Map<String, String> tokenMap = new HashMap<>(Map.of(
@@ -178,16 +151,8 @@ public class UserService {
                 "refresh_token", jwtService.generateRefreshToken(user.getId())
         ));
 
-        // log
         detailMessage = "Login successful";
-        logService.saveLog(new LogRequest(
-                user.getId(),
-                "LOGIN",
-                ActionType.LOGIN.toString(),
-                Status.SUCCESS.toString(),
-                detailMessage,
-                remoteAddr
-        ));
+        userActionLogService.addUserActionLog(user, ActionType.LOGIN, Status.SUCCESS, detailMessage, remoteAddr);
 
         return tokenMap;
     }
@@ -249,15 +214,7 @@ public class UserService {
         user.setPassword(passwordEncoder.encode(newPassword));
         userRepository.save(user);
 
-        // log
-        logService.saveLog(new LogRequest(
-                user.getId(),
-                "PASSWORD_RESET",
-                ActionType.PASSWORD_CHANGED.toString(),
-                Status.SUCCESS.toString(),
-                "Password changed",
-                null
-        ));
+        passwordResetLogService.addPasswordResetLog(user, PasswordEventType.PASSWORD_CHANGED);
 
         jwtService.deleteRefreshTokenByUserId(userId);
     }

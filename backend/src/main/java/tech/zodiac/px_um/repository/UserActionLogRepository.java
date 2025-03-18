@@ -19,7 +19,7 @@ public interface UserActionLogRepository extends JpaRepository<UserActionLog, In
             "AND (:ipAddress IS NULL OR u.ipAddress = :ipAddress)" +
             "AND (:status IS NULL OR u.status = :status)" +
             "AND (:actionType IS NULL OR u.actionType = :actionType)")
-    List<EmailVerificationLog> findAllByCriteria(User user, LocalDateTime before, LocalDateTime after, String ipAddress,
+    List<UserActionLog> findAllByCriteria(User user, LocalDateTime before, LocalDateTime after, String ipAddress,
                                                  ActionType actionType, Status status, Pageable pageable);
 
 }

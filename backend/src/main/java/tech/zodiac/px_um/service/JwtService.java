@@ -39,8 +39,8 @@ public class JwtService {
     private final UserRepository userRepository;
     private final HashingService hashingService;
 
-    private final PublicKey publicKey;
-    private final PrivateKey privateKey;
+    private PublicKey publicKey;
+    private PrivateKey privateKey;
 
     public JwtService(@Value("${jwt.public-key-path}") String publicKeyPath,
                       @Value("${jwt.private-key-path}") String privateKeyPath,
