@@ -29,7 +29,9 @@ public class AppConfig {
                 "/forgot-password",
                 "/reset-password",
                 "/verify-link",
-                "/verify-user"
+                "/verify-user",
+                "/swagger-ui/**",
+                "/api-docs/**"
         );
     }
 

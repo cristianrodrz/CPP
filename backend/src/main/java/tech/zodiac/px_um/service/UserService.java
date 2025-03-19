@@ -2,8 +2,6 @@ package tech.zodiac.px_um.service;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -14,8 +12,6 @@ import tech.zodiac.px_um.dto.UserRegistrationDto;
 import tech.zodiac.px_um.exception.JwtValidationException;
 import tech.zodiac.px_um.exception.UserServiceException;
 import tech.zodiac.px_um.model.*;
-import tech.zodiac.px_um.model.LogRequest;
-import tech.zodiac.px_um.repository.PasswordResetLogRepository;
 import tech.zodiac.px_um.repository.UserRepository;
 
 import java.util.HashMap;
@@ -124,7 +120,6 @@ public class UserService {
 
         User savedUser = userRepository.save(storedUser);
 
-        // log
         userActionLogService.addUserActionLog(savedUser, ActionType.PROFILE_UPDATE, Status.SUCCESS, detailMessage.toString(), null);
 
         return savedUser;
@@ -231,6 +226,4 @@ public class UserService {
         jwtService.deleteRefreshToken(refreshToken);
         return "Logout successful";
     }
-
-
 }

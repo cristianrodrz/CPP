@@ -4,7 +4,6 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import tech.zodiac.px_um.model.LogType;
-import tech.zodiac.px_um.model.LogRequest;
 import tech.zodiac.px_um.service.LogService;
 
 import java.time.LocalDateTime;
