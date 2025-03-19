@@ -64,8 +64,12 @@ public class UserController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<Map<String, String>> login(@Valid @RequestBody UserLoginDto user, HttpServletResponse response) {
-        Map<String, String> tokenList = userService.login(user.getEmail(), user.getPassword(), response);
+    public ResponseEntity<Map<String, String>> login(
+            @Valid @RequestBody UserLoginDto user,
+            HttpServletRequest request,
+            HttpServletResponse response
+            ) {
+        Map<String, String> tokenList = userService.login(user.getEmail(), user.getPassword(), request, response);
         return ResponseEntity.ok(tokenList);
     }
 
