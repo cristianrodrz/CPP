@@ -18,7 +18,6 @@ import jakarta.validation.Valid;
 import tech.zodiac.px_um.dto.UpdateUserDto;
 import tech.zodiac.px_um.dto.UserLoginDto;
 import tech.zodiac.px_um.dto.UserRegistrationDto;
-import tech.zodiac.px_um.exception.UserServiceException;
 import tech.zodiac.px_um.model.User;
 import tech.zodiac.px_um.repository.RefreshTokenRepository;
 import tech.zodiac.px_um.service.UserService;
@@ -42,11 +41,7 @@ public class UserController {
     //Get user by id
     @GetMapping("/{id}")
     public ResponseEntity<?> getUserById(@PathVariable Integer id) {
-        try{
         return ResponseEntity.ok(userService.getUserById(id));
-    }catch (UserServiceException e){
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error",e.getMessage()));
-        }
     }
 
     //Update user by id

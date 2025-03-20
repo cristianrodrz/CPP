@@ -1,8 +1,8 @@
 package tech.zodiac.px_um.exception;
 
-public class UserServiceException extends RuntimeException {
+public class PasswordServiceException extends RuntimeException {
     private final String errorCode;
-    public UserServiceException(String message, String errorCode) {
+    public PasswordServiceException(String message,String errorCode) {
         super(message);
         this.errorCode = errorCode;
     }
