@@ -4,6 +4,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import tech.zodiac.px_um.exception.PasswordServiceException;
+import tech.zodiac.px_um.exception.UserNotFoundException;
 import tech.zodiac.px_um.model.EmailEventType;
 import tech.zodiac.px_um.model.PasswordEventType;
 import tech.zodiac.px_um.model.ResetPasswordToken;
@@ -24,6 +26,9 @@ public class PasswordService {
 
     @Autowired
     UserRepository userRepository;
+
+    @Autowired
+    UserService userService;
 
     @Autowired
     HashingService hashingService;
@@ -68,7 +73,7 @@ public class PasswordService {
 
             return url;
         } else {
-            throw new RuntimeException("User not found");
+            throw new UserNotFoundException("user email " + email +" not found");
         }
     }
 
@@ -76,14 +81,21 @@ public class PasswordService {
         Optional<ResetPasswordToken> resetTokenOptional = resetPasswordTokenRepository.findByResetPasswordToken(hashingService.hash(resetToken));
 
         if (resetTokenOptional.isEmpty()) {
-            throw new RuntimeException("Invalid token");
+            //Need Udpate
+            throw new PasswordServiceException("Invalid token","INVALID_TOKEN");
         }
 
         ResetPasswordToken resetPasswordToken = resetTokenOptional.get();
 
         if (resetPasswordToken.getExpiresTime().isBefore(LocalDateTime.now())) {
             resetPasswordTokenRepository.delete(resetPasswordToken);
-            throw new RuntimeException("Token has expired");
+            //Need Udpate
+            throw new PasswordServiceException("Token has expired","TOKEN_EXPIRED");
+        }
+
+        if (!userService.isValidPassword(newPassword)) {
+            //Need Udpate
+            throw new PasswordServiceException("New password does not meet security requirements","WEAK_PASSWORD");
         }
 
         User user = resetPasswordToken.getUser();
