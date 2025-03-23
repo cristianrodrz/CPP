@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import tech.zodiac.px_um.exception.InvalidTokenException;
 import tech.zodiac.px_um.exception.UserNotFoundException;
 import tech.zodiac.px_um.model.EmailEventType;
 import tech.zodiac.px_um.model.User;
@@ -78,8 +79,7 @@ public class VerificationService {
         if (verificationToken.isPresent()) {
             if (verificationToken.get().getExpiresTime().isBefore(LocalDateTime.now())) {
                 verificationTokenRepository.delete(verificationToken.get());
-                //Need Udpate
-                throw new RuntimeException("Token has expired");
+                throw new InvalidTokenException("Token has expired");
             }
             User user = verificationToken.get().getUser();
             user.setVerified(true);
@@ -89,8 +89,7 @@ public class VerificationService {
 
             verificationTokenRepository.delete(verificationToken.get());
         } else {
-            //Need Udpate
-            throw new RuntimeException("Token not found");
+            throw new InvalidTokenException("Token not found");
         }
     }
 }

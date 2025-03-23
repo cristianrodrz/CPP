@@ -101,8 +101,7 @@ public class UserService {
 
         Optional.ofNullable(updateUserDto.getName()).ifPresent(name -> {
             if (name.isBlank())
-                //Need Udpate
-                throw new RuntimeException("Name cannot be blank");
+                throw new ValidationException("Name cannot be blank");
             else {
                 detailMessage.append("username from '" + storedUser.getName() + "' to '" + name+ "' ");
                 storedUser.setName(name);
@@ -110,8 +109,7 @@ public class UserService {
         });
         Optional.ofNullable(updateUserDto.getEmail()).ifPresent(email -> {
                     if (email.isBlank())
-                        //Need Udpate
-                        throw new RuntimeException("Email cannot be blank");
+                        throw new ValidationException("Email cannot be blank");
                     else {
                         detailMessage.append(", email from '" + storedUser.getEmail() + "' to '" + email + "' ");
                         storedUser.setEmail(email);
@@ -143,8 +141,7 @@ public class UserService {
             detailMessage = "Invalid Password";
 
             userActionLogService.addUserActionLog(user, ActionType.LOGIN, Status.FAILURE, "reason: " + detailMessage, remoteAddr);
-            //Need Udpate
-            throw new RuntimeException(detailMessage);
+            throw new InvalidCredentialsException(detailMessage);
         }
         Map<String, String> tokenMap = new HashMap<>(Map.of(
                 "access_token", jwtService.generateAccessToken(user.getId()),
@@ -161,8 +158,7 @@ public class UserService {
     public Map<String, String> refreshAccessToken(String refreshToken) {
         Integer userId = jwtService.extractUserId(refreshToken);
         if (!jwtService.validateRefreshToken(refreshToken, userId)) {
-            //Need Udpate
-            throw new JwtValidationException("Invalid refresh token", "INVALID_REFRESH_TOKEN");
+            throw new InvalidTokenException("Invalid refresh token");
         }
         User user = userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException("User not found"));
         String accessToken = jwtService.generateAccessToken(user.getId());
@@ -205,13 +201,11 @@ public class UserService {
                 .orElseThrow(() -> new UserNotFoundException("User not found"));
 
         if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
-            //Need Udpate
-            throw new RuntimeException("Incorrect current password");
+            throw new PasswordException("Incorrect current password");
         }
 
         if (!isValidPassword(newPassword)) {
-            //Need Udpate
-            throw new RuntimeException("New password does not meet security requirements");
+            throw new PasswordException("New password does not meet security requirements");
         }
 
         user.setPassword(passwordEncoder.encode(newPassword));

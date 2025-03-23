@@ -4,7 +4,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import tech.zodiac.px_um.exception.PasswordServiceException;
+import tech.zodiac.px_um.exception.InvalidTokenException;
+import tech.zodiac.px_um.exception.PasswordException;
 import tech.zodiac.px_um.exception.UserNotFoundException;
 import tech.zodiac.px_um.model.EmailEventType;
 import tech.zodiac.px_um.model.PasswordEventType;
@@ -81,21 +82,18 @@ public class PasswordService {
         Optional<ResetPasswordToken> resetTokenOptional = resetPasswordTokenRepository.findByResetPasswordToken(hashingService.hash(resetToken));
 
         if (resetTokenOptional.isEmpty()) {
-            //Need Udpate
-            throw new PasswordServiceException("Invalid token","INVALID_TOKEN");
+            throw new InvalidTokenException("Invalid token");
         }
 
         ResetPasswordToken resetPasswordToken = resetTokenOptional.get();
 
         if (resetPasswordToken.getExpiresTime().isBefore(LocalDateTime.now())) {
             resetPasswordTokenRepository.delete(resetPasswordToken);
-            //Need Udpate
-            throw new PasswordServiceException("Token has expired","TOKEN_EXPIRED");
+            throw new InvalidTokenException("Token has expired");
         }
 
         if (!userService.isValidPassword(newPassword)) {
-            //Need Udpate
-            throw new PasswordServiceException("New password does not meet security requirements","WEAK_PASSWORD");
+            throw new PasswordException("New password does not meet security requirements");
         }
 
         User user = resetPasswordToken.getUser();
