@@ -1,8 +1,6 @@
 package tech.zodiac.px_um.exception;
 
-import org.springframework.security.core.AuthenticationException;
-
-public class InvalidTokenException extends AuthenticationException {
+public class InvalidTokenException extends AuthException {
     public InvalidTokenException(String message) {
         super(message);
     }
