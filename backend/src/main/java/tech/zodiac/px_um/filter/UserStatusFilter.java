@@ -9,6 +9,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
+import tech.zodiac.px_um.exception.UserAccessDeniedException;
+import tech.zodiac.px_um.exception.UserNotFoundException;
 import tech.zodiac.px_um.model.User;
 import tech.zodiac.px_um.service.JwtService;
 import tech.zodiac.px_um.service.UserService;
@@ -49,16 +51,12 @@ public class UserStatusFilter extends OncePerRequestFilter {
             User user = userService.getUserById(userId);
 
             if (user == null) {
-                response.setStatus(HttpStatus.UNAUTHORIZED.value());
-                response.getWriter().write("User not found");
-                return;
+                throw new UserNotFoundException("User not found");
             }
 
             if (!user.isActive()) {
                 jwtService.deleteRefreshTokenByUserId(userId);
-                response.setStatus(HttpStatus.UNAUTHORIZED.value());
-                response.getWriter().write("User is inactive");
-                return;
+                throw new UserAccessDeniedException("User is not active");
             }
 
             request.setAttribute("user", user);
