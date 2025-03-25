@@ -6,7 +6,8 @@ import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import tech.zodiac.px_um.exception.JwtValidationException;
+import tech.zodiac.px_um.exception.InvalidTokenException;
+import tech.zodiac.px_um.exception.UserNotFoundException;
 import tech.zodiac.px_um.model.RefreshToken;
 import tech.zodiac.px_um.model.TokenType;
 import tech.zodiac.px_um.model.User;
@@ -73,7 +74,7 @@ public class JwtService {
             refreshTokenRepository.save(token);
             return refreshToken;
         } else {
-            throw new JwtValidationException("User with UserId=" + userId + " does not exist", "USER_NOT_FOUND");
+            throw new UserNotFoundException("User with UserId=" + userId + " does not exist");
         }
     }
 
@@ -96,7 +97,7 @@ public class JwtService {
         refreshTokenRepository
                 .findByRefreshToken(hashingService.hash(token))
                 .ifPresentOrElse(refreshTokenRepository::delete,
-                        () -> {throw new JwtValidationException("Refresh token not found", "REFRESH_TOKEN_NOT_FOUND");}
+                        () -> {throw new InvalidTokenException("Refresh token not found");}
                 );
     }
 
@@ -106,29 +107,12 @@ public class JwtService {
             User user = optionalUser.get();
             refreshTokenRepository.deleteAllInBatch(refreshTokenRepository.findAllByUser(user));
         } else {
-            throw new JwtValidationException("User with UserId=" + userId + " does not exist", "USER_NOT_FOUND");
-        }
-    }
-
-    private boolean isTokenExpired(String token) {
-        try {
-            Date expiration = getClaimsFromToken(token).getExpiration();
-            return expiration.before(new Date());
-        } catch (ExpiredJwtException e) {
-            return true;
+            throw new UserNotFoundException("User with UserId=" + userId + " does not exist");
         }
     }
 
     private boolean validateToken(String token, Integer userId) {
-        try {
-            Integer extractedUserId = extractUserId(token);
-            if (!extractedUserId.equals(userId)) {
-                throw new JwtValidationException("UserId mismatch in token", "USERID_MISMATCH");
-            }
-            return !isTokenExpired(token);
-        } catch (JwtException e) {
-            throw new JwtValidationException("Invalid JWT token", "INVALID");
-        }
+        return extractUserId(token).equals(userId);
     }
 
     private TokenType extractTokenType(String token) {
@@ -136,11 +120,17 @@ public class JwtService {
     }
 
     private Claims getClaimsFromToken(String token) {
-        return Jwts.parser()
-                .verifyWith(publicKey)
-                .build()
-                .parseSignedClaims(token)
-                .getPayload();
+        try {
+            return Jwts.parser()
+                    .verifyWith(publicKey)
+                    .build()
+                    .parseSignedClaims(token)
+                    .getPayload();
+        } catch (ExpiredJwtException e) {
+            throw new InvalidTokenException("Expired token");
+        } catch (JwtException e) {
+            throw new InvalidTokenException("Invalid JWT token");
+        }
     }
 
     private String generateTokenWithExpirationTime(Integer userId, long expirationTime, TokenType tokenType) {
