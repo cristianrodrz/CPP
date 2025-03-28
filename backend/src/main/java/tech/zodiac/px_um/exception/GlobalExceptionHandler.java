@@ -2,6 +2,8 @@ package tech.zodiac.px_um.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -63,22 +65,15 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Object> handleValidationErrors(MethodArgumentNotValidException ex, HttpServletRequest request) {
-        Map<String, Object> errorResponse = new LinkedHashMap<>();
-        errorResponse.put("timestamp", LocalDateTime.now());
-        errorResponse.put("status", HttpStatus.BAD_REQUEST.value());
-        errorResponse.put("error", HttpStatus.BAD_REQUEST.getReasonPhrase());
-        errorResponse.put("path", request.getRequestURI());
-
-        List<String> validationErrors = ex.getBindingResult()
-                .getFieldErrors()
-                .stream()
-                .map(error -> error.getField() + ": " + error.getDefaultMessage())
-                .collect(Collectors.toList());
-
-        errorResponse.put("message", "Validation failed");
-        errorResponse.put("errors", validationErrors);
-
-        return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
+        BindingResult bindingResult = ex.getBindingResult();
+        List<FieldError> errors = bindingResult.getFieldErrors();
+        StringBuilder errorMessage = new StringBuilder("Validation Failed: ");
+        for (FieldError fieldError : errors) {
+            errorMessage.append(fieldError.getField()).append(" - ").append(fieldError.getDefaultMessage()).append("; ");
+        }
+        if (!errorMessage.isEmpty()) {
+            errorMessage.setLength(errorMessage.length() - 2);}
+        return buildErrorResponse(errorMessage.toString(), HttpStatus.BAD_REQUEST);
     }
 
     // Generic Exception Handler
