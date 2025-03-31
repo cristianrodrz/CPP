@@ -95,6 +95,7 @@ class VerificationServiceTest {
         when(userRepository.findById(testUserId)).thenReturn(Optional.of(testUser));
         when(hashingService.hash(anyString())).thenReturn(hashedToken);
         when(verificationTokenRepository.findByUser(testUser)).thenReturn(Optional.empty());
+        when(userRepository.findByEmail(testEmail)).thenReturn(Optional.of(testUser));
 
         String resultUrl = verificationService.resendVerificationToken(testUserId);
 
