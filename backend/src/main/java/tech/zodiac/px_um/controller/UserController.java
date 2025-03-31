@@ -40,7 +40,7 @@ public class UserController {
 
     //Get user by id
     @GetMapping("/{id}")
-    public ResponseEntity<?> getUserById(@PathVariable Integer id) {
+    public ResponseEntity<User> getUserById(@PathVariable Integer id) {
         return ResponseEntity.ok(userService.getUserById(id));
     }
 
@@ -80,7 +80,7 @@ public class UserController {
 
     //Able to enter with access token.
     @PostMapping("/logout")
-    public ResponseEntity<String> logout(HttpServletRequest request, UsernamePasswordAuthenticationToken authentication) {
+    public ResponseEntity<String> logout(HttpServletRequest request) {
         String response = userService.logout(request.getHeader("Authorization").replace("Bearer ",  ""));
         return ResponseEntity.ok(response);
     }
