@@ -34,8 +34,6 @@ public class JwtService {
     private final long ACCESS_TOKEN_EXPIRATION_TIME = 1000 * 60 * 15; // 15 minutes
     private final long REFRESH_TOKEN_EXPIRATION_TIME = 1000 * 60 * 60 * 24 * 7; // 7 days
 
-    private final String PUBLIC_KEY_PATH;
-    private final String PRIVATE_KEY_PATH;
     private final RefreshTokenRepository refreshTokenRepository;
     private final UserRepository userRepository;
     private final HashingService hashingService;
@@ -43,15 +41,12 @@ public class JwtService {
     private PublicKey publicKey;
     private PrivateKey privateKey;
 
-    public JwtService(@Value("${jwt.public-key-path}") String publicKeyPath,
-                      @Value("${jwt.private-key-path}") String privateKeyPath,
+    public JwtService(KeyLoader keyLoader,
                       RefreshTokenRepository refreshTokenRepository,
                       UserRepository userRepository,
                       HashingService hashingService) {
-        PUBLIC_KEY_PATH = publicKeyPath;
-        PRIVATE_KEY_PATH = privateKeyPath;
-        privateKey = loadPrivateKey();
-        publicKey = loadPublicKey();
+        privateKey = keyLoader.loadPrivateKey();
+        publicKey = keyLoader.loadPublicKey();
         this.refreshTokenRepository = refreshTokenRepository;
         this.userRepository = userRepository;
         this.hashingService = hashingService;
@@ -143,38 +138,4 @@ public class JwtService {
                 .compact();
     }
 
-    private PrivateKey loadPrivateKey() {
-
-        try {
-            String key = Files.readString(Paths.get(PRIVATE_KEY_PATH))
-                    .replace("-----BEGIN PRIVATE KEY-----", "")
-                    .replace("-----END PRIVATE KEY-----", "")
-                    .replaceAll("\\s", "");
-
-            byte[] keyBytes = Base64.getDecoder().decode(key);
-
-            PKCS8EncodedKeySpec spec = new PKCS8EncodedKeySpec(keyBytes);
-            KeyFactory keyFactory = KeyFactory.getInstance("RSA");
-            return keyFactory.generatePrivate(spec);
-
-        } catch (Exception e) {
-            throw new RuntimeException("Could not load private key", e);
-        }
-    }
-
-    private PublicKey loadPublicKey() {
-        try {
-            String key = Files.readString(Paths.get(PUBLIC_KEY_PATH))
-                    .replace("-----BEGIN PUBLIC KEY-----", "")
-                    .replace("-----END PUBLIC KEY-----", "")
-                    .replaceAll("\\s", "");
-
-            byte[] keyBytes = Base64.getDecoder().decode(key);
-            X509EncodedKeySpec spec = new X509EncodedKeySpec(keyBytes);
-            KeyFactory keyFactory = KeyFactory.getInstance("RSA");
-            return keyFactory.generatePublic(spec);
-        } catch (Exception e) {
-            throw new RuntimeException("Could not load public key", e);
-        }
-    }
 }
