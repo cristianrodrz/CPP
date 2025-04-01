@@ -171,7 +171,7 @@ public class UserService {
         User actionUser = userRepository.findById(actionUserId).orElseThrow(() -> new UserNotFoundException("Action User not found"));
         User deactivateUser = userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException("Target User not found"));
         if (actionUser.getRole() == Role.ADMIN) {
-            if (deactivateUser.isActive()) {
+            if (!deactivateUser.isActive()) {
                 throw new UserAccessDeniedException("User is already deactivated");
             }
             deactivateUser.setActive(false);

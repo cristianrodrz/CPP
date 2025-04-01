@@ -36,7 +36,11 @@ This will start:
 http://localhost:3307 - db - HeidiSQL for connection
 http://localhost:8081 - backend
 http://localhost:5173 - frontend
+```
 
+5. Access the API documentation
+```
+http://localhost:8081/swagger-ui/index.html
 ```
 
 ## Stopping the Application
