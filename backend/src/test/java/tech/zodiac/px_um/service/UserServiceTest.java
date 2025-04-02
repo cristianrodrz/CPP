@@ -9,6 +9,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import tech.zodiac.px_um.dto.UpdateUserDto;
 import tech.zodiac.px_um.dto.UserRegistrationDto;
@@ -16,9 +17,7 @@ import tech.zodiac.px_um.exception.*;
 import tech.zodiac.px_um.model.*;
 import tech.zodiac.px_um.repository.UserRepository;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -99,6 +98,37 @@ class UserServiceTest {
 
         assertThrows(InvalidCredentialsException.class, () -> userService.login("test@example.com", "wrongPassword", request, mock(HttpServletResponse.class)));
     }
+    @Test
+    void findUsersByCriteria_ValidCriteria_Success() {
+        Optional<String> page = Optional.of("1");
+        Optional<String> roleOptional = Optional.of("USER");
+        Optional<String> nameOptional = Optional.of("Test User");
+
+        Role role = Role.valueOf(roleOptional.get());
+        String name = nameOptional.get();
+
+        List<User> userList = Collections.singletonList(testUser);
+        when(userRepository.findAllByRoleAndName(role, name, PageRequest.of(0,5))).thenReturn(userList);
+
+        assertEquals(userList, userService.findUsersByCriteria(page, roleOptional, nameOptional));
+        verify(userRepository,times(1)).findAllByRoleAndName(role, name, PageRequest.of(0,5));
+    }
+
+    @Test
+    void getUserById_ValidId_Success() {
+        Integer id = 1;
+        when(userRepository.findById(id)).thenReturn(Optional.of(testUser));
+        User savedUser = userService.getUserById(id);
+        assertEquals(testUser, savedUser);
+    }
+    @Test
+    void getUserById_InvalidId_ThrowsException() {
+        Integer id = 2;
+        when(userRepository.findById(id)).thenReturn(Optional.empty());
+        UserNotFoundException thrown = assertThrows(UserNotFoundException.class, () -> userService.getUserById(id));
+        assertEquals("User not found", thrown.getMessage());
+        verify(userRepository,times(1)).findById(id);
+    }
 
     @Test
     void updateUser_ValidUpdate_Success() {
@@ -167,6 +197,40 @@ class UserServiceTest {
     }
 
     @Test
+    void deactivateUserById_Forbidden_ThrowsException() {
+        User user = new User("User", "user@example.com", "password");
+        user.setId(2);
+        user.setRole(Role.USER);
+        when(userRepository.findById(2)).thenReturn(Optional.of(user));
+        when(userRepository.findById(1)).thenReturn(Optional.of(testUser));
+        assertThrows(UserAccessDeniedException.class, () -> userService.deactivateUserById(1, 2));
+    }
+
+    @Test
+    void activateUserById_Admin_Success() {
+        User admin = new User("Admin", "admin@example.com", "password");
+        testUser.setActive(false);
+        admin.setId(2);
+        admin.setRole(Role.ADMIN);
+        when(userRepository.findById(2)).thenReturn(Optional.of(admin));
+        when(userRepository.findById(1)).thenReturn(Optional.of(testUser));
+        when(userRepository.save(any(User.class))).thenReturn(testUser);
+        userService.activateUserById(1, 2);
+
+        verify(userRepository).save(any(User.class));
+    }
+    @Test
+    void activateUserById_Forbidden_ThrowsException() {
+        User user = new User("User", "user@example.com", "password");
+        user.setId(2);
+        user.setRole(Role.USER);
+        when(userRepository.findById(1)).thenReturn(Optional.of(testUser
+        ));
+        when(userRepository.findById(2)).thenReturn(Optional.of(user));
+        assertThrows(UserAccessDeniedException.class, () -> userService.activateUserById(1, 2));
+    }
+
+    @Test
     void changePassword_ValidChange_Success() {
         when(userRepository.findById(1)).thenReturn(Optional.of(testUser));
         when(passwordEncoder.matches("currentPassword", testUser.getPassword())).thenReturn(true);
@@ -177,4 +241,10 @@ class UserServiceTest {
         verify(userRepository).save(any(User.class));
         verify(passwordResetLogService).addPasswordResetLog(any(User.class), any(PasswordEventType.class));
     }
+    @Test
+    void isValidPassword_Valid_Success() {
+        String password = "newPassword";
+        assertTrue (userService.isValidPassword(password));
+    }
+
 }
