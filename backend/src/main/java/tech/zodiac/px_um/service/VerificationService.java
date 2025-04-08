@@ -5,6 +5,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import tech.zodiac.px_um.exception.InvalidTokenException;
+import tech.zodiac.px_um.exception.UserAccessDeniedException;
 import tech.zodiac.px_um.exception.UserNotFoundException;
 import tech.zodiac.px_um.model.EmailEventType;
 import tech.zodiac.px_um.model.User;
@@ -43,6 +44,9 @@ public class VerificationService {
 
     public String generateVerificationToken(String email) {
         Optional<User> userOptional = userRepository.findByEmail(email);
+        if (userOptional.isPresent() && userOptional.get().isVerified()) {
+            throw new UserAccessDeniedException("User is already verified");
+        }
         if (userOptional.isPresent()) {
             User user = userOptional.get();
             Optional<VerificationToken> storedToken = verificationTokenRepository.findByUser(user);
@@ -66,6 +70,9 @@ public class VerificationService {
 
     public String resendVerificationToken(Integer userID) {
         Optional<User> userOptional = userRepository.findById(userID);
+        if (userOptional.isPresent() && userOptional.get().isVerified()) {
+            throw new UserAccessDeniedException("User is already verified");
+        }
         if (userOptional.isPresent()) {
             return generateVerificationToken(userOptional.get().getEmail());
         }
