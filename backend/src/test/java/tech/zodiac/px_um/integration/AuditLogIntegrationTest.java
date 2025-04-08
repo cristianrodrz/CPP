@@ -12,6 +12,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
 import tech.zodiac.px_um.dto.UserRegistrationDto;
 import tech.zodiac.px_um.model.Role;
 import tech.zodiac.px_um.model.User;
@@ -27,6 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@Transactional
 class AuditLogIntegrationTest {
 
     @Autowired private MockMvc mockMvc;
