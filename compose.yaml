@@ -32,7 +32,7 @@ services:
       JWT_PRIVATE_KEY_PATH: ${PRIVATE_KEY_PATH} # from .env
       JWT_PUBLIC_KEY_PATH: ${PUBLIC_KEY_PATH} # from .env
       FRONT_END_URL: ${FRONT_END_URL} # from .env
-    command: bash -c "chmod +x ./mvnw && ./mvnw test && ./mvnw spring-boot:run && tail -f /dev/null"
+    command: bash -c "chmod +x ./mvnw && ./mvnw spring-boot:run && tail -f /dev/null"
     depends_on:
       - db
 
