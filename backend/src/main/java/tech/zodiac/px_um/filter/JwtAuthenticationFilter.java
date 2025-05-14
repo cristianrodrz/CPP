@@ -17,6 +17,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
+import tech.zodiac.px_um.config.JwtAuthenticationEntryPoint;
+import tech.zodiac.px_um.exception.AuthException;
+import tech.zodiac.px_um.exception.InvalidTokenException;
 import tech.zodiac.px_um.model.User;
 import tech.zodiac.px_um.repository.UserRepository;
 import tech.zodiac.px_um.service.JwtService;
@@ -32,14 +35,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final Set<String> excludedEndpoints;
     private final Set<String> refreshEndpoints;
     private final UserRepository userRepository;
+    private final JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
 
     public JwtAuthenticationFilter(JwtService jwtService,
                                    @Qualifier("excludedEndpoints") Set<String> excludedEndpoints,
-                                   @Qualifier("refreshEndpoints") Set<String> refreshEndpoints, UserRepository userRepository) {
+                                   @Qualifier("refreshEndpoints") Set<String> refreshEndpoints, UserRepository userRepository, JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint) {
         this.jwtService = jwtService;
         this.excludedEndpoints = excludedEndpoints;
         this.refreshEndpoints = refreshEndpoints;
         this.userRepository = userRepository;
+        this.jwtAuthenticationEntryPoint = jwtAuthenticationEntryPoint;
     }
 
     @Override
@@ -57,45 +62,31 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
 
-        String token = request.getHeader(HttpHeaders.AUTHORIZATION);
-        if (token != null && token.startsWith("Bearer ")) {
-            token = token.substring(7);
-            try {
+        try {
+            String token = request.getHeader(HttpHeaders.AUTHORIZATION);
+            if (token != null && token.startsWith("Bearer ")) {
+                token = token.substring(7);
                 Integer userId = jwtService.extractUserId(token);
 
                 if (refreshEndpoints.contains(requestURI)) {
                     if (jwtService.validateRefreshToken(token, userId)) {
                         setContextAuthentication(userId);
-                        filterChain.doFilter(request, response);
-                        return;
                     } else {
-                        response.setStatus(HttpStatus.UNAUTHORIZED.value());
-                        response.getWriter().write("Expired token");
-                        return;
+                        throw new InvalidTokenException("Invalid refresh token");
                     }
                 } else {
-
                     if (jwtService.validateAccessToken(token, userId)) {
                         setContextAuthentication(userId);
-                        filterChain.doFilter(request, response);
-                        return;
                     } else {
-                        response.setStatus(HttpStatus.UNAUTHORIZED.value());
-                        response.getWriter().write("Expired token");
-                        return;
+                        throw new InvalidTokenException("Invalid access token");
                     }
                 }
-            } catch (ExpiredJwtException e) {
-                response.setStatus(HttpStatus.UNAUTHORIZED.value());
-                response.getWriter().write("Access token expired");
-                return;
-            } catch (JwtException e) {
-                response.setStatus(HttpStatus.UNAUTHORIZED.value());
-                response.getWriter().write("Invalid token");
-                return;
             }
+            filterChain.doFilter(request, response);
+        } catch (AuthException e) {
+            request.setAttribute("SPRING_SECURITY_LAST_EXCEPTION", e);
+            jwtAuthenticationEntryPoint.commence(request, response, e);
         }
-        filterChain.doFilter(request, response);
     }
 
     private void setContextAuthentication(Integer userId) {

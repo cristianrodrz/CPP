@@ -6,7 +6,8 @@ import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import tech.zodiac.px_um.exception.JwtValidationException;
+import tech.zodiac.px_um.exception.InvalidTokenException;
+import tech.zodiac.px_um.exception.UserNotFoundException;
 import tech.zodiac.px_um.model.RefreshToken;
 import tech.zodiac.px_um.model.TokenType;
 import tech.zodiac.px_um.model.User;
@@ -33,8 +34,6 @@ public class JwtService {
     private final long ACCESS_TOKEN_EXPIRATION_TIME = 1000 * 60 * 15; // 15 minutes
     private final long REFRESH_TOKEN_EXPIRATION_TIME = 1000 * 60 * 60 * 24 * 7; // 7 days
 
-    private final String PUBLIC_KEY_PATH;
-    private final String PRIVATE_KEY_PATH;
     private final RefreshTokenRepository refreshTokenRepository;
     private final UserRepository userRepository;
     private final HashingService hashingService;
@@ -42,15 +41,12 @@ public class JwtService {
     private PublicKey publicKey;
     private PrivateKey privateKey;
 
-    public JwtService(@Value("${jwt.public-key-path}") String publicKeyPath,
-                      @Value("${jwt.private-key-path}") String privateKeyPath,
+    public JwtService(KeyLoader keyLoader,
                       RefreshTokenRepository refreshTokenRepository,
                       UserRepository userRepository,
                       HashingService hashingService) {
-        PUBLIC_KEY_PATH = publicKeyPath;
-        PRIVATE_KEY_PATH = privateKeyPath;
-        privateKey = loadPrivateKey();
-        publicKey = loadPublicKey();
+        privateKey = keyLoader.loadPrivateKey();
+        publicKey = keyLoader.loadPublicKey();
         this.refreshTokenRepository = refreshTokenRepository;
         this.userRepository = userRepository;
         this.hashingService = hashingService;
@@ -73,7 +69,7 @@ public class JwtService {
             refreshTokenRepository.save(token);
             return refreshToken;
         } else {
-            throw new JwtValidationException("User with UserId=" + userId + " does not exist", "USER_NOT_FOUND");
+            throw new UserNotFoundException("User with UserId=" + userId + " does not exist");
         }
     }
 
@@ -96,7 +92,7 @@ public class JwtService {
         refreshTokenRepository
                 .findByRefreshToken(hashingService.hash(token))
                 .ifPresentOrElse(refreshTokenRepository::delete,
-                        () -> {throw new JwtValidationException("Refresh token not found", "REFRESH_TOKEN_NOT_FOUND");}
+                        () -> {throw new InvalidTokenException("Refresh token not found");}
                 );
     }
 
@@ -106,29 +102,12 @@ public class JwtService {
             User user = optionalUser.get();
             refreshTokenRepository.deleteAllInBatch(refreshTokenRepository.findAllByUser(user));
         } else {
-            throw new JwtValidationException("User with UserId=" + userId + " does not exist", "USER_NOT_FOUND");
-        }
-    }
-
-    private boolean isTokenExpired(String token) {
-        try {
-            Date expiration = getClaimsFromToken(token).getExpiration();
-            return expiration.before(new Date());
-        } catch (ExpiredJwtException e) {
-            return true;
+            throw new UserNotFoundException("User with UserId=" + userId + " does not exist");
         }
     }
 
     private boolean validateToken(String token, Integer userId) {
-        try {
-            Integer extractedUserId = extractUserId(token);
-            if (!extractedUserId.equals(userId)) {
-                throw new JwtValidationException("UserId mismatch in token", "USERID_MISMATCH");
-            }
-            return !isTokenExpired(token);
-        } catch (JwtException e) {
-            throw new JwtValidationException("Invalid JWT token", "INVALID");
-        }
+        return extractUserId(token).equals(userId);
     }
 
     private TokenType extractTokenType(String token) {
@@ -136,11 +115,17 @@ public class JwtService {
     }
 
     private Claims getClaimsFromToken(String token) {
-        return Jwts.parser()
-                .verifyWith(publicKey)
-                .build()
-                .parseSignedClaims(token)
-                .getPayload();
+        try {
+            return Jwts.parser()
+                    .verifyWith(publicKey)
+                    .build()
+                    .parseSignedClaims(token)
+                    .getPayload();
+        } catch (ExpiredJwtException e) {
+            throw new InvalidTokenException("Expired token");
+        } catch (JwtException e) {
+            throw new InvalidTokenException("Invalid JWT token");
+        }
     }
 
     private String generateTokenWithExpirationTime(Integer userId, long expirationTime, TokenType tokenType) {
@@ -153,38 +138,4 @@ public class JwtService {
                 .compact();
     }
 
-    private PrivateKey loadPrivateKey() {
-
-        try {
-            String key = Files.readString(Paths.get(PRIVATE_KEY_PATH))
-                    .replace("-----BEGIN PRIVATE KEY-----", "")
-                    .replace("-----END PRIVATE KEY-----", "")
-                    .replaceAll("\\s", "");
-
-            byte[] keyBytes = Base64.getDecoder().decode(key);
-
-            PKCS8EncodedKeySpec spec = new PKCS8EncodedKeySpec(keyBytes);
-            KeyFactory keyFactory = KeyFactory.getInstance("RSA");
-            return keyFactory.generatePrivate(spec);
-
-        } catch (Exception e) {
-            throw new RuntimeException("Could not load private key", e);
-        }
-    }
-
-    private PublicKey loadPublicKey() {
-        try {
-            String key = Files.readString(Paths.get(PUBLIC_KEY_PATH))
-                    .replace("-----BEGIN PUBLIC KEY-----", "")
-                    .replace("-----END PUBLIC KEY-----", "")
-                    .replaceAll("\\s", "");
-
-            byte[] keyBytes = Base64.getDecoder().decode(key);
-            X509EncodedKeySpec spec = new X509EncodedKeySpec(keyBytes);
-            KeyFactory keyFactory = KeyFactory.getInstance("RSA");
-            return keyFactory.generatePublic(spec);
-        } catch (Exception e) {
-            throw new RuntimeException("Could not load public key", e);
-        }
-    }
 }

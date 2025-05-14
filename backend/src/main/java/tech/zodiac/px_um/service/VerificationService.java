@@ -4,6 +4,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import tech.zodiac.px_um.exception.InvalidTokenException;
+import tech.zodiac.px_um.exception.UserAccessDeniedException;
+import tech.zodiac.px_um.exception.UserNotFoundException;
 import tech.zodiac.px_um.model.EmailEventType;
 import tech.zodiac.px_um.model.User;
 import tech.zodiac.px_um.model.VerificationToken;
@@ -41,6 +44,9 @@ public class VerificationService {
 
     public String generateVerificationToken(String email) {
         Optional<User> userOptional = userRepository.findByEmail(email);
+        if (userOptional.isPresent() && userOptional.get().isVerified()) {
+            throw new UserAccessDeniedException("User is already verified");
+        }
         if (userOptional.isPresent()) {
             User user = userOptional.get();
             Optional<VerificationToken> storedToken = verificationTokenRepository.findByUser(user);
@@ -58,17 +64,20 @@ public class VerificationService {
 
             return url;
         } else {
-            throw new RuntimeException("User not found");
+            throw new UserNotFoundException("User not found");
         }
     }
 
     public String resendVerificationToken(Integer userID) {
         Optional<User> userOptional = userRepository.findById(userID);
+        if (userOptional.isPresent() && userOptional.get().isVerified()) {
+            throw new UserAccessDeniedException("User is already verified");
+        }
         if (userOptional.isPresent()) {
             return generateVerificationToken(userOptional.get().getEmail());
         }
         else {
-            throw new RuntimeException("User not found");
+            throw new UserNotFoundException("User not found");
         }
     }
 
@@ -77,7 +86,7 @@ public class VerificationService {
         if (verificationToken.isPresent()) {
             if (verificationToken.get().getExpiresTime().isBefore(LocalDateTime.now())) {
                 verificationTokenRepository.delete(verificationToken.get());
-                throw new RuntimeException("Token has expired");
+                throw new InvalidTokenException("Token has expired");
             }
             User user = verificationToken.get().getUser();
             user.setVerified(true);
@@ -87,7 +96,7 @@ public class VerificationService {
 
             verificationTokenRepository.delete(verificationToken.get());
         } else {
-            throw new RuntimeException("Token not found");
+            throw new InvalidTokenException("Token not found");
         }
     }
 }

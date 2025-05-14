@@ -21,17 +21,20 @@ public class WebSecurityConfig {
     private final UserStatusFilter userStatusFilter;
     private final Set<String> excludedEndpoints;
     private final Set<String> adminEndpoints;
+    private final JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
 
     public WebSecurityConfig(
             JwtAuthenticationFilter jwtAuthenticationFilter,
             UserStatusFilter userStatusFilter,
             @Qualifier("excludedEndpoints") Set<String> excludedEndpoints,
-            @Qualifier("adminEndpoints") Set<String> adminEndpoints
+            @Qualifier("adminEndpoints") Set<String> adminEndpoints,
+            JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint
     ) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
         this.userStatusFilter = userStatusFilter;
         this.excludedEndpoints = excludedEndpoints;
         this.adminEndpoints = adminEndpoints;
+        this.jwtAuthenticationEntryPoint = jwtAuthenticationEntryPoint;
     }
 
     @Bean
@@ -43,6 +46,7 @@ public class WebSecurityConfig {
                         .requestMatchers(excludedEndpoints.toArray(new String[0])).permitAll()
                         .requestMatchers(adminEndpoints.toArray(new String[0])).hasRole("ADMIN")
                         .anyRequest().authenticated())
+                .exceptionHandling(ex -> ex.authenticationEntryPoint(jwtAuthenticationEntryPoint))
                 .addFilterBefore(userStatusFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 

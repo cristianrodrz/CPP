@@ -4,6 +4,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import tech.zodiac.px_um.exception.InvalidTokenException;
+import tech.zodiac.px_um.exception.PasswordException;
+import tech.zodiac.px_um.exception.UserNotFoundException;
 import tech.zodiac.px_um.model.EmailEventType;
 import tech.zodiac.px_um.model.PasswordEventType;
 import tech.zodiac.px_um.model.ResetPasswordToken;
@@ -24,6 +27,9 @@ public class PasswordService {
 
     @Autowired
     UserRepository userRepository;
+
+    @Autowired
+    UserService userService;
 
     @Autowired
     HashingService hashingService;
@@ -68,7 +74,7 @@ public class PasswordService {
 
             return url;
         } else {
-            throw new RuntimeException("User not found");
+            throw new UserNotFoundException("user email " + email +" not found");
         }
     }
 
@@ -76,14 +82,18 @@ public class PasswordService {
         Optional<ResetPasswordToken> resetTokenOptional = resetPasswordTokenRepository.findByResetPasswordToken(hashingService.hash(resetToken));
 
         if (resetTokenOptional.isEmpty()) {
-            throw new RuntimeException("Invalid token");
+            throw new InvalidTokenException("Invalid token");
         }
 
         ResetPasswordToken resetPasswordToken = resetTokenOptional.get();
 
         if (resetPasswordToken.getExpiresTime().isBefore(LocalDateTime.now())) {
             resetPasswordTokenRepository.delete(resetPasswordToken);
-            throw new RuntimeException("Token has expired");
+            throw new InvalidTokenException("Token has expired");
+        }
+
+        if (!userService.isValidPassword(newPassword)) {
+            throw new PasswordException("New password does not meet security requirements");
         }
 
         User user = resetPasswordToken.getUser();

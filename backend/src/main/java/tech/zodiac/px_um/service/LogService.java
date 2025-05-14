@@ -1,12 +1,9 @@
 package tech.zodiac.px_um.service;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import tech.zodiac.px_um.model.*;
-import tech.zodiac.px_um.model.LogRequest;
 import tech.zodiac.px_um.repository.EmailVerificationLogRepository;
 import tech.zodiac.px_um.repository.PasswordResetLogRepository;
 import tech.zodiac.px_um.repository.UserActionLogRepository;

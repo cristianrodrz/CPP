@@ -18,7 +18,6 @@ import jakarta.validation.Valid;
 import tech.zodiac.px_um.dto.UpdateUserDto;
 import tech.zodiac.px_um.dto.UserLoginDto;
 import tech.zodiac.px_um.dto.UserRegistrationDto;
-import tech.zodiac.px_um.exception.UserServiceException;
 import tech.zodiac.px_um.model.User;
 import tech.zodiac.px_um.repository.RefreshTokenRepository;
 import tech.zodiac.px_um.service.UserService;
@@ -41,12 +40,8 @@ public class UserController {
 
     //Get user by id
     @GetMapping("/{id}")
-    public ResponseEntity<?> getUserById(@PathVariable Integer id) {
-        try{
+    public ResponseEntity<User> getUserById(@PathVariable Integer id) {
         return ResponseEntity.ok(userService.getUserById(id));
-    }catch (UserServiceException e){
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error",e.getMessage()));
-        }
     }
 
     //Update user by id
@@ -85,7 +80,7 @@ public class UserController {
 
     //Able to enter with access token.
     @PostMapping("/logout")
-    public ResponseEntity<String> logout(HttpServletRequest request, UsernamePasswordAuthenticationToken authentication) {
+    public ResponseEntity<String> logout(HttpServletRequest request) {
         String response = userService.logout(request.getHeader("Authorization").replace("Bearer ",  ""));
         return ResponseEntity.ok(response);
     }
