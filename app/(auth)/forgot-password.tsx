@@ -19,7 +19,6 @@ import {
 } from "react-native";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { apiService } from "@/service/api";
-import { ForgotPasswordResponse } from "@/types/auth";
 
 const ForgotPasswordScreen: React.FC = () => {
   const colorScheme = useColorScheme() ?? "light";
@@ -56,10 +55,9 @@ const ForgotPasswordScreen: React.FC = () => {
     setApiError(null);
 
     try {
-      const response = await apiService.post<ForgotPasswordResponse>(
-        "/forgot-password",
-        { email }
-      );
+      const response = await apiService.post<string>("/forgot-password", {
+        email,
+      });
 
       // TODO: Use deep linking
       Linking.openURL(response);
