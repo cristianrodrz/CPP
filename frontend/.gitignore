@@ -73,3 +73,6 @@ android/**/generated/
 .vscode/
 .editorconfig
 .prettierrc
+
+
+fhir-backend-mvp/
