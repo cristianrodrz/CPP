@@ -5,7 +5,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "fhirmobilemvp",
+    "scheme": ["fhirmobilemvp", "localhost", "127.0.0.1"],
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
