@@ -63,7 +63,7 @@ const ChangePasswordScreen: React.FC = () => {
           current_password: currentPassword,
           new_password: newPassword,
         },
-        accessToken
+        accessToken,
       );
       setSuccessMessage("Password changed successfully.");
       setCurrentPassword("");
