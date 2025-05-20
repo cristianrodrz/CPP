@@ -68,3 +68,8 @@ android/**/generated/
 *.aab
 *.apk
 *.hprof
+
+
+.vscode/
+.editorconfig
+.prettierrc

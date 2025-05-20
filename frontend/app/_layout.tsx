@@ -1,7 +1,7 @@
 import {
-  DarkTheme,
-  DefaultTheme,
-  ThemeProvider,
+   DarkTheme,
+   DefaultTheme,
+   ThemeProvider,
 } from "@react-navigation/native";
 import { useFonts } from "expo-font";
 import { Stack, useRouter, useSegments } from "expo-router";
@@ -16,52 +16,53 @@ import * as SplashScreen from "expo-splash-screen";
 SplashScreen.preventAutoHideAsync();
 
 function RootLayoutNav() {
-  const colorScheme = useColorScheme();
-  const { isAuthenticated, isLoading } = useAuth();
-  const segments = useSegments();
-  const router = useRouter();
+   const colorScheme = useColorScheme();
+   // Get auth state, accessToken for logging
+   const { isAuthenticated, isLoading, accessToken } = useAuth();
+   const segments = useSegments();
+   const router = useRouter();
 
-  useEffect(() => {
-    const isInAuthGroup = segments[0] === "(auth)";
+   useEffect(() => {
+      const isInAuthGroup = segments[0] === "(auth)";
 
-    if (!isLoading) {
-      if (isAuthenticated && isInAuthGroup) {
-        router.replace("/(app)");
-      } else if (!isAuthenticated && !isInAuthGroup) {
-        console.log("User is not authenticated, redirecting to login...");
-        router.replace("/(auth)/login");
+      if (!isLoading) {
+         if (isAuthenticated && isInAuthGroup) {
+            router.replace("/(app)");
+         } else if (!isAuthenticated && !isInAuthGroup) {
+            console.log("User is not authenticated, redirecting to login...");
+            router.replace("/(auth)/login");
+         }
+         SplashScreen.hideAsync();
       }
-      SplashScreen.hideAsync();
-    }
-  }, [isAuthenticated, isLoading, segments, router]);
+   }, [isAuthenticated, isLoading, segments, router, accessToken]);
 
-  if (isLoading) {
-    return null;
-  }
+   if (isLoading) {
+      return null;
+   }
 
-  return (
-    <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(auth)" options={{ headerShown: false }} />
-        <Stack.Screen name="(app)" options={{ headerShown: false }} />
-        <Stack.Screen name="+not-found" />
-      </Stack>
-    </ThemeProvider>
-  );
+   return (
+      <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
+         <Stack>
+            <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+            <Stack.Screen name="(app)" options={{ headerShown: false }} />
+            <Stack.Screen name="+not-found" />
+         </Stack>
+      </ThemeProvider>
+   );
 }
 
 export default function RootLayout() {
-  const [loaded] = useFonts({
-    SpaceMono: require("../assets/fonts/SpaceMono-Regular.ttf"),
-  });
+   const [loaded] = useFonts({
+      SpaceMono: require("../assets/fonts/SpaceMono-Regular.ttf"),
+   });
 
-  if (!loaded) {
-    return null; 
-  }
+   if (!loaded) {
+      return null;
+   }
 
-  return (
-    <AuthProvider>
-      <RootLayoutNav />
-    </AuthProvider>
-  );
+   return (
+      <AuthProvider>
+         <RootLayoutNav />
+      </AuthProvider>
+   );
 }
