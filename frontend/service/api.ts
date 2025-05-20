@@ -1,4 +1,4 @@
-const API_BASE_URL = "http://localhost:8081/api/v1";
+const API_BASE_URL = "http://localhost:8081";
 
 export const apiService = {
   post: async <TResponse, TRequest = Record<string, any>>(
@@ -24,14 +24,19 @@ export const apiService = {
         const errorText = await response.text();
         let errorMessage = errorText;
         try {
-            const errorJson = JSON.parse(errorMessage);
-            errorMessage = errorJson.message || errorJson.error || errorJson.detail || errorText;
+          const errorJson = JSON.parse(errorMessage);
+          errorMessage =
+            errorJson.message ||
+            errorJson.error ||
+            errorJson.detail ||
+            errorText;
         } catch (e) {
-            console.log(`api at post ${endpoint} ${e}`);
+          console.log(`api at post ${endpoint} ${e}`);
         }
         throw new Error(
-            errorMessage || `HTTP error ${response.status}: ${response.statusText}`
-          );
+          errorMessage ||
+            `HTTP error ${response.status}: ${response.statusText}`
+        );
       }
       const contentType = response.headers.get("content-type");
       if (contentType && contentType.includes("application/json")) {
@@ -40,7 +45,6 @@ export const apiService = {
         const textResponses = await response.text();
         return textResponses as TResponse;
       }
-      
     } catch (error) {
       console.warn(`API POST Error (${endpoint}):`, error);
       if (error instanceof Error) {
@@ -71,14 +75,19 @@ export const apiService = {
         const errorText = await response.text();
         let errorMessage = errorText;
         try {
-            const errorJson = JSON.parse(errorMessage);
-            errorMessage = errorJson.message || errorJson.error || errorJson.detail || errorText;
+          const errorJson = JSON.parse(errorMessage);
+          errorMessage =
+            errorJson.message ||
+            errorJson.error ||
+            errorJson.detail ||
+            errorText;
         } catch (e) {
-            console.log(`api at get ${e}`);
+          console.log(`api at get ${e}`);
         }
         throw new Error(
-            errorMessage || `HTTP error ${response.status}: ${response.statusText}`
-          );
+          errorMessage ||
+            `HTTP error ${response.status}: ${response.statusText}`
+        );
       }
       return response.json() as Promise<TResponse>;
     } catch (error) {
