@@ -19,7 +19,7 @@ import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { apiService } from "@/service/api";
 
 const ChangePasswordScreen: React.FC = () => {
-  const authContext = useAuth();
+  const { accessToken } = useAuth();
   const colorScheme = useColorScheme() ?? "light";
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -56,14 +56,14 @@ const ChangePasswordScreen: React.FC = () => {
 
     setIsLoading(true);
     try {
-      if (!authContext.authToken) return;
+      if (!accessToken) return;
       await apiService.post(
         "/change-password",
         {
           current_password: currentPassword,
           new_password: newPassword,
         },
-        authContext.authToken
+        accessToken
       );
       setSuccessMessage("Password changed successfully.");
       setCurrentPassword("");
