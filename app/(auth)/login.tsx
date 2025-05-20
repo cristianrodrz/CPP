@@ -16,11 +16,11 @@ import {
   Image,
   Alert,
 } from "react-native";
-import MaterialIcons from "@expo/vector-icons/MaterialIcons"; 
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { apiService } from "@/service/api";
 import { LoginResponse } from "@/types/auth";
 
-import { useAuth } from "@/context/AuthContext"; 
+import { useAuth } from "@/context/AuthContext";
 
 const LoginScreen: React.FC = () => {
   const colorScheme = useColorScheme() ?? "light";
@@ -34,7 +34,7 @@ const LoginScreen: React.FC = () => {
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [apiError, setApiError] = useState<string | null>(null);
 
-  const { signIn } = useAuth(); 
+  const { signIn } = useAuth();
 
   const validateLoginForm = () => {
     let isValid = true;
@@ -58,11 +58,11 @@ const LoginScreen: React.FC = () => {
 
   const handleLogin = async () => {
     if (!validateLoginForm()) {
-      return; 
+      return;
     }
 
     setIsLoading(true);
-    setApiError(null); 
+    setApiError(null);
 
     try {
       const response = await apiService.post<LoginResponse>("/auth/login", {
@@ -73,7 +73,6 @@ const LoginScreen: React.FC = () => {
       console.log("Login successful:", response);
       // Call the context signIn function
       await signIn(response);
-      
     } catch (error) {
       if (error instanceof Error) {
         setApiError(error.message);
@@ -168,9 +167,11 @@ const LoginScreen: React.FC = () => {
             )}
 
             {/* --- Forgot Password Link --- */}
-            <Pressable style={styles.forgotPasswordContainer}>
-              <Text style={styles.forgotPasswordText}>Forgot Password?</Text>
-            </Pressable>
+            <Link href="/(auth)/forgot-password" replace asChild>
+              <Pressable style={styles.forgotPasswordContainer}>
+                <Text style={styles.forgotPasswordText}>Forgot Password?</Text>
+              </Pressable>
+            </Link>
 
             {/* --- Login Button --- */}
             <Pressable
@@ -216,24 +217,24 @@ const getStyles = (colorScheme: "light" | "dark") =>
     },
     scrollViewContent: {
       flexGrow: 1,
-      justifyContent: "center", 
-      paddingVertical: 20, 
+      justifyContent: "center",
+      paddingVertical: 20,
     },
     container: {
-      flex: 1, 
+      flex: 1,
       justifyContent: "center",
       paddingHorizontal: 24,
     },
     logoContainer: {
       alignItems: "center",
-      marginBottom: 40, 
+      marginBottom: 40,
     },
     logo: {
       width: 200,
       height: 80,
     },
     title: {
-      fontSize: 26, 
+      fontSize: 26,
       fontWeight: "700",
       color: Colors[colorScheme].text,
       textAlign: "center",
@@ -243,14 +244,14 @@ const getStyles = (colorScheme: "light" | "dark") =>
       fontSize: 16,
       color: Colors[colorScheme].icon,
       textAlign: "center",
-      marginBottom: 40, 
+      marginBottom: 40,
     },
     inputGroup: {
       flexDirection: "row",
       alignItems: "center",
-      backgroundColor: colorScheme === "light" ? "#F0F0F0" : "#2C2C2E", 
-      borderRadius: 12, 
-      marginBottom: 18, 
+      backgroundColor: colorScheme === "light" ? "#F0F0F0" : "#2C2C2E",
+      borderRadius: 12,
+      marginBottom: 18,
       paddingHorizontal: 12,
       height: 52,
     },
@@ -258,14 +259,14 @@ const getStyles = (colorScheme: "light" | "dark") =>
       marginRight: 10,
     },
     input: {
-      flex: 1, 
+      flex: 1,
       height: "100%",
       fontSize: 16,
       color: Colors[colorScheme].text,
     },
     forgotPasswordContainer: {
-      alignSelf: "flex-end", 
-      marginBottom: 24, 
+      alignSelf: "flex-end",
+      marginBottom: 24,
     },
     forgotPasswordText: {
       fontSize: 14,
@@ -275,10 +276,10 @@ const getStyles = (colorScheme: "light" | "dark") =>
     button: {
       backgroundColor: Colors.light.tint,
       paddingVertical: 16,
-      borderRadius: 12, 
+      borderRadius: 12,
       alignItems: "center",
       justifyContent: "center",
-      minHeight: 52, 
+      minHeight: 52,
       opacity: 1,
       shadowColor: "#000",
       shadowOffset: { width: 0, height: 2 },
@@ -288,16 +289,16 @@ const getStyles = (colorScheme: "light" | "dark") =>
     },
     buttonPressed: {
       opacity: 0.85,
-      transform: [{ scale: 0.98 }], 
+      transform: [{ scale: 0.98 }],
     },
     buttonDisabled: {
       opacity: 0.6,
       backgroundColor: Colors[colorScheme].icon,
-      shadowColor: "transparent", 
+      shadowColor: "transparent",
       elevation: 0,
     },
     buttonText: {
-      color: "#FFFFFF", 
+      color: "#FFFFFF",
       fontSize: 16,
       fontWeight: "600",
     },
@@ -314,7 +315,7 @@ const getStyles = (colorScheme: "light" | "dark") =>
     linkText: {
       color: Colors.light.tint,
       fontSize: 14,
-      fontWeight: "600", 
+      fontWeight: "600",
     },
     errorText: {
       color: Colors.light.error,
