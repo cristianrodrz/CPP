@@ -1,134 +1,186 @@
 import React, {
-  createContext,
-  useContext,
-  useState,
-  useEffect,
-  ReactNode,
+   createContext,
+   useContext,
+   useState,
+   useEffect,
+   ReactNode,
 } from "react";
 import * as SecureStore from "expo-secure-store";
+import { apiService } from "@/service/api";
+import { LoginResponse, BackendUser } from "@/types/auth";
 
 interface AuthState {
-  authToken: string | null;
-  userId: number | null;
-  email: string | null;
-  isAuthenticated: boolean;
-  isLoading: boolean;
+   accessToken: string | null;
+   refreshToken: string | null;
+   user: BackendUser | null;
+   isAuthenticated: boolean;
+   isLoading: boolean;
 }
 
 interface AuthContextType extends AuthState {
-  signIn: (data: LoginResponse) => Promise<void>;
-  signOut: () => Promise<void>;
+   signIn: (data: LoginResponse) => Promise<void>;
+   processSignupSuccess: (userData: BackendUser) => void;
+   signOut: () => Promise<void>;
+   getAccessToken: () => Promise<string | null>;
 }
 
-import { LoginResponse } from "@/types/auth";
-
-const TOKEN_KEY = "authToken";
-const USER_ID_KEY = "userId";
-const EMAIL_KEY = "email";
+const ACCESS_TOKEN_KEY = "accessToken";
+const REFRESH_TOKEN_KEY = "refreshToken";
+const USER_INFO_KEY = "userInfo";
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 interface AuthProviderProps {
-  children: ReactNode;
+   children: ReactNode;
 }
 
 export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
-  const [authState, setAuthState] = useState<AuthState>({
-    authToken: null,
-    userId: null,
-    email: null,
-    isAuthenticated: false,
-    isLoading: true,
-  });
+   const [authState, setAuthState] = useState<AuthState>({
+      accessToken: null,
+      refreshToken: null,
+      user: null,
+      isAuthenticated: false,
+      isLoading: true,
+   });
 
-  useEffect(() => {
-    const loadAuthData = async () => {
+   useEffect(() => {
+      const loadAuthData = async () => {
+         try {
+            const accessToken = await SecureStore.getItemAsync(
+               ACCESS_TOKEN_KEY
+            );
+            const refreshToken = await SecureStore.getItemAsync(
+               REFRESH_TOKEN_KEY
+            );
+            const userInfoStr = await SecureStore.getItemAsync(USER_INFO_KEY);
+            let user: BackendUser | null = null;
+
+            if (userInfoStr) {
+               try {
+                  user = JSON.parse(userInfoStr);
+               } catch (e) {
+                  console.error("Failed to parse user info from storage", e);
+               }
+            }
+
+            if (accessToken && refreshToken) {
+               setAuthState({
+                  accessToken,
+                  refreshToken,
+                  user,
+                  isAuthenticated: true,
+                  isLoading: false,
+               });
+               console.log("Auth tokens loaded from storage.");
+            } else {
+               setAuthState((prev) => ({
+                  ...prev,
+                  user: null,
+                  isLoading: false,
+               }));
+            }
+         } catch (e) {
+            console.error("Failed to load auth data from storage", e);
+            setAuthState((prev) => ({ ...prev, user: null, isLoading: false }));
+         }
+      };
+
+      loadAuthData();
+   }, []);
+
+   // Sign In function
+   const signIn = async (data: LoginResponse) => {
       try {
-        const token = await SecureStore.getItemAsync(TOKEN_KEY);
-        const userIdStr = await SecureStore.getItemAsync(USER_ID_KEY);
-        const email = await SecureStore.getItemAsync(EMAIL_KEY);
-
-        if (token && userIdStr && email) {
-          setAuthState({
-            authToken: token,
-            userId: parseInt(userIdStr, 10),
-            email: email,
+         setAuthState({
+            accessToken: data.access_token,
+            refreshToken: data.refresh_token,
+            user: authState.user,
             isAuthenticated: true,
             isLoading: false,
-          });
-          console.log("Auth data loaded from storage.");
-        } else {
-          setAuthState((prev) => ({
-            ...prev,
-            isLoading: false,
-          }));
-        }
+         });
+         // Store data securely
+         await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, data.access_token);
+         await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, data.refresh_token);
+         console.log("Access and Refresh tokens saved to storage.");
       } catch (e) {
-        console.error("Failed to load auth data from storage", e);
-        setAuthState((prev) => ({ ...prev, isLoading: false }));
+         console.error("Failed to save auth data", e);
       }
-    };
+   };
 
-    loadAuthData();
-  }, []);
+   // Process Signup Success (handles response from /users/registration)
+   const processSignupSuccess = async (userData: BackendUser) => {
+      try {
+         console.log("User registered, basic info:", userData);
+      } catch (e) {
+         console.error("Failed to process signup data", e);
+      }
+   };
 
-  // Sign In function
-  const signIn = async (data: LoginResponse) => {
-    try {
+   // Sign Out function
+   const signOut = async () => {
+      const currentRefreshToken = authState.refreshToken;
+
       setAuthState({
-        authToken: data.token,
-        userId: data.userId,
-        email: data.email,
-        isAuthenticated: true,
-        isLoading: false,
+         accessToken: null,
+         refreshToken: null,
+         user: null,
+         isAuthenticated: false,
+         isLoading: false,
       });
-      // Store data securely
-      await SecureStore.setItemAsync(TOKEN_KEY, data.token);
-      await SecureStore.setItemAsync(USER_ID_KEY, String(data.userId)); // Store as string
-      await SecureStore.setItemAsync(EMAIL_KEY, data.email);
-      console.log("Auth data saved to storage.");
-    } catch (e) {
-      console.error("Failed to save auth data", e);
-    }
-  };
 
-  // Sign Out function
-  const signOut = async () => {
-    try {
-      // Clear data from storage
-      await SecureStore.deleteItemAsync(TOKEN_KEY);
-      await SecureStore.deleteItemAsync(USER_ID_KEY);
-      await SecureStore.deleteItemAsync(EMAIL_KEY);
-      console.log("Auth data deleted from storage.");
-    } catch (e) {
-      console.error("Failed to delete auth data", e);
-    } finally {
-      // Reset state regardless of storage deletion success/failure
-      setAuthState({
-        authToken: null,
-        userId: null,
-        email: null,
-        isAuthenticated: false,
-        isLoading: false,
-      });
-    }
-  };
+      try {
+         // Clear data from storage
+         await SecureStore.deleteItemAsync(ACCESS_TOKEN_KEY);
+         await SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY);
+         await SecureStore.deleteItemAsync(USER_INFO_KEY);
+         console.log("Auth tokens deleted from storage.");
 
-  // Value provided to consuming components
-  const value = {
-    ...authState,
-    signIn,
-    signOut,
-  };
+         if (currentRefreshToken) {
+            try {
+               // Call backend logout endpoint with the refresh token
+               await apiService.post<string>(
+                  "/users/logout",
+                  {},
+                  currentRefreshToken
+               );
+               console.log("Successfully logged out from backend.");
+            } catch (e) {
+               console.error(
+                  "Failed to logout from backend, but cleared local session.",
+                  e
+               );
+            }
+         }
+      } catch (e) {
+         console.error("Failed to delete auth data", e);
+      }
+   };
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+   // Get current access token, handling refresh if needed
+   const getAccessToken = async (): Promise<string | null> => {
+      if (authState.accessToken) {
+         return authState.accessToken;
+      }
+      return null;
+   };
+
+   // Value provided to consuming components
+   const value = {
+      ...authState,
+      signIn,
+      processSignupSuccess,
+      signOut,
+      getAccessToken,
+   };
+
+   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 
 // Custom hook to use the AuthContext
 export const useAuth = (): AuthContextType => {
-  const context = useContext(AuthContext);
-  if (context === undefined) {
-    throw new Error("useAuth must be used within an AuthProvider");
-  }
-  return context;
+   const context = useContext(AuthContext);
+   if (context === undefined) {
+      throw new Error("useAuth must be used within an AuthProvider");
+   }
+   return context;
 };
