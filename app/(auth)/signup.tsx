@@ -20,10 +20,10 @@ import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { apiService } from "@/service/api";
 import { SignUpRequest, BackendUser } from "@/types/auth";
 import { useAuth } from "@/context/AuthContext";
+import ToastMessage from "@/components/ui/ToastMessage";
 
 const SignUpScreen: React.FC = () => {
    const { processSignupSuccess } = useAuth();
-
    const colorScheme = useColorScheme() ?? "light";
    const router = useRouter();
 
@@ -31,47 +31,55 @@ const SignUpScreen: React.FC = () => {
    const [password, setPassword] = useState("");
    const [confirmPassword, setConfirmPassword] = useState("");
    const [name, setName] = useState("");
-
    const [isLoading, setIsLoading] = useState(false);
-
    const [emailError, setEmailError] = useState<string | null>(null);
    const [passwordError, setPasswordError] = useState<string | null>(null);
-   const [confirmPasswordError, setConfirmPasswordError] = useState<
-      string | null
-   >(null);
+   const [confirmPasswordError, setConfirmPasswordError] = useState<string | null>(null);
    const [nameError, setNameError] = useState<string | null>(null);
    const [apiError, setApiError] = useState<string | null>(null);
+   const [toastVisible, setToastVisible] = useState(false);
+   const [toastMessage, setToastMessage] = useState("");
 
    const validateSignUpForm = (): boolean => {
       let isValid = true;
       setEmailError(null);
       setPasswordError(null);
       setConfirmPasswordError(null);
+      setNameError(null);
+      setToastVisible(false);
+
 
       if (!email.trim()) {
-         setEmailError("Email is required.");
-         isValid = false;
+         setToastMessage("Email is required");
+         setToastVisible(true);
+         return false;
       } else if (!/\S+@\S+\.\S+/.test(email)) {
          setEmailError("Invalid email format.");
-         isValid = false;
+         setToastMessage("Invalid email format.");
+         setToastVisible(true);
+         return false;
       }
 
       if (!password.trim()) {
-         setPasswordError("Password is required.");
-         isValid = false;
+         setToastMessage("Password is required");
+         setToastVisible(true);
+         return false;
       }
 
       if (!confirmPassword.trim()) {
-         setConfirmPasswordError("Confirm password is required.");
-         isValid = false;
+         setToastMessage("Confirm password is required");
+         setToastVisible(true);
+         return false;
       } else if (password !== confirmPassword) {
-         setConfirmPasswordError("Passwords do not match.");
-         isValid = false;
+         setToastMessage("Password doesn't match");
+         setToastVisible(true);
+         return false;
       }
 
       if (!name.trim()) {
-         setNameError("Name is required.");
-         isValid = false;
+         setToastMessage("Name is required");
+         setToastVisible(true);
+         return false;
       }
 
       return isValid;
@@ -86,31 +94,30 @@ const SignUpScreen: React.FC = () => {
 
       try {
          const userData = await apiService.post<BackendUser, SignUpRequest>(
-            "/users/registration",
-            {
-               email,
-               password,
-               name,
-            }
+             "/users/registration",
+             {
+                email,
+                password,
+                name,
+             }
          );
          console.log("Signup successful:", userData);
-         // Process the user data in context
          processSignupSuccess(userData);
          Alert.alert("Success", "Account created successfully!");
          router.replace("/(auth)/login");
       } catch (error) {
          if (error instanceof Error) {
             setApiError(error.message);
-            if (
-               error.message.toLowerCase().includes("email is already in use")
-            ) {
-               Alert.alert("Account Already Exists");
+            setToastMessage(error.message);
+            setToastVisible(true);
+            if (error.message.toLowerCase().includes("email is already in use")) {
+               setToastMessage("Account already exists");
             } else {
-               Alert.alert("Signup Failed", error.message);
-            }
+               setToastMessage(error.message || "Signup failed. Please try again.");            }
          } else {
             setApiError("An unexpected error occurred during signup.");
-            Alert.alert("Signup Failed", "An unexpected error occurred.");
+            setToastMessage("Signup failed. Please try again.");
+            setToastVisible(true);
          }
       } finally {
          setIsLoading(false);
@@ -120,264 +127,269 @@ const SignUpScreen: React.FC = () => {
    const styles = getStyles(colorScheme);
 
    return (
-      <SafeAreaView style={styles.safeArea}>
-         <KeyboardAvoidingView
-            behavior={Platform.OS === "ios" ? "padding" : "height"}
-            style={styles.keyboardAvoidingView}
-         >
-            <ScrollView
-               contentContainerStyle={styles.scrollViewContent}
-               keyboardShouldPersistTaps="handled"
-            >
-               <View style={styles.container}>
-                  {/* --- Logo Placeholder --- */}
-                  <View style={styles.logoContainer}>
-                     <Image
-                        source={require("@/assets/images/adaptit_logo_dark.png")}
-                        style={styles.logo}
-                     />
-                  </View>
+       <SafeAreaView style={styles.safeArea}>
+          <KeyboardAvoidingView
+              behavior={Platform.OS === "ios" ? "padding" : "height"}
+              style={styles.keyboardAvoidingView}
+          >
+             <ToastMessage
+                 visible={toastVisible}
+                 message={toastMessage}
+                 onHide={() => setToastVisible(false)}
+             />
+             <ScrollView
+                 contentContainerStyle={styles.scrollViewContent}
+                 keyboardShouldPersistTaps="handled"
+             >
+                <View style={styles.container}>
+                   {/* --- Logo Placeholder --- */}
+                   <View style={styles.logoContainer}>
+                      <Image
+                          source={require("@/assets/images/adaptit_logo_dark.png")}
+                          style={styles.logo}
+                      />
+                   </View>
 
-                  {/* --- Header Text --- */}
-                  <Text style={styles.title}>Create Account</Text>
+                   {/* --- Header Text --- */}
+                   <Text style={styles.title}>Create Account</Text>
 
-                  {/* --- Email Input --- */}
-                  <View style={styles.inputGroup}>
-                     <MaterialIcons
-                        name="email"
-                        size={20}
-                        color={Colors[colorScheme].icon}
-                        style={styles.inputIcon}
-                     />
-                     <TextInput
-                        style={styles.input}
-                        placeholder="Email"
-                        placeholderTextColor={Colors[colorScheme].icon}
-                        value={email}
-                        onChangeText={setEmail}
-                        keyboardType="email-address"
-                        autoCapitalize="none"
-                        autoComplete="email"
-                        textContentType="emailAddress"
-                     />
-                  </View>
-                  {emailError && (
-                     <Text style={styles.errorText}>{emailError}</Text>
-                  )}
+                   {/* --- Email Input --- */}
+                   <View style={styles.inputGroup}>
+                      <MaterialIcons
+                          name="email"
+                          size={20}
+                          color={Colors[colorScheme].icon}
+                          style={styles.inputIcon}
+                      />
+                      <TextInput
+                          style={styles.input}
+                          placeholder="Email"
+                          placeholderTextColor={Colors[colorScheme].icon}
+                          value={email}
+                          onChangeText={setEmail}
+                          keyboardType="email-address"
+                          autoCapitalize="none"
+                          autoComplete="email"
+                          textContentType="emailAddress"
+                      />
+                   </View>
+                   {emailError && (
+                       <Text style={styles.errorText}>{emailError}</Text>
+                   )}
 
-                  {/* --- Password Input --- */}
-                  <View style={styles.inputGroup}>
-                     <MaterialIcons
-                        name="lock"
-                        size={20}
-                        color={Colors[colorScheme].icon}
-                        style={styles.inputIcon}
-                     />
-                     <TextInput
-                        style={styles.input}
-                        placeholder="Password"
-                        placeholderTextColor={Colors[colorScheme].icon}
-                        value={password}
-                        onChangeText={setPassword}
-                        secureTextEntry
-                        autoComplete="new-password"
-                        textContentType="newPassword"
-                     />
-                  </View>
-                  {passwordError && (
-                     <Text style={styles.errorText}>{passwordError}</Text>
-                  )}
+                   {/* --- Password Input --- */}
+                   <View style={styles.inputGroup}>
+                      <MaterialIcons
+                          name="lock"
+                          size={20}
+                          color={Colors[colorScheme].icon}
+                          style={styles.inputIcon}
+                      />
+                      <TextInput
+                          style={styles.input}
+                          placeholder="Password"
+                          placeholderTextColor={Colors[colorScheme].icon}
+                          value={password}
+                          onChangeText={setPassword}
+                          secureTextEntry
+                          autoComplete="new-password"
+                          textContentType="newPassword"
+                      />
+                   </View>
+                   {passwordError && (
+                       <Text style={styles.errorText}>{passwordError}</Text>
+                   )}
 
-                  {/* --- Confirm Password Input --- */}
-                  <View style={styles.inputGroup}>
-                     <MaterialIcons
-                        name="lock-outline"
-                        size={20}
-                        color={Colors[colorScheme].icon}
-                        style={styles.inputIcon}
-                     />
-                     <TextInput
-                        style={styles.input}
-                        placeholder="Confirm Password"
-                        placeholderTextColor={Colors[colorScheme].icon}
-                        value={confirmPassword}
-                        onChangeText={setConfirmPassword}
-                        secureTextEntry
-                        autoComplete="new-password"
-                        textContentType="newPassword"
-                     />
-                  </View>
-                  {confirmPasswordError && (
-                     <Text style={styles.errorText}>
-                        {confirmPasswordError}
-                     </Text>
-                  )}
-                  {/* --- Name Input --- */}
-                  <View style={styles.inputGroup}>
-                     <MaterialIcons
-                        name="person"
-                        size={20}
-                        color={Colors[colorScheme].icon}
-                        style={styles.inputIcon}
-                     />
-                     <TextInput
-                        style={styles.input}
-                        placeholder="Full Name"
-                        placeholderTextColor={Colors[colorScheme].icon}
-                        value={name}
-                        onChangeText={setName}
-                        autoComplete="name"
-                     />
-                  </View>
-                  {nameError && (
-                     <Text style={styles.errorText}>{nameError}</Text>
-                  )}
+                   {/* --- Confirm Password Input --- */}
+                   <View style={styles.inputGroup}>
+                      <MaterialIcons
+                          name="lock-outline"
+                          size={20}
+                          color={Colors[colorScheme].icon}
+                          style={styles.inputIcon}
+                      />
+                      <TextInput
+                          style={styles.input}
+                          placeholder="Confirm Password"
+                          placeholderTextColor={Colors[colorScheme].icon}
+                          value={confirmPassword}
+                          onChangeText={setConfirmPassword}
+                          secureTextEntry
+                          autoComplete="new-password"
+                          textContentType="newPassword"
+                      />
+                   </View>
+                   {confirmPasswordError && (
+                       <Text style={styles.errorText}>
+                          {confirmPasswordError}
+                       </Text>
+                   )}
+                   {/* --- Name Input --- */}
+                   <View style={styles.inputGroup}>
+                      <MaterialIcons
+                          name="person"
+                          size={20}
+                          color={Colors[colorScheme].icon}
+                          style={styles.inputIcon}
+                      />
+                      <TextInput
+                          style={styles.input}
+                          placeholder="Full Name"
+                          placeholderTextColor={Colors[colorScheme].icon}
+                          value={name}
+                          onChangeText={setName}
+                          autoComplete="name"
+                      />
+                   </View>
+                   {nameError && (
+                       <Text style={styles.errorText}>{nameError}</Text>
+                   )}
 
-                  {/* --- Signup Button --- */}
-                  <Pressable
-                     style={({ pressed }) => [
-                        styles.button,
-                        pressed && styles.buttonPressed,
-                        isLoading && styles.buttonDisabled,
-                     ]}
-                     onPress={handleSignup}
-                     disabled={isLoading}
-                  >
-                     {isLoading ? (
-                        <ActivityIndicator color={Colors.dark.text} />
-                     ) : (
-                        <Text style={styles.buttonText}>Create Account</Text>
-                     )}
-                  </Pressable>
+                   {/* --- Signup Button --- */}
+                   <Pressable
+                       style={({ pressed }) => [
+                          styles.button,
+                          pressed && styles.buttonPressed,
+                          isLoading && styles.buttonDisabled,
+                       ]}
+                       onPress={handleSignup}
+                       disabled={isLoading}
+                   >
+                      {isLoading ? (
+                          <ActivityIndicator color={Colors.dark.text} />
+                      ) : (
+                          <Text style={styles.buttonText}>Create Account</Text>
+                      )}
+                   </Pressable>
 
-                  {/* --- Footer Link --- */}
-                  <View style={styles.footer}>
-                     <Text style={styles.footerText}>
-                        Already have an account?{" "}
-                     </Text>
-                     <Link href="/(auth)/login" replace asChild>
-                        <Pressable>
-                           <Text style={styles.linkText}>Log In</Text>
-                        </Pressable>
-                     </Link>
-                  </View>
-               </View>
-            </ScrollView>
-         </KeyboardAvoidingView>
-      </SafeAreaView>
+                   {/* --- Footer Link --- */}
+                   <View style={styles.footer}>
+                      <Text style={styles.footerText}>
+                         Already have an account?{" "}
+                      </Text>
+                      <Link href="/(auth)/login" replace asChild>
+                         <Pressable>
+                            <Text style={styles.linkText}>Log In</Text>
+                         </Pressable>
+                      </Link>
+                   </View>
+                </View>
+             </ScrollView>
+          </KeyboardAvoidingView>
+       </SafeAreaView>
    );
 };
 
 const getStyles = (colorScheme: "light" | "dark") =>
-   StyleSheet.create({
-      safeArea: {
-         flex: 1,
-         backgroundColor: Colors[colorScheme].background,
-      },
-      keyboardAvoidingView: {
-         flex: 1,
-      },
-      scrollViewContent: {
-         flexGrow: 1,
-         justifyContent: "center",
-         paddingVertical: 20,
-      },
-      container: {
-         flex: 1,
-         justifyContent: "center",
-         paddingHorizontal: 24,
-      },
-      logoContainer: {
-         alignItems: "center",
-         marginBottom: 40,
-      },
-      logo: {
-         width: 200,
-         height: 80,
-      },
-      title: {
-         fontSize: 26,
-         fontWeight: "700",
-         color: Colors[colorScheme].text,
-         textAlign: "center",
-         marginBottom: 8,
-      },
-      subtitle: {
-         fontSize: 16,
-         color: Colors[colorScheme].icon,
-         textAlign: "center",
-         marginBottom: 40,
-      },
-      inputGroup: {
-         flexDirection: "row",
-         alignItems: "center",
-         backgroundColor: colorScheme === "light" ? "#F0F0F0" : "#2C2C2E",
-         borderRadius: 12,
-         marginBottom: 18,
-         paddingHorizontal: 12,
-         height: 52,
-      },
-      inputIcon: {
-         marginRight: 10,
-      },
-      input: {
-         flex: 1,
-         height: "100%",
-         fontSize: 16,
-         color: Colors[colorScheme].text,
-      },
-      button: {
-         backgroundColor: Colors.light.tint,
-         paddingVertical: 16,
-         borderRadius: 12,
-         alignItems: "center",
-         justifyContent: "center",
-         minHeight: 52,
-         marginTop: 24,
-         opacity: 1,
-         shadowColor: "#000",
-         shadowOffset: { width: 0, height: 2 },
-         shadowOpacity: 0.1,
-         shadowRadius: 4,
-         elevation: 3,
-      },
-      buttonPressed: {
-         opacity: 0.85,
-         transform: [{ scale: 0.98 }],
-      },
-      buttonDisabled: {
-         opacity: 0.6,
-         backgroundColor: Colors[colorScheme].icon,
-         shadowColor: "transparent",
-         elevation: 0,
-      },
-      buttonText: {
-         color: "#FFFFFF",
-         fontSize: 16,
-         fontWeight: "600",
-      },
-      footer: {
-         flexDirection: "row",
-         justifyContent: "center",
-         marginTop: 32,
-         paddingBottom: 10,
-      },
-      footerText: {
-         color: Colors[colorScheme].icon,
-         fontSize: 14,
-      },
-      linkText: {
-         color: Colors.light.tint,
-         fontSize: 14,
-         fontWeight: "600",
-      },
-      errorText: {
-         color: Colors.light.error,
-         fontSize: 12,
-         marginTop: -10,
-         marginBottom: 10,
-         paddingLeft: 15,
-      },
-   });
+    StyleSheet.create({
+       safeArea: {
+          flex: 1,
+          backgroundColor: Colors[colorScheme].background,
+       },
+       keyboardAvoidingView: {
+          flex: 1,
+       },
+       scrollViewContent: {
+          flexGrow: 1,
+          justifyContent: "center",
+          paddingVertical: 20,
+       },
+       container: {
+          flex: 1,
+          justifyContent: "center",
+          paddingHorizontal: 24,
+       },
+       logoContainer: {
+          alignItems: "center",
+          marginBottom: 40,
+       },
+       logo: {
+          width: 200,
+          height: 80,
+       },
+       title: {
+          fontSize: 26,
+          fontWeight: "700",
+          color: Colors[colorScheme].text,
+          textAlign: "center",
+          marginBottom: 8,
+       },
+       subtitle: {
+          fontSize: 16,
+          color: Colors[colorScheme].icon,
+          textAlign: "center",
+          marginBottom: 40,
+       },
+       inputGroup: {
+          flexDirection: "row",
+          alignItems: "center",
+          backgroundColor: colorScheme === "light" ? "#F0F0F0" : "#2C2C2E",
+          borderRadius: 12,
+          marginBottom: 18,
+          paddingHorizontal: 12,
+          height: 52,
+       },
+       inputIcon: {
+          marginRight: 10,
+       },
+       input: {
+          flex: 1,
+          height: "100%",
+          fontSize: 16,
+          color: Colors[colorScheme].text,
+       },
+       button: {
+          backgroundColor: Colors.light.tint,
+          paddingVertical: 16,
+          borderRadius: 12,
+          alignItems: "center",
+          justifyContent: "center",
+          minHeight: 52,
+          marginTop: 24,
+          opacity: 1,
+          shadowColor: "#000",
+          shadowOffset: { width: 0, height: 2 },
+          shadowOpacity: 0.1,
+          shadowRadius: 4,
+          elevation: 3,
+       },
+       buttonPressed: {
+          opacity: 0.85,
+          transform: [{ scale: 0.98 }],
+       },
+       buttonDisabled: {
+          opacity: 0.6,
+          backgroundColor: Colors[colorScheme].icon,
+          shadowColor: "transparent",
+          elevation: 0,
+       },
+       buttonText: {
+          color: "#FFFFFF",
+          fontSize: 16,
+          fontWeight: "600",
+       },
+       footer: {
+          flexDirection: "row",
+          justifyContent: "center",
+          marginTop: 32,
+          paddingBottom: 10,
+       },
+       footerText: {
+          color: Colors[colorScheme].icon,
+          fontSize: 14,
+       },
+       linkText: {
+          color: Colors.light.tint,
+          fontSize: 14,
+          fontWeight: "600",
+       },
+       errorText: {
+          color: Colors.light.error,
+          fontSize: 12,
+          marginTop: -10,
+          marginBottom: 10,
+          paddingLeft: 15,
+       },
+    });
 
 export default SignUpScreen;
