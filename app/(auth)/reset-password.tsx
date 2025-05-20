@@ -64,7 +64,7 @@ const ResetPasswordScreen: React.FC = () => {
         {
           newPassword,
         },
-        token
+        token,
       );
 
       console.log(response);
@@ -160,16 +160,11 @@ const ResetPasswordScreen: React.FC = () => {
                   style={({ pressed }) => [
                     styles.button,
                     pressed && styles.buttonPressed,
-                    isLoading && styles.buttonDisabled,
                   ]}
                   disabled={isLoading}
                   onPress={() => router.navigate("/(auth)/login")}
                 >
-                  {isLoading ? (
-                    <ActivityIndicator color={Colors.dark.text} />
-                  ) : (
-                    <Text style={styles.buttonText}>Back to login</Text>
-                  )}
+                  <Text style={styles.buttonText}>Back to login</Text>
                 </Pressable>
               </Fragment>
             )}
