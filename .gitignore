@@ -71,4 +71,4 @@ android/**/generated/
 
 .vscode/
 
-fhir-backend-mvp/
+backend/
