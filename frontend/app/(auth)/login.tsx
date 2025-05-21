@@ -185,11 +185,13 @@ const LoginScreen: React.FC = () => {
                   {passwordError && (
                      <Text style={styles.errorText}>{passwordError}</Text>
                   )}
-                  <Pressable style={styles.forgotPasswordContainer}>
-                     <Text style={styles.forgotPasswordText}>
-                        Forgot Password?
-                     </Text>
-                  </Pressable>
+                  <Link href="/(auth)/forgot-password" asChild replace>
+                     <Pressable style={styles.forgotPasswordContainer}>
+                        <Text style={styles.forgotPasswordText}>
+                           Forgot Password?
+                        </Text>
+                     </Pressable>
+                  </Link>
                   <Pressable
                      style={({ pressed }) => [
                         styles.button,
