@@ -69,10 +69,6 @@ android/**/generated/
 *.apk
 *.hprof
 
-
 .vscode/
-.editorconfig
-.prettierrc
-
 
 fhir-backend-mvp/
