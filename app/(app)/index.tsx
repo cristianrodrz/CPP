@@ -30,18 +30,18 @@ export default function AppIndexScreen() {
          {accessToken && (
             <Text style={styles.tokenInfo}>Access Token present</Text>
          )}
-         <View style={styles.buttonContainer}>
-            <Button
-               title="Log Out"
-               onPress={handleLogout}
-               color={Colors[colorScheme].tint}
-            />
-         </View>
-         <Link href="/change-password" asChild>
-            <Pressable>
-               <Text>Change Password</Text>
-            </Pressable>
-         </Link>
+         {/*<View style={styles.buttonContainer}>*/}
+         {/*   <Button*/}
+         {/*      title="Log Out"*/}
+         {/*      onPress={handleLogout}*/}
+         {/*      color={Colors[colorScheme].tint}*/}
+         {/*   />*/}
+         {/*</View>*/}
+         {/*<Link href="/change-password" asChild>*/}
+         {/*   <Pressable>*/}
+         {/*      <Text>Change Password</Text>*/}
+         {/*   </Pressable>*/}
+         {/*</Link>*/}
       </View>
    );
 }
