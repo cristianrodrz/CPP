@@ -41,90 +41,116 @@ const Header: React.FC = () => {
    };
 
    return (
-       <View style={styles.header}>
-          <TouchableOpacity onPress={() => setMenuVisible(true)}>
-             <Ionicons name="menu" size={28} color={Colors[colorScheme].text} />
-          </TouchableOpacity>
-          <Image
-              source={
-                 colorScheme === "light"
-                     ? require("@/assets/images/adaptit_logo_dark.png")
-                     : require("@/assets/images/adaptit_logo_light.png")
-              }
-              style={styles.logo}
-              resizeMode="contain"
-          />
+      <View style={styles.header}>
+         <TouchableOpacity onPress={() => setMenuVisible(true)}>
+            <Ionicons name="menu" size={28} color={Colors[colorScheme].text} />
+         </TouchableOpacity>
+         <Image
+            source={
+               colorScheme === "light"
+                  ? require("@/assets/images/adaptit_logo_dark.png")
+                  : require("@/assets/images/adaptit_logo_light.png")
+            }
+            style={styles.logo}
+            resizeMode="contain"
+         />
 
-          {/* Menu Modal */}
-          <Modal visible={menuVisible} transparent animationType="fade">
-             <Pressable
-                 style={styles.modalOverlay}
-                 onPress={() => setMenuVisible(false)}
-             >
-                <Pressable
-                    style={styles.menuContainer}
-                    onPress={(e) => e.stopPropagation()}
-                >
-                   <Pressable
-                       style={styles.menuItemRow}
-                       onPress={handleNavigateHome}
-                   >
-                      <Octicons
-                          name="home"
-                          size={20}
-                          style={[styles.icon, { color: Colors[colorScheme].text }]}
-                      />
-                      <Text style={[styles.menuItem, { color: Colors[colorScheme].text }]}>
-                         Home
-                      </Text>
-                   </Pressable>
+         {/* Menu Modal */}
+         <Modal visible={menuVisible} transparent animationType="fade">
+            <Pressable
+               style={styles.modalOverlay}
+               onPress={() => setMenuVisible(false)}
+            >
+               <Pressable
+                  style={styles.menuContainer}
+                  onPress={(e) => e.stopPropagation()}
+               >
+                  <Pressable
+                     style={styles.menuItemRow}
+                     onPress={handleNavigateHome}
+                  >
+                     <Octicons
+                        name="home"
+                        size={20}
+                        style={[
+                           styles.icon,
+                           { color: Colors[colorScheme].text },
+                        ]}
+                     />
+                     <Text
+                        style={[
+                           styles.menuItem,
+                           { color: Colors[colorScheme].text },
+                        ]}
+                     >
+                        Home
+                     </Text>
+                  </Pressable>
 
-                   <Pressable
-                       style={styles.menuItemRow}
-                       onPress={handleNavigateChangePassword}
-                   >
-                      <MaterialIcons
-                          name="password"
-                          size={20}
-                          style={[styles.icon, { color: Colors[colorScheme].text }]}
-                      />
-                      <Text style={[styles.menuItem, { color: Colors[colorScheme].text }]}>
-                         Change Password
-                      </Text>
-                   </Pressable>
+                  <Pressable
+                     style={styles.menuItemRow}
+                     onPress={handleNavigateChangePassword}
+                  >
+                     <MaterialIcons
+                        name="password"
+                        size={20}
+                        style={[
+                           styles.icon,
+                           { color: Colors[colorScheme].text },
+                        ]}
+                     />
+                     <Text
+                        style={[
+                           styles.menuItem,
+                           { color: Colors[colorScheme].text },
+                        ]}
+                     >
+                        Change Password
+                     </Text>
+                  </Pressable>
 
-                   <View style={styles.spacer} />
+                  <View style={styles.spacer} />
 
-                   <Pressable onPress={handleLogout} style={styles.menuItemRow}>
-                      <AntDesign
-                          name="logout"
-                          size={20}
-                          style={[styles.icon, { color: "red" }]}
-                      />
-                      <Text style={[styles.menuItem, { color: "red" }]}>
-                         Logout
-                      </Text>
-                   </Pressable>
+                  <Pressable onPress={handleLogout} style={styles.menuItemRow}>
+                     <AntDesign
+                        name="logout"
+                        size={20}
+                        style={[styles.icon, { color: "red" }]}
+                     />
+                     <Text style={[styles.menuItem, { color: "red" }]}>
+                        Logout
+                     </Text>
+                  </Pressable>
 
-                   <View style={styles.profileSection}>
-                      <View style={styles.profileIcon}>
-                         <Text style={styles.profileInitials}>
-                            {user?.name?.[0] ?? "U"}
-                         </Text>
-                      </View>
-                      <View>
-                         <Text style={[styles.profileName, { color: Colors[colorScheme].text }]}>
-                            {user?.name ?? "User"}
-                         </Text>
-                         <Text style={[styles.profileEmail, { color: Colors[colorScheme].icon }]}>
-                            {user?.email ?? "email@example.com"}
-                         </Text>
-                      </View>
-                   </View>
-                </Pressable>
-             </Pressable>
-          </Modal>
-       </View>
+                  <View style={styles.profileSection}>
+                     <View style={styles.profileIcon}>
+                        <Text style={styles.profileInitials}>
+                           {user?.name?.[0] ?? "U"}
+                        </Text>
+                     </View>
+                     <View>
+                        <Text
+                           style={[
+                              styles.profileName,
+                              { color: Colors[colorScheme].text },
+                           ]}
+                        >
+                           {user?.name ?? "User"}
+                        </Text>
+                        <Text
+                           style={[
+                              styles.profileEmail,
+                              { color: Colors[colorScheme].icon },
+                           ]}
+                        >
+                           {user?.email ?? "email@example.com"}
+                        </Text>
+                     </View>
+                  </View>
+               </Pressable>
+            </Pressable>
+         </Modal>
+      </View>
    );
 };
 
