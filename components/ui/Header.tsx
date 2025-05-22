@@ -12,8 +12,11 @@ import {
 import { useColorScheme } from "@/hooks/useColorScheme";
 import { useRouter } from "expo-router";
 import { useAuth } from "@/context/AuthContext";
+import { Colors } from "@/constants/Colors";
 import { Ionicons } from "@expo/vector-icons";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import Octicons from "@expo/vector-icons/Octicons";
+import AntDesign from "@expo/vector-icons/AntDesign";
 
 const Header: React.FC = () => {
    const { signOut, user } = useAuth();
@@ -38,86 +41,94 @@ const Header: React.FC = () => {
    };
 
    return (
-      <View style={styles.header}>
-         <TouchableOpacity onPress={() => setMenuVisible(true)}>
-            <Ionicons name="menu" size={28} color="black" />
-         </TouchableOpacity>
-         <Image
-            source={
-               colorScheme === "light"
-                  ? require("@/assets/images/adaptit_logo_dark.png")
-                  : require("@/assets/images/adaptit_logo_light.png")
-            }
-            style={styles.logo}
-            resizeMode="contain"
-         />
+       <View style={styles.header}>
+          <TouchableOpacity onPress={() => setMenuVisible(true)}>
+             <Ionicons name="menu" size={28} color={Colors[colorScheme].text} />
+          </TouchableOpacity>
+          <Image
+              source={
+                 colorScheme === "light"
+                     ? require("@/assets/images/adaptit_logo_dark.png")
+                     : require("@/assets/images/adaptit_logo_light.png")
+              }
+              style={styles.logo}
+              resizeMode="contain"
+          />
 
-         {/* Menu Modal */}
-         <Modal visible={menuVisible} transparent animationType="fade">
-            <Pressable
-               style={styles.modalOverlay}
-               onPress={() => setMenuVisible(false)}
-            >
-               <Pressable
-                  style={styles.menuContainer}
-                  onPress={(e) => e.stopPropagation()}
-               >
-                  <Pressable
-                     style={styles.menuItemRow}
-                     onPress={handleNavigateHome}
-                  >
-                     <MaterialIcons name="home" size={20} style={styles.icon} />
-                     <Text style={styles.menuItem}>Home</Text>
-                  </Pressable>
+          {/* Menu Modal */}
+          <Modal visible={menuVisible} transparent animationType="fade">
+             <Pressable
+                 style={styles.modalOverlay}
+                 onPress={() => setMenuVisible(false)}
+             >
+                <Pressable
+                    style={styles.menuContainer}
+                    onPress={(e) => e.stopPropagation()}
+                >
+                   <Pressable
+                       style={styles.menuItemRow}
+                       onPress={handleNavigateHome}
+                   >
+                      <Octicons
+                          name="home"
+                          size={20}
+                          style={[styles.icon, { color: Colors[colorScheme].text }]}
+                      />
+                      <Text style={[styles.menuItem, { color: Colors[colorScheme].text }]}>
+                         Home
+                      </Text>
+                   </Pressable>
 
-                  <Pressable
-                     style={styles.menuItemRow}
-                     onPress={handleNavigateChangePassword}
-                  >
-                     <MaterialIcons
-                        name="vpn-key"
-                        size={20}
-                        style={styles.icon}
-                     />
-                     <Text style={styles.menuItem}>Change Password</Text>
-                  </Pressable>
+                   <Pressable
+                       style={styles.menuItemRow}
+                       onPress={handleNavigateChangePassword}
+                   >
+                      <MaterialIcons
+                          name="password"
+                          size={20}
+                          style={[styles.icon, { color: Colors[colorScheme].text }]}
+                      />
+                      <Text style={[styles.menuItem, { color: Colors[colorScheme].text }]}>
+                         Change Password
+                      </Text>
+                   </Pressable>
 
-                  <View style={styles.spacer} />
+                   <View style={styles.spacer} />
 
-                  <Pressable onPress={handleLogout} style={styles.menuItemRow}>
-                     <MaterialIcons
-                        name="settings"
-                        size={20}
-                        style={styles.icon}
-                     />
-                     <Text style={[styles.menuItem, { color: "red" }]}>
-                        Logout
-                     </Text>
-                  </Pressable>
+                   <Pressable onPress={handleLogout} style={styles.menuItemRow}>
+                      <AntDesign
+                          name="logout"
+                          size={20}
+                          style={[styles.icon, { color: "red" }]}
+                      />
+                      <Text style={[styles.menuItem, { color: "red" }]}>
+                         Logout
+                      </Text>
+                   </Pressable>
 
-                  <View style={styles.profileSection}>
-                     <View style={styles.profileIcon}>
-                        <Text style={styles.profileInitials}>
-                           {user?.name?.[0] ?? "U"}
-                        </Text>
-                     </View>
-                     <View>
-                        <Text style={styles.profileName}>
-                           {user?.name ?? "User"}
-                        </Text>
-                        <Text style={styles.profileEmail}>
-                           {user?.email ?? "email@example.com"}
-                        </Text>
-                     </View>
-                  </View>
-               </Pressable>
-            </Pressable>
-         </Modal>
-      </View>
+                   <View style={styles.profileSection}>
+                      <View style={styles.profileIcon}>
+                         <Text style={styles.profileInitials}>
+                            {user?.name?.[0] ?? "U"}
+                         </Text>
+                      </View>
+                      <View>
+                         <Text style={[styles.profileName, { color: Colors[colorScheme].text }]}>
+                            {user?.name ?? "User"}
+                         </Text>
+                         <Text style={[styles.profileEmail, { color: Colors[colorScheme].icon }]}>
+                            {user?.email ?? "email@example.com"}
+                         </Text>
+                      </View>
+                   </View>
+                </Pressable>
+             </Pressable>
+          </Modal>
+       </View>
    );
 };
 
-const getStyles = (colorScheme: string) => {
+const getStyles = (colorScheme: "light" | "dark") => {
    const { height } = Dimensions.get("window");
    return StyleSheet.create({
       header: {
@@ -126,6 +137,7 @@ const getStyles = (colorScheme: string) => {
          alignItems: "center",
          paddingVertical: 15,
          paddingHorizontal: 20,
+         backgroundColor: Colors[colorScheme].background,
       },
       logo: {
          width: 80,
@@ -139,7 +151,7 @@ const getStyles = (colorScheme: string) => {
       menuContainer: {
          height: height,
          width: 280,
-         backgroundColor: "white",
+         backgroundColor: Colors[colorScheme].background,
          padding: 20,
          paddingTop: 90,
          borderTopRightRadius: 20,
@@ -159,11 +171,9 @@ const getStyles = (colorScheme: string) => {
       },
       icon: {
          marginRight: 12,
-         color: "#374151",
       },
       menuItem: {
          fontSize: 16,
-         color: "#374151",
       },
       spacer: {
          flex: 1,
@@ -194,7 +204,6 @@ const getStyles = (colorScheme: string) => {
       },
       profileEmail: {
          fontSize: 12,
-         color: "#666",
       },
    });
 };
