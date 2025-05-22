@@ -1,9 +1,10 @@
-import { Colors } from "@/constants/colors";
-import { useColorScheme } from "@/hooks/useColorScheme";
 import React from "react";
 import { StyleSheet, View, Text } from "react-native";
 
+import { Colors } from "@/constants/colors";
+import { useColorScheme } from "@/hooks/useColorScheme";
 import { useAuth } from "@/context/AuthContext";
+
 export default function AppIndexScreen() {
    const colorScheme = useColorScheme() ?? "light";
    const styles = getStyles(colorScheme);
