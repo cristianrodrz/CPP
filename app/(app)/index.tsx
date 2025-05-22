@@ -1,21 +1,14 @@
-import { ThemedText } from "@/components/ThemedText";
-import { ThemedView } from "@/components/ThemedView";
-import { Colors } from "@/constants/Colors";
+import { Colors } from "@/constants/colors";
 import { useColorScheme } from "@/hooks/useColorScheme";
 import React from "react";
-import { StyleSheet, Button, View, Text, Pressable } from "react-native";
+import { StyleSheet, View, Text } from "react-native";
 
 import { useAuth } from "@/context/AuthContext";
-import { Link, useRouter } from "expo-router";
 export default function AppIndexScreen() {
-   const { signOut, user, accessToken } = useAuth();
    const colorScheme = useColorScheme() ?? "light";
-   const router = useRouter();
    const styles = getStyles(colorScheme);
 
-   const handleLogout = async () => {
-      await signOut();
-   };
+   const { signOut, user, accessToken } = useAuth();
 
    return (
       <View style={styles.container}>
