@@ -46,8 +46,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
    useEffect(() => {
       const loadAuthData = async () => {
          try {
-            const accessToken = await SecureStore.getItemAsync(ACCESS_TOKEN_KEY);
-            const refreshToken = await SecureStore.getItemAsync(REFRESH_TOKEN_KEY);
+            const accessToken =
+               await SecureStore.getItemAsync(ACCESS_TOKEN_KEY);
+            const refreshToken =
+               await SecureStore.getItemAsync(REFRESH_TOKEN_KEY);
             const userInfoStr = await SecureStore.getItemAsync(USER_INFO_KEY);
             let user: BackendUser | null = null;
 
@@ -86,21 +88,16 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
    const signIn = async (data: LoginResponse) => {
       try {
-         console.log("Calling /users/me with token:", data.access_token);
-         const userInfo = await apiService.get<BackendUser>("/users/me", data.access_token);
-         console.log("Fetched user info:", userInfo);
-
          setAuthState({
             accessToken: data.access_token,
             refreshToken: data.refresh_token,
-            user: userInfo,
+            user: authState.user,
             isAuthenticated: true,
             isLoading: false,
          });
 
          await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, data.access_token);
          await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, data.refresh_token);
-         await SecureStore.setItemAsync(USER_INFO_KEY, JSON.stringify(userInfo));
 
          console.log("Access, refresh tokens, and user info saved to storage.");
       } catch (e) {
@@ -110,11 +107,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
    const processSignupSuccess = async (userData: BackendUser) => {
       try {
-         setAuthState((prev) => ({
-            ...prev,
-            user: userData,
-         }));
-         await SecureStore.setItemAsync(USER_INFO_KEY, JSON.stringify(userData));
          console.log("User registered, basic info stored:", userData);
       } catch (e) {
          console.error("Failed to process signup data", e);
@@ -140,10 +132,17 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
          if (currentRefreshToken) {
             try {
-               await apiService.post<string>("/users/logout", {}, currentRefreshToken);
+               await apiService.post<string>(
+                  "/users/logout",
+                  {},
+                  currentRefreshToken,
+               );
                console.log("Successfully logged out from backend.");
             } catch (e) {
-               console.error("Failed to logout from backend, but cleared local session.", e);
+               console.error(
+                  "Failed to logout from backend, but cleared local session.",
+                  e,
+               );
             }
          }
       } catch (e) {
