@@ -40,6 +40,11 @@ const Header: React.FC = () => {
       router.push("/change-password" as const);
    };
 
+   const handleNavigateProfile = () => {
+      setMenuVisible(false);
+      router.push("/profile" as const);
+   };
+
    return (
       <View style={styles.header}>
          <TouchableOpacity onPress={() => setMenuVisible(true)}>
@@ -122,7 +127,10 @@ const Header: React.FC = () => {
                      </Text>
                   </Pressable>
 
-                  <View style={styles.profileSection}>
+                  <Pressable
+                     style={styles.profileSection}
+                     onPress={handleNavigateProfile}
+                  >
                      <View style={styles.profileIcon}>
                         <Text style={styles.profileInitials}>
                            {user?.name?.[0] ?? "U"}
@@ -146,7 +154,7 @@ const Header: React.FC = () => {
                            {user?.email ?? "email@example.com"}
                         </Text>
                      </View>
-                  </View>
+                  </Pressable>
                </Pressable>
             </Pressable>
          </Modal>
