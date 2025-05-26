@@ -108,7 +108,7 @@ const Profile: React.FC = () => {
                         console.log("Cancel clicked");
                         setName(user?.name ?? "");
                         setEmail(user?.email ?? "");
-                        router.push("/"); // Navigate to home
+                        router.push("/"); 
                      }}
                   >
                      <Text style={styles.cancelButtonText}>Cancel</Text>

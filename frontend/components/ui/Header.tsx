@@ -15,8 +15,6 @@ import { useAuth } from "@/context/AuthContext";
 import { Colors } from "@/constants/Colors";
 import { Ionicons } from "@expo/vector-icons";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
-import Octicons from "@expo/vector-icons/Octicons";
-import AntDesign from "@expo/vector-icons/AntDesign";
 
 const Header: React.FC = () => {
    const { signOut, user } = useAuth();
@@ -74,7 +72,7 @@ const Header: React.FC = () => {
                      style={styles.menuItemRow}
                      onPress={handleNavigateHome}
                   >
-                     <Octicons
+                     <MaterialIcons
                         name="home"
                         size={20}
                         style={[
@@ -117,7 +115,7 @@ const Header: React.FC = () => {
                   <View style={styles.spacer} />
 
                   <Pressable onPress={handleLogout} style={styles.menuItemRow}>
-                     <AntDesign
+                     <MaterialIcons
                         name="logout"
                         size={20}
                         style={[styles.icon, { color: "red" }]}
