@@ -1,12 +1,9 @@
-import { Colors } from "@/constants/colors";
-import { useColorScheme } from "@/hooks/useColorScheme";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { Fragment, useState } from "react";
 import {
    View,
    Text,
    TextInput,
-   StyleSheet,
    SafeAreaView,
    KeyboardAvoidingView,
    Platform,
@@ -16,7 +13,10 @@ import {
    Image,
    Alert,
 } from "react-native";
+
+import { useColorScheme } from "@/hooks/useColorScheme";
 import { apiService } from "@/service/api";
+import { Colors } from "@/constants/colors";
 import { getStyles } from "@/constants/styles";
 
 const ResetPasswordScreen: React.FC = () => {

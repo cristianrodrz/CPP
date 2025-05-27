@@ -1,12 +1,9 @@
-import { Colors } from "@/constants/colors";
-import { useColorScheme } from "@/hooks/useColorScheme";
-import { Link, useRouter } from "expo-router";
 import React, { useState } from "react";
+import { Link, useRouter } from "expo-router";
 import {
    View,
    Text,
    TextInput,
-   StyleSheet,
    SafeAreaView,
    KeyboardAvoidingView,
    Platform,
@@ -16,11 +13,14 @@ import {
    Image,
    Alert,
 } from "react-native";
+
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { apiService } from "@/service/api";
 import { SignUpRequest, BackendUser } from "@/types/auth";
 import { useAuth } from "@/context/AuthContext";
 import ToastMessage from "@/components/ui/ToastMessage";
+import { useColorScheme } from "@/hooks/useColorScheme";
+import { Colors } from "@/constants/colors";
 import { getStyles } from "@/constants/styles";
 
 const SignUpScreen: React.FC = () => {

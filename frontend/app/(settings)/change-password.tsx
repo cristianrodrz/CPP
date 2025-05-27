@@ -1,12 +1,8 @@
-import { Colors } from "@/constants/colors";
-import { useColorScheme } from "@/hooks/useColorScheme";
 import React, { useState } from "react";
-import { useAuth } from "@/context/AuthContext";
 import {
    View,
    Text,
    TextInput,
-   StyleSheet,
    SafeAreaView,
    KeyboardAvoidingView,
    Platform,
@@ -15,9 +11,13 @@ import {
    ScrollView,
    Alert,
 } from "react-native";
+
+import { useColorScheme } from "@/hooks/useColorScheme";
+import { useAuth } from "@/context/AuthContext";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { apiService } from "@/service/api";
 import ToastMessage from "@/components/ui/ToastMessage";
+import { Colors } from "@/constants/colors";
 import { getStyles } from "@/constants/styles";
 
 const ChangePasswordScreen: React.FC = () => {

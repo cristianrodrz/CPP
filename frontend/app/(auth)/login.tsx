@@ -1,5 +1,3 @@
-import { Colors } from "@/constants/colors";
-import { useColorScheme } from "@/hooks/useColorScheme";
 import { Link } from "expo-router";
 import React, { useState } from "react";
 import {
@@ -15,11 +13,14 @@ import {
    Image,
    Alert,
 } from "react-native";
+
+import ToastMessage from "@/components/ui/ToastMessage";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import { useColorScheme } from "@/hooks/useColorScheme";
 import { apiService } from "@/service/api";
 import { LoginResponse } from "@/types/auth";
 import { useAuth } from "@/context/AuthContext";
-import ToastMessage from "@/components/ui/ToastMessage";
+import { Colors } from "@/constants/colors";
 import { getStyles } from "@/constants/styles";
 
 const LoginScreen: React.FC = () => {
