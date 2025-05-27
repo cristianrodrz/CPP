@@ -243,7 +243,6 @@ export const getStyles = (colorScheme: "light" | "dark") => {
          opacity: 0.85,
          transform: [{ scale: 0.98 }],
       },
-
       cancelButtonText: {
          color: "#FFFFFF",
          fontSize: 16,
