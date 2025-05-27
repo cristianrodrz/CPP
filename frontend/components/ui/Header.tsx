@@ -1,13 +1,11 @@
 import React, { useState } from "react";
 import {
-   StyleSheet,
    View,
    Text,
    Pressable,
    Image,
    Modal,
    TouchableOpacity,
-   Dimensions,
 } from "react-native";
 import { useColorScheme } from "@/hooks/useColorScheme";
 import { useRouter } from "expo-router";
@@ -15,13 +13,15 @@ import { useAuth } from "@/context/AuthContext";
 import { Colors } from "@/constants/colors";
 import { Ionicons } from "@expo/vector-icons";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import { getStyles } from "@/constants/styles";
 
 const Header: React.FC = () => {
    const { signOut, user } = useAuth();
    const colorScheme = useColorScheme() ?? "light";
    const styles = getStyles(colorScheme);
-   const [menuVisible, setMenuVisible] = useState(false);
    const router = useRouter();
+
+   const [menuVisible, setMenuVisible] = useState(false);
 
    const handleLogout = async () => {
       await signOut();
@@ -158,86 +158,6 @@ const Header: React.FC = () => {
          </Modal>
       </View>
    );
-};
-
-const getStyles = (colorScheme: "light" | "dark") => {
-   const { height } = Dimensions.get("window");
-   return StyleSheet.create({
-      header: {
-         flexDirection: "row",
-         justifyContent: "space-between",
-         alignItems: "center",
-         paddingVertical: 15,
-         paddingHorizontal: 20,
-         backgroundColor: Colors[colorScheme].background,
-      },
-      logo: {
-         width: 80,
-         height: 80,
-      },
-      modalOverlay: {
-         flex: 1,
-         flexDirection: "row",
-         backgroundColor: "rgba(0,0,0,0.3)",
-      },
-      menuContainer: {
-         height: height,
-         width: 280,
-         backgroundColor: Colors[colorScheme].background,
-         padding: 20,
-         paddingTop: 90,
-         borderTopRightRadius: 20,
-         borderBottomRightRadius: 20,
-         shadowColor: "#000",
-         shadowOffset: { width: 0, height: 2 },
-         shadowOpacity: 0.2,
-         shadowRadius: 5,
-         elevation: 5,
-         justifyContent: "space-between",
-         paddingBottom: 60,
-      },
-      menuItemRow: {
-         flexDirection: "row",
-         alignItems: "center",
-         paddingVertical: 15,
-      },
-      icon: {
-         marginRight: 12,
-      },
-      menuItem: {
-         fontSize: 16,
-      },
-      spacer: {
-         flex: 1,
-      },
-      profileSection: {
-         borderTopWidth: 1,
-         borderTopColor: "#ddd",
-         paddingTop: 16,
-         flexDirection: "row",
-         alignItems: "center",
-         gap: 12,
-      },
-      profileIcon: {
-         width: 40,
-         height: 40,
-         borderRadius: 20,
-         backgroundColor: "#eee",
-         justifyContent: "center",
-         alignItems: "center",
-      },
-      profileInitials: {
-         fontWeight: "bold",
-         color: "#333",
-      },
-      profileName: {
-         fontWeight: "600",
-         fontSize: 14,
-      },
-      profileEmail: {
-         fontSize: 12,
-      },
-   });
 };
 
 export default Header;
