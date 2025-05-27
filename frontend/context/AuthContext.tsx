@@ -91,7 +91,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
          await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, data.access_token);
          await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, data.refresh_token);
 
-         const tokenPayload = JSON.parse(atob(data.access_token.split('.')[1]));
+         const tokenPayloadBase64 = data.access_token.split('.')[1];
+         const tokenPayloadJson = atob(tokenPayloadBase64);
+         const tokenPayload = JSON.parse(tokenPayloadJson);
          const userId = tokenPayload.sub;
 
          const user: BackendUser = await apiService.get<BackendUser>(`/users/${userId}`, data.access_token);
