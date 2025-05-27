@@ -5,7 +5,7 @@ import React, {
    useEffect,
    ReactNode,
 } from "react";
-import * as SecureStore from "expo-secure-store";
+import { storage } from "@/utils/storage";
 import { apiService } from "@/service/api";
 import { LoginResponse, BackendUser } from "@/types/auth";
 
@@ -46,11 +46,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
    useEffect(() => {
       const loadAuthData = async () => {
          try {
-            const accessToken =
-               await SecureStore.getItemAsync(ACCESS_TOKEN_KEY);
-            const refreshToken =
-               await SecureStore.getItemAsync(REFRESH_TOKEN_KEY);
-            const userInfoStr = await SecureStore.getItemAsync(USER_INFO_KEY);
+            const accessToken = await storage.getItem(ACCESS_TOKEN_KEY);
+            const refreshToken = await storage.getItem(REFRESH_TOKEN_KEY);
+            const userInfoStr = await storage.getItem(USER_INFO_KEY);
             let user: BackendUser | null = null;
 
             if (userInfoStr) {
@@ -96,8 +94,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
             isLoading: false,
          });
 
-         await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, data.access_token);
-         await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, data.refresh_token);
+         await storage.setItem(ACCESS_TOKEN_KEY, data.access_token);
+         await storage.setItem(REFRESH_TOKEN_KEY, data.refresh_token);
 
          console.log("Access, refresh tokens, and user info saved to storage.");
       } catch (e) {
@@ -125,9 +123,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       });
 
       try {
-         await SecureStore.deleteItemAsync(ACCESS_TOKEN_KEY);
-         await SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY);
-         await SecureStore.deleteItemAsync(USER_INFO_KEY);
+         await storage.removeItem(ACCESS_TOKEN_KEY);
+         await storage.removeItem(REFRESH_TOKEN_KEY);
+         await storage.removeItem(USER_INFO_KEY);
          console.log("Auth tokens deleted from storage.");
 
          if (currentRefreshToken) {
@@ -135,7 +133,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
                await apiService.post<string>(
                   "/users/logout",
                   {},
-                  currentRefreshToken,
+                  authState.refreshToken,
                );
                console.log("Successfully logged out from backend.");
             } catch (e) {

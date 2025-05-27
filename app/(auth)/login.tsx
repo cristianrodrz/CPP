@@ -14,7 +14,6 @@ import {
    ActivityIndicator,
    ScrollView,
    Image,
-   Alert,
 } from "react-native";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { apiService } from "@/service/api";
@@ -32,7 +31,7 @@ const LoginScreen: React.FC = () => {
    const [isLoading, setIsLoading] = useState(false);
    const [emailError, setEmailError] = useState<string | null>(null);
    const [passwordError, setPasswordError] = useState<string | null>(null);
-   const [apiError, setApiError] = useState<string | null>(null);
+
    const [toastVisible, setToastVisible] = useState(false);
    const [toastMessage, setToastMessage] = useState("");
    const [showPassword, setShowPassword] = useState(false);
@@ -41,23 +40,18 @@ const LoginScreen: React.FC = () => {
       let isValid = true;
       setEmailError(null);
       setPasswordError(null);
-      setApiError(null);
-      setToastVisible(false);
 
       if (!email.trim()) {
-         setToastMessage("Email is required");
-         setToastVisible(true);
-         return false;
-      } else if (!/\S+@\S+\.\S+/.test(email)) {
-         setToastMessage("Email is invalid");
-         setToastVisible(true);
-         return false;
+         setEmailError("Email is required");
+         isValid = false;
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+         setEmailError("Email is invalid");
+         isValid = false;
       }
 
       if (!password.trim()) {
-         setToastMessage("Password is required");
-         setToastVisible(true);
-         return false;
+         setPasswordError("Password is required");
+         isValid = false;
       }
 
       return isValid;
@@ -69,7 +63,7 @@ const LoginScreen: React.FC = () => {
       }
 
       setIsLoading(true);
-      setApiError(null);
+      setToastVisible(false);
 
       try {
          const response = await apiService.post<
@@ -83,16 +77,17 @@ const LoginScreen: React.FC = () => {
          console.log("Login successful:", response);
          await signIn(response);
       } catch (error) {
-         if (error instanceof Error) {
-            setApiError(error.message);
-            setToastMessage("Login Failed, An unexpected error occurred.");
-            setToastVisible(true);
-         } else {
-            setApiError("An unexpected error occurred during login.");
-            setToastMessage("Login Failed, An unexpected error occurred.");
-            setToastVisible(true);
-            Alert.alert("Login Failed", "An unexpected error occurred.");
+         let errorMessage = "Login failed. An unexpected error occurred.";
+
+         if (
+            error instanceof Error &&
+            error.message?.toLowerCase().includes("invalid")
+         ) {
+            errorMessage = "Invalid email or password.";
          }
+
+         setToastMessage(errorMessage);
+         setToastVisible(true);
       } finally {
          setIsLoading(false);
       }
@@ -127,12 +122,16 @@ const LoginScreen: React.FC = () => {
                      />
                   </View>
                   <Text style={styles.title}>Welcome Back</Text>
-                  {apiError && (
-                     <Text style={[styles.errorText, styles.apiErrorText]}>
-                        {apiError}
-                     </Text>
-                  )}
-                  <View style={styles.inputGroup}>
+
+                  <View
+                     style={[
+                        styles.inputGroup,
+                        emailError && {
+                           borderColor: Colors.light.error,
+                           borderWidth: 1.2,
+                        },
+                     ]}
+                  >
                      <MaterialIcons
                         name="email"
                         size={20}
@@ -154,7 +153,16 @@ const LoginScreen: React.FC = () => {
                   {emailError && (
                      <Text style={styles.errorText}>{emailError}</Text>
                   )}
-                  <View style={styles.inputGroup}>
+
+                  <View
+                     style={[
+                        styles.inputGroup,
+                        passwordError && {
+                           borderColor: Colors.light.error,
+                           borderWidth: 1.2,
+                        },
+                     ]}
+                  >
                      <MaterialIcons
                         name="lock"
                         size={20}
@@ -185,6 +193,7 @@ const LoginScreen: React.FC = () => {
                   {passwordError && (
                      <Text style={styles.errorText}>{passwordError}</Text>
                   )}
+
                   <Link href="/(auth)/forgot-password" asChild replace>
                      <Pressable style={styles.forgotPasswordContainer}>
                         <Text style={styles.forgotPasswordText}>
@@ -192,6 +201,7 @@ const LoginScreen: React.FC = () => {
                         </Text>
                      </Pressable>
                   </Link>
+
                   <Pressable
                      style={({ pressed }) => [
                         styles.button,
@@ -207,6 +217,7 @@ const LoginScreen: React.FC = () => {
                         <Text style={styles.buttonText}>Login</Text>
                      )}
                   </Pressable>
+
                   <View style={styles.footer}>
                      <Text style={styles.footerText}>
                         Do not have an account?{" "}
@@ -338,11 +349,6 @@ const getStyles = (colorScheme: "light" | "dark") =>
          marginTop: -10,
          marginBottom: 10,
          paddingLeft: 15,
-      },
-      apiErrorText: {
-         textAlign: "center",
-         fontWeight: "bold",
-         marginBottom: 15,
       },
    });
 
