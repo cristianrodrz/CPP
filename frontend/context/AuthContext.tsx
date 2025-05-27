@@ -8,6 +8,7 @@ import React, {
 import { storage } from "@/utils/storage";
 import { apiService } from "@/service/api";
 import { LoginResponse, BackendUser } from "@/types/auth";
+import * as SecureStore from "expo-secure-store";
 
 interface AuthState {
    accessToken: string | null;
@@ -22,6 +23,7 @@ interface AuthContextType extends AuthState {
    processSignupSuccess: (userData: BackendUser) => void;
    signOut: () => Promise<void>;
    getAccessToken: () => Promise<string | null>;
+   updateUser: (user: BackendUser) => void;
 }
 
 const ACCESS_TOKEN_KEY = "accessToken";
@@ -86,16 +88,25 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
    const signIn = async (data: LoginResponse) => {
       try {
+         await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, data.access_token);
+         await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, data.refresh_token);
+
+         const tokenPayloadBase64 = data.access_token.split('.')[1];
+         const tokenPayloadJson = atob(tokenPayloadBase64);
+         const tokenPayload = JSON.parse(tokenPayloadJson);
+         const userId = tokenPayload.sub;
+
+         const user: BackendUser = await apiService.get<BackendUser>(`/users/${userId}`, data.access_token);
+
+         await SecureStore.setItemAsync(USER_INFO_KEY, JSON.stringify(user));
+
          setAuthState({
             accessToken: data.access_token,
             refreshToken: data.refresh_token,
-            user: authState.user,
+            user,
             isAuthenticated: true,
             isLoading: false,
          });
-
-         await storage.setItem(ACCESS_TOKEN_KEY, data.access_token);
-         await storage.setItem(REFRESH_TOKEN_KEY, data.refresh_token);
 
          console.log("Access, refresh tokens, and user info saved to storage.");
       } catch (e) {
@@ -154,6 +165,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       }
       return null;
    };
+   
+   const updateUser = (user: BackendUser) => {
+      setAuthState((prev) => ({
+         ...prev,
+         user,
+      }));
+   };
 
    const value = {
       ...authState,
@@ -161,6 +179,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       processSignupSuccess,
       signOut,
       getAccessToken,
+      updateUser, 
    };
 
    return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
