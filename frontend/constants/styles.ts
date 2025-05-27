@@ -14,7 +14,7 @@ export const getStyles = (colorScheme: "light" | "dark") => {
          backgroundColor: Colors[colorScheme].background,
       },
       logo: {
-         width: 80,
+         width: 200,
          height: 80,
       },
       modalOverlay: {
