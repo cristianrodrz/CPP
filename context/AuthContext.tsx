@@ -88,18 +88,26 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
    const signIn = async (data: LoginResponse) => {
       try {
+         await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, data.access_token);
+         await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, data.refresh_token);
+
+         const tokenPayload = JSON.parse(atob(data.access_token.split('.')[1]));
+         const userId = tokenPayload.sub;
+
+         const user: BackendUser = await apiService.get<BackendUser>(`/users/${userId}`, data.access_token);
+
+         await SecureStore.setItemAsync(USER_INFO_KEY, JSON.stringify(user));
+
          setAuthState({
             accessToken: data.access_token,
             refreshToken: data.refresh_token,
-            user: authState.user,
+            user,
             isAuthenticated: true,
             isLoading: false,
          });
 
-         await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, data.access_token);
-         await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, data.refresh_token);
-
          console.log("Access, refresh tokens, and user info saved to storage.");
+     
       } catch (e) {
          console.error("Failed to fetch or store user info", e);
       }
