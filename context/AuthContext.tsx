@@ -8,6 +8,7 @@ import React, {
 import { storage } from "@/utils/storage";
 import { apiService } from "@/service/api";
 import { LoginResponse, BackendUser } from "@/types/auth";
+import * as SecureStore from 'expo-secure-store';
 
 interface AuthState {
    accessToken: string | null;
