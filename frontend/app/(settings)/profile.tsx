@@ -9,21 +9,55 @@ import {
    Platform,
    KeyboardAvoidingView,
    Pressable,
+   Alert,
 } from "react-native";
 import { useColorScheme } from "@/hooks/useColorScheme";
 import { Colors } from "@/constants/Colors";
 import { useAuth } from "@/context/AuthContext";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useRouter } from "expo-router";
+import { apiService } from "@/service/api";
+import { BackendUser } from "@/types/auth";
+import * as SecureStore from "expo-secure-store";
 
 const Profile: React.FC = () => {
    const colorScheme = useColorScheme() ?? "light";
-   const { user } = useAuth();
+   const { user, getAccessToken, updateUser } = useAuth();
    const styles = getStyles(colorScheme);
    const [name, setName] = useState(user?.name ?? "");
    const [email, setEmail] = useState(user?.email ?? "");
-   const [profileImage, setProfileImage] = useState<string | null>(null);
    const router = useRouter();
+
+   const handleUpdateProfile = async () => {
+      try {
+         const accessToken = await getAccessToken();
+         if (!user?.id || !accessToken) {
+            Alert.alert("Error", "No user ID or access token!");
+            return;
+         }
+
+         const updatedUser = await apiService.patch<BackendUser>(
+            `/users/${user.id}`,
+            { name, email },
+            accessToken,
+         );
+         await SecureStore.setItemAsync(
+            "userInfo",
+            JSON.stringify(updatedUser),
+         );
+         updateUser(updatedUser);
+
+         setName(updatedUser.name);
+         setEmail(updatedUser.email);
+
+         Alert.alert("Success", "Profile updated successfully!");
+      } catch (error) {
+         if (error instanceof Error) {
+            Alert.alert("Error", error.message);
+         }
+         console.error("Failed to update profile", error);
+      }
+   };
 
    return (
       <SafeAreaView style={styles.safeArea}>
@@ -39,7 +73,7 @@ const Profile: React.FC = () => {
                   <View style={styles.iconContainer}>
                      <View style={styles.profileCircle}>
                         <Text style={styles.profileInitials}>
-                           {user?.name?.[0]?.toUpperCase() ?? "U"}
+                           {name?.[0]?.toUpperCase() ?? "U"}
                         </Text>
                         <Pressable
                            onPress={() => {}}
@@ -65,8 +99,8 @@ const Profile: React.FC = () => {
                         style={styles.input}
                         placeholder="Name"
                         placeholderTextColor={Colors[colorScheme].icon}
-                        value={user?.name ?? "example"}
-                        editable={false}
+                        value={name}
+                        editable={true}
                         onChangeText={setName}
                      />
                   </View>
@@ -82,9 +116,11 @@ const Profile: React.FC = () => {
                         style={styles.input}
                         placeholder="Email"
                         placeholderTextColor={Colors[colorScheme].icon}
-                        value={user?.email ?? "example@gmail.com"}
-                        editable={false}
+                        value={email}
+                        editable={true}
                         onChangeText={setEmail}
+                        keyboardType="email-address"
+                        autoCapitalize="none"
                      />
                   </View>
 
@@ -93,19 +129,17 @@ const Profile: React.FC = () => {
                         styles.button,
                         pressed && styles.buttonPressed,
                      ]}
-                     onPress={() => {
-                        console.log("Update profile clicked");
-                     }}
+                     onPress={handleUpdateProfile}
                   >
                      <Text style={styles.buttonText}>Update</Text>
                   </Pressable>
+
                   <Pressable
                      style={({ pressed }) => [
                         styles.cancelButton,
                         pressed && styles.cancelButtonPressed,
                      ]}
                      onPress={() => {
-                        console.log("Cancel clicked");
                         setName(user?.name ?? "");
                         setEmail(user?.email ?? "");
                         router.push("/");
@@ -224,12 +258,10 @@ const getStyles = (colorScheme: "light" | "dark") =>
          elevation: 3,
          marginTop: 12,
       },
-
       cancelButtonPressed: {
          opacity: 0.85,
          transform: [{ scale: 0.98 }],
       },
-
       cancelButtonText: {
          color: "#FFFFFF",
          fontSize: 16,

@@ -8,7 +8,7 @@ import React, {
 import { storage } from "@/utils/storage";
 import { apiService } from "@/service/api";
 import { LoginResponse, BackendUser } from "@/types/auth";
-import * as SecureStore from 'expo-secure-store';
+import * as SecureStore from "expo-secure-store";
 
 interface AuthState {
    accessToken: string | null;
@@ -23,6 +23,7 @@ interface AuthContextType extends AuthState {
    processSignupSuccess: (userData: BackendUser) => void;
    signOut: () => Promise<void>;
    getAccessToken: () => Promise<string | null>;
+   updateUser: (user: BackendUser) => void;
 }
 
 const ACCESS_TOKEN_KEY = "accessToken";
@@ -108,7 +109,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
          });
 
          console.log("Access, refresh tokens, and user info saved to storage.");
-     
       } catch (e) {
          console.error("Failed to fetch or store user info", e);
       }
@@ -165,6 +165,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       }
       return null;
    };
+   
+   const updateUser = (user: BackendUser) => {
+      setAuthState((prev) => ({
+         ...prev,
+         user,
+      }));
+   };
 
    const value = {
       ...authState,
@@ -172,6 +179,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       processSignupSuccess,
       signOut,
       getAccessToken,
+      updateUser, 
    };
 
    return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
