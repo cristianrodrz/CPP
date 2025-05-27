@@ -15,8 +15,6 @@ import { useAuth } from "@/context/AuthContext";
 import { Colors } from "@/constants/Colors";
 import { Ionicons } from "@expo/vector-icons";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
-import Octicons from "@expo/vector-icons/Octicons";
-import AntDesign from "@expo/vector-icons/AntDesign";
 
 const Header: React.FC = () => {
    const { signOut, user } = useAuth();
@@ -38,6 +36,11 @@ const Header: React.FC = () => {
    const handleNavigateChangePassword = () => {
       setMenuVisible(false);
       router.push("/change-password" as const);
+   };
+
+   const handleNavigateProfile = () => {
+      setMenuVisible(false);
+      router.push("/profile" as const);
    };
 
    return (
@@ -69,7 +72,7 @@ const Header: React.FC = () => {
                      style={styles.menuItemRow}
                      onPress={handleNavigateHome}
                   >
-                     <Octicons
+                     <MaterialIcons
                         name="home"
                         size={20}
                         style={[
@@ -112,7 +115,7 @@ const Header: React.FC = () => {
                   <View style={styles.spacer} />
 
                   <Pressable onPress={handleLogout} style={styles.menuItemRow}>
-                     <AntDesign
+                     <MaterialIcons
                         name="logout"
                         size={20}
                         style={[styles.icon, { color: "red" }]}
@@ -122,7 +125,10 @@ const Header: React.FC = () => {
                      </Text>
                   </Pressable>
 
-                  <View style={styles.profileSection}>
+                  <Pressable
+                     style={styles.profileSection}
+                     onPress={handleNavigateProfile}
+                  >
                      <View style={styles.profileIcon}>
                         <Text style={styles.profileInitials}>
                            {user?.name?.[0] ?? "U"}
@@ -146,7 +152,7 @@ const Header: React.FC = () => {
                            {user?.email ?? "email@example.com"}
                         </Text>
                      </View>
-                  </View>
+                  </Pressable>
                </Pressable>
             </Pressable>
          </Modal>
