@@ -3,7 +3,7 @@ import React from "react";
 import { View, StyleSheet } from "react-native";
 import Header from "@/components/ui/Header";
 import { useColorScheme } from "@/hooks/useColorScheme";
-import { Colors } from "@/constants/Colors";
+import { Colors } from "@/constants/colors";
 import { StatusBar } from "expo-status-bar";
 
 export default function AppLayout() {

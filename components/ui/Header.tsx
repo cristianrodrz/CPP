@@ -12,7 +12,7 @@ import {
 import { useColorScheme } from "@/hooks/useColorScheme";
 import { useRouter } from "expo-router";
 import { useAuth } from "@/context/AuthContext";
-import { Colors } from "@/constants/Colors";
+import { Colors } from "@/constants/colors";
 import { Ionicons } from "@expo/vector-icons";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 
