@@ -12,8 +12,11 @@ import {
 import { useColorScheme } from "@/hooks/useColorScheme";
 import { useRouter } from "expo-router";
 import { useAuth } from "@/context/AuthContext";
+import { Colors } from "@/constants/Colors";
 import { Ionicons } from "@expo/vector-icons";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import Octicons from "@expo/vector-icons/Octicons";
+import AntDesign from "@expo/vector-icons/AntDesign";
 
 const Header: React.FC = () => {
    const { signOut, user } = useAuth();
@@ -40,7 +43,7 @@ const Header: React.FC = () => {
    return (
       <View style={styles.header}>
          <TouchableOpacity onPress={() => setMenuVisible(true)}>
-            <Ionicons name="menu" size={28} color="black" />
+            <Ionicons name="menu" size={28} color={Colors[colorScheme].text} />
          </TouchableOpacity>
          <Image
             source={
@@ -66,8 +69,22 @@ const Header: React.FC = () => {
                      style={styles.menuItemRow}
                      onPress={handleNavigateHome}
                   >
-                     <MaterialIcons name="home" size={20} style={styles.icon} />
-                     <Text style={styles.menuItem}>Home</Text>
+                     <Octicons
+                        name="home"
+                        size={20}
+                        style={[
+                           styles.icon,
+                           { color: Colors[colorScheme].text },
+                        ]}
+                     />
+                     <Text
+                        style={[
+                           styles.menuItem,
+                           { color: Colors[colorScheme].text },
+                        ]}
+                     >
+                        Home
+                     </Text>
                   </Pressable>
 
                   <Pressable
@@ -75,20 +92,30 @@ const Header: React.FC = () => {
                      onPress={handleNavigateChangePassword}
                   >
                      <MaterialIcons
-                        name="vpn-key"
+                        name="password"
                         size={20}
-                        style={styles.icon}
+                        style={[
+                           styles.icon,
+                           { color: Colors[colorScheme].text },
+                        ]}
                      />
-                     <Text style={styles.menuItem}>Change Password</Text>
+                     <Text
+                        style={[
+                           styles.menuItem,
+                           { color: Colors[colorScheme].text },
+                        ]}
+                     >
+                        Change Password
+                     </Text>
                   </Pressable>
 
                   <View style={styles.spacer} />
 
                   <Pressable onPress={handleLogout} style={styles.menuItemRow}>
-                     <MaterialIcons
-                        name="settings"
+                     <AntDesign
+                        name="logout"
                         size={20}
-                        style={styles.icon}
+                        style={[styles.icon, { color: "red" }]}
                      />
                      <Text style={[styles.menuItem, { color: "red" }]}>
                         Logout
@@ -102,10 +129,20 @@ const Header: React.FC = () => {
                         </Text>
                      </View>
                      <View>
-                        <Text style={styles.profileName}>
+                        <Text
+                           style={[
+                              styles.profileName,
+                              { color: Colors[colorScheme].text },
+                           ]}
+                        >
                            {user?.name ?? "User"}
                         </Text>
-                        <Text style={styles.profileEmail}>
+                        <Text
+                           style={[
+                              styles.profileEmail,
+                              { color: Colors[colorScheme].icon },
+                           ]}
+                        >
                            {user?.email ?? "email@example.com"}
                         </Text>
                      </View>
@@ -117,7 +154,7 @@ const Header: React.FC = () => {
    );
 };
 
-const getStyles = (colorScheme: string) => {
+const getStyles = (colorScheme: "light" | "dark") => {
    const { height } = Dimensions.get("window");
    return StyleSheet.create({
       header: {
@@ -126,6 +163,7 @@ const getStyles = (colorScheme: string) => {
          alignItems: "center",
          paddingVertical: 15,
          paddingHorizontal: 20,
+         backgroundColor: Colors[colorScheme].background,
       },
       logo: {
          width: 80,
@@ -139,7 +177,7 @@ const getStyles = (colorScheme: string) => {
       menuContainer: {
          height: height,
          width: 280,
-         backgroundColor: "white",
+         backgroundColor: Colors[colorScheme].background,
          padding: 20,
          paddingTop: 90,
          borderTopRightRadius: 20,
@@ -159,11 +197,9 @@ const getStyles = (colorScheme: string) => {
       },
       icon: {
          marginRight: 12,
-         color: "#374151",
       },
       menuItem: {
          fontSize: 16,
-         color: "#374151",
       },
       spacer: {
          flex: 1,
@@ -194,7 +230,6 @@ const getStyles = (colorScheme: string) => {
       },
       profileEmail: {
          fontSize: 12,
-         color: "#666",
       },
    });
 };
