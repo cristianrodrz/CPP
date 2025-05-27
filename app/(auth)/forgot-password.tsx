@@ -3,7 +3,6 @@ import {
    View,
    Text,
    TextInput,
-   StyleSheet,
    SafeAreaView,
    KeyboardAvoidingView,
    Platform,

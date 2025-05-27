@@ -1,8 +1,84 @@
-import { StyleSheet } from "react-native";
+import { Dimensions, StyleSheet } from "react-native";
 import { Colors } from "./colors";
 
-export const getStyles = (colorScheme: "light" | "dark") =>
-   StyleSheet.create({
+export const getStyles = (colorScheme: "light" | "dark") => {
+   const { height } = Dimensions.get("window");
+
+   return StyleSheet.create({
+      header: {
+         flexDirection: "row",
+         justifyContent: "space-between",
+         alignItems: "center",
+         paddingVertical: 15,
+         paddingHorizontal: 20,
+         backgroundColor: Colors[colorScheme].background,
+      },
+      logo: {
+         width: 80,
+         height: 80,
+      },
+      modalOverlay: {
+         flex: 1,
+         flexDirection: "row",
+         backgroundColor: "rgba(0,0,0,0.3)",
+      },
+      menuContainer: {
+         height: height,
+         width: 280,
+         backgroundColor: Colors[colorScheme].background,
+         padding: 20,
+         paddingTop: 90,
+         borderTopRightRadius: 20,
+         borderBottomRightRadius: 20,
+         shadowColor: "#000",
+         shadowOffset: { width: 0, height: 2 },
+         shadowOpacity: 0.2,
+         shadowRadius: 5,
+         elevation: 5,
+         justifyContent: "space-between",
+         paddingBottom: 60,
+      },
+      menuItemRow: {
+         flexDirection: "row",
+         alignItems: "center",
+         paddingVertical: 15,
+      },
+      icon: {
+         marginRight: 12,
+      },
+      menuItem: {
+         fontSize: 16,
+      },
+      spacer: {
+         flex: 1,
+      },
+      profileSection: {
+         borderTopWidth: 1,
+         borderTopColor: "#ddd",
+         paddingTop: 16,
+         flexDirection: "row",
+         alignItems: "center",
+         gap: 12,
+      },
+      profileIcon: {
+         width: 40,
+         height: 40,
+         borderRadius: 20,
+         backgroundColor: "#eee",
+         justifyContent: "center",
+         alignItems: "center",
+      },
+      profileInitials: {
+         fontWeight: "bold",
+         color: "#333",
+      },
+      profileName: {
+         fontWeight: "600",
+         fontSize: 14,
+      },
+      profileEmail: {
+         fontSize: 12,
+      },
       safeArea: {
          flex: 1,
          backgroundColor: Colors[colorScheme].background,
@@ -24,16 +100,18 @@ export const getStyles = (colorScheme: "light" | "dark") =>
          alignItems: "center",
          marginBottom: 40,
       },
-      logo: {
-         width: 200,
-         height: 80,
-      },
       title: {
          fontSize: 26,
          fontWeight: "700",
          color: Colors[colorScheme].text,
          textAlign: "center",
          marginBottom: 8,
+      },
+      subtitle: {
+         fontSize: 16,
+         color: Colors[colorScheme].icon,
+         textAlign: "center",
+         marginBottom: 40,
       },
       inputGroup: {
          flexDirection: "row",
@@ -121,4 +199,68 @@ export const getStyles = (colorScheme: "light" | "dark") =>
          fontWeight: "bold",
          marginBottom: 15,
       },
+      iconContainer: {
+         alignItems: "center",
+         marginBottom: 30,
+      },
+      profileCircle: {
+         width: 100,
+         height: 100,
+         borderRadius: 50,
+         backgroundColor: "#ddd",
+         justifyContent: "center",
+         alignItems: "center",
+         position: "relative",
+      },
+      cameraButton: {
+         position: "absolute",
+         bottom: 0,
+         right: 0,
+         backgroundColor: Colors.light.tint,
+         width: 28,
+         height: 28,
+         borderRadius: 14,
+         justifyContent: "center",
+         alignItems: "center",
+         borderWidth: 2,
+         borderColor: "#fff",
+      },
+      cancelButton: {
+         backgroundColor: "#A9A9A9",
+         paddingVertical: 16,
+         borderRadius: 12,
+         alignItems: "center",
+         justifyContent: "center",
+         minHeight: 52,
+         shadowColor: "#000",
+         shadowOffset: { width: 0, height: 2 },
+         shadowOpacity: 0.1,
+         shadowRadius: 4,
+         elevation: 3,
+         marginTop: 12,
+      },
+      cancelButtonPressed: {
+         opacity: 0.85,
+         transform: [{ scale: 0.98 }],
+      },
+
+      cancelButtonText: {
+         color: "#FFFFFF",
+         fontSize: 16,
+         fontWeight: "600",
+      },
+      userInfo: {
+         fontSize: 16,
+         marginBottom: 10,
+         color: Colors[colorScheme].text,
+      },
+      tokenInfo: {
+         fontSize: 12,
+         color: Colors[colorScheme].icon,
+         marginVertical: 10,
+      },
+      buttonContainer: {
+         marginTop: 30,
+      },
    });
+};
