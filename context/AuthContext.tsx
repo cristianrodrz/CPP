@@ -133,7 +133,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
                await apiService.post<string>(
                   "/users/logout",
                   {},
-                  authState.refreshToken ?? undefined,
+                  authState.refreshToken,
                );
                console.log("Successfully logged out from backend.");
             } catch (e) {
