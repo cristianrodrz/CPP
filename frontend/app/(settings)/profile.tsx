@@ -37,7 +37,7 @@ const Profile: React.FC = () => {
                contentContainerStyle={styles.scrollViewContent}
                keyboardShouldPersistTaps="handled"
             >
-               <View style={styles.container}>
+               <View style={styles.formContainer}>
                   <View style={styles.iconContainer}>
                      <View style={styles.profileCircle}>
                         <Text style={styles.profileInitials}>

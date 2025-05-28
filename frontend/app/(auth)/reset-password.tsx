@@ -89,7 +89,7 @@ const ResetPasswordScreen: React.FC = () => {
                contentContainerStyle={styles.scrollViewContent}
                keyboardShouldPersistTaps="handled"
             >
-               <View style={styles.container}>
+               <View style={styles.formContainer}>
                   <View style={styles.logoContainer}>
                      <Image
                         source={
