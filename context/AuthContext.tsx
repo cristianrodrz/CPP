@@ -108,7 +108,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
          setAuthState({
             accessToken: data.access_token,
             refreshToken: data.refresh_token,
-            user: authState.user,
+            user: user,
             isAuthenticated: true,
             isLoading: false,
          });
