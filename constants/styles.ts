@@ -1,4 +1,4 @@
-import { Dimensions, StyleSheet } from "react-native";
+import { Dimensions, Platform, StyleSheet } from "react-native";
 import { Colors } from "./colors";
 
 export const getStyles = (colorScheme: "light" | "dark") => {
@@ -14,8 +14,16 @@ export const getStyles = (colorScheme: "light" | "dark") => {
          backgroundColor: Colors[colorScheme].background,
       },
       logo: {
-         width: 200,
-         height: 80,
+         ...Platform.select({
+            web: {
+               width: 200,
+               height: 80,
+            },
+            default: {
+               width: 100,
+               height: 40,
+            },
+         }),
       },
       modalOverlay: {
          flex: 1,
