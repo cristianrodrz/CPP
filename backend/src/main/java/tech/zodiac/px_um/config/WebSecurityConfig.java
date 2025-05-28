@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import tech.zodiac.px_um.filter.JwtAuthenticationFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -43,6 +44,7 @@ public class WebSecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll() // Temporary fix to allow OPTIONS requests without valid authorization
                         .requestMatchers(excludedEndpoints.toArray(new String[0])).permitAll()
                         .requestMatchers(adminEndpoints.toArray(new String[0])).hasRole("ADMIN")
                         .anyRequest().authenticated())
