@@ -3,7 +3,6 @@ import {
    View,
    Text,
    TextInput,
-   StyleSheet,
    SafeAreaView,
    KeyboardAvoidingView,
    Platform,
@@ -13,12 +12,12 @@ import {
    Image,
    Alert,
 } from "react-native";
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import { useRouter } from "expo-router";
 
-import { Colors } from "@/constants/colors";
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useColorScheme } from "@/hooks/useColorScheme";
 import { apiService } from "@/service/api";
-import { useRouter } from "expo-router";
+import { Colors } from "@/constants/colors";
 import { getStyles } from "@/constants/styles";
 import { getTypography } from "@/constants/typography";
 

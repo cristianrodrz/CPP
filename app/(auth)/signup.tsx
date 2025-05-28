@@ -1,12 +1,9 @@
-import { Colors } from "@/constants/colors";
-import { useColorScheme } from "@/hooks/useColorScheme";
-import { Link, useRouter } from "expo-router";
 import React, { useState } from "react";
+import { Link, useRouter } from "expo-router";
 import {
    View,
    Text,
    TextInput,
-   StyleSheet,
    SafeAreaView,
    KeyboardAvoidingView,
    Platform,
@@ -14,12 +11,17 @@ import {
    ActivityIndicator,
    ScrollView,
    Image,
+   StyleSheet,
 } from "react-native";
+
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { apiService } from "@/service/api";
 import { SignUpRequest, BackendUser } from "@/types/auth";
 import { useAuth } from "@/context/AuthContext";
 import ToastMessage from "@/components/ui/ToastMessage";
+import { useColorScheme } from "@/hooks/useColorScheme";
+import { Colors } from "@/constants/colors";
+import { getStyles } from "@/constants/styles";
 
 type Strength = "weak" | "medium" | "strong" | "";
 
@@ -42,6 +44,8 @@ const calculatePasswordStrength = (pw: string): Strength => {
 const SignUpScreen: React.FC = () => {
    const { processSignupSuccess } = useAuth();
    const colorScheme = useColorScheme() ?? "light";
+   const passwordStyles = getPasswordStyles(colorScheme);
+   const styles = getStyles(colorScheme);
    const router = useRouter();
 
    const [email, setEmail] = useState("");
@@ -138,8 +142,6 @@ const SignUpScreen: React.FC = () => {
       setPassword(text);
       setPasswordStrength(calculatePasswordStrength(text));
    };
-
-   const styles = getStyles(colorScheme);
 
    // strength‐bar colors & widths
    const strengthColors = {
@@ -247,11 +249,11 @@ const SignUpScreen: React.FC = () => {
                      </Pressable>
                   </View>
                   {passwordStrength !== "" && (
-                     <View style={styles.strengthWrapper}>
-                        <View style={styles.strengthTrack}>
+                     <View style={passwordStyles.strengthWrapper}>
+                        <View style={passwordStyles.strengthTrack}>
                            <View
                               style={[
-                                 styles.strengthFill,
+                                 passwordStyles.strengthFill,
                                  {
                                     backgroundColor:
                                        strengthColors[passwordStrength],
@@ -260,7 +262,7 @@ const SignUpScreen: React.FC = () => {
                               ]}
                            />
                         </View>
-                        <Text style={styles.strengthLabel}>
+                        <Text style={passwordStyles.strengthLabel}>
                            {passwordStrength.charAt(0).toUpperCase() +
                               passwordStrength.slice(1)}
                         </Text>
@@ -382,61 +384,8 @@ const SignUpScreen: React.FC = () => {
    );
 };
 
-const getStyles = (colorScheme: "light" | "dark") =>
+const getPasswordStyles = (colorScheme: "light" | "dark") =>
    StyleSheet.create({
-      safeArea: {
-         flex: 1,
-         backgroundColor: Colors[colorScheme].background,
-      },
-      keyboardAvoidingView: {
-         flex: 1,
-      },
-      scrollViewContent: {
-         flexGrow: 1,
-         justifyContent: "center",
-         paddingVertical: 20,
-      },
-      container: {
-         flex: 1,
-         justifyContent: "center",
-         paddingHorizontal: 24,
-      },
-      logoContainer: {
-         alignItems: "center",
-         marginBottom: 40,
-      },
-      logo: {
-         width: 200,
-         height: 80,
-      },
-      title: {
-         fontSize: 26,
-         fontWeight: "700",
-         color: Colors[colorScheme].text,
-         textAlign: "center",
-         marginBottom: 8,
-      },
-      inputGroup: {
-         flexDirection: "row",
-         alignItems: "center",
-         backgroundColor: colorScheme === "light" ? "#F0F0F0" : "#2C2C2E",
-         borderRadius: 12,
-         marginBottom: 6,
-         paddingHorizontal: 12,
-         height: 52,
-      },
-      inputIcon: {
-         marginRight: 10,
-      },
-      input: {
-         flex: 1,
-         height: "100%",
-         fontSize: 16,
-         color: Colors[colorScheme].text,
-      },
-      eyeButton: {
-         padding: 10,
-      },
       strengthBarContainer: {
          flexDirection: "row",
          alignItems: "center",
@@ -470,56 +419,6 @@ const getStyles = (colorScheme: "light" | "dark") =>
          marginTop: 4,
          fontSize: 12,
          color: "#888",
-      },
-      button: {
-         backgroundColor: Colors.light.tint,
-         paddingVertical: 16,
-         borderRadius: 12,
-         alignItems: "center",
-         justifyContent: "center",
-         minHeight: 52,
-         marginTop: 24,
-         shadowColor: "#000",
-         shadowOffset: { width: 0, height: 2 },
-         shadowOpacity: 0.1,
-         shadowRadius: 4,
-         elevation: 3,
-      },
-      buttonPressed: {
-         opacity: 0.85,
-         transform: [{ scale: 0.98 }],
-      },
-      buttonDisabled: {
-         opacity: 0.6,
-         backgroundColor: Colors[colorScheme].icon,
-         shadowColor: "transparent",
-         elevation: 0,
-      },
-      buttonText: {
-         color: "#FFFFFF",
-         fontSize: 16,
-         fontWeight: "600",
-      },
-      footer: {
-         flexDirection: "row",
-         justifyContent: "center",
-         marginTop: 32,
-         paddingBottom: 10,
-      },
-      footerText: {
-         color: Colors[colorScheme].icon,
-         fontSize: 14,
-      },
-      linkText: {
-         color: Colors.light.tint,
-         fontSize: 14,
-         fontWeight: "600",
-      },
-      errorText: {
-         color: Colors.light.error,
-         fontSize: 12,
-         marginLeft: 12,
-         marginBottom: 12,
       },
    });
 

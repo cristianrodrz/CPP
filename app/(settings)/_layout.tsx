@@ -1,6 +1,7 @@
 import { Slot } from "expo-router";
-import React from "react";
+import { StatusBar } from "expo-status-bar";
 import { View, StyleSheet } from "react-native";
+
 import Header from "@/components/ui/Header";
 
 export default function AppLayout() {
@@ -14,6 +15,7 @@ export default function AppLayout() {
    );
 }
 
+// TODO: Are these styles unique?
 const styles = StyleSheet.create({
    container: {
       flex: 1,
