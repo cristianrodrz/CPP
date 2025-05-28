@@ -1,5 +1,4 @@
 import { Slot } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import { View, StyleSheet } from "react-native";
 
 import Header from "@/components/ui/Header";
