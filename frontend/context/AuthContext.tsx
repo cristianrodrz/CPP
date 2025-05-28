@@ -87,9 +87,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
    const signIn = async (data: LoginResponse) => {
       try {
-         await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, data.access_token);
-         await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, data.refresh_token);
+         await storage.setItem(ACCESS_TOKEN_KEY, data.access_token);
+         await storage.setItem(REFRESH_TOKEN_KEY, data.refresh_token);
 
+         // TODO: Do NOT parse the token to obtain user data,
+         // instead USE the token as AUTHORIZATION to fetch data from the server
          const tokenPayloadBase64 = data.access_token.split(".")[1];
          const tokenPayloadJson = atob(tokenPayloadBase64);
          const tokenPayload = JSON.parse(tokenPayloadJson);
@@ -100,7 +102,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
             data.access_token,
          );
 
-         await SecureStore.setItemAsync(USER_INFO_KEY, JSON.stringify(user));
+         await storage.setItem(USER_INFO_KEY, JSON.stringify(user));
 
          setAuthState({
             accessToken: data.access_token,
@@ -149,7 +151,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
                await apiService.post<string>(
                   "/users/logout",
                   {},
-                  authState.refreshToken,
+                  currentRefreshToken,
                );
                console.log("Successfully logged out from backend.");
             } catch (e) {
