@@ -110,7 +110,7 @@ const ChangePasswordScreen: React.FC = () => {
                contentContainerStyle={styles.scrollViewContent}
                keyboardShouldPersistTaps="handled"
             >
-               <View style={styles.container}>
+               <View style={styles.formContainer}>
                   <Text style={styles.title}>Change Password</Text>
                   {apiError && (
                      <Text style={[styles.errorText, styles.apiErrorText]}>

@@ -170,14 +170,14 @@ const SignUpScreen: React.FC = () => {
                contentContainerStyle={styles.scrollViewContent}
                keyboardShouldPersistTaps="handled"
             >
-               <View style={styles.container}>
+               <View style={styles.formContainer}>
                   <View style={styles.logoContainer}>
                      <Image
                         source={require("@/assets/images/adaptit_logo_dark.png")}
                         style={styles.logo}
                      />
                   </View>
-                  <Text style={styles.title}>Create Account</Text>
+                  <Text style={styles.title}>Create an account</Text>
 
                   {/* Email */}
                   <View

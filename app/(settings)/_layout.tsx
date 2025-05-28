@@ -1,9 +1,13 @@
 import { Slot } from "expo-router";
-import { View, StyleSheet } from "react-native";
+import { View, StyleSheet, useColorScheme } from "react-native";
 
 import Header from "@/components/ui/Header";
+import { Colors } from "@/constants/colors";
 
 export default function AppLayout() {
+   const colorScheme = useColorScheme() ?? "light";
+   const styles = getStyles(colorScheme);
+
    return (
       <View style={styles.container}>
          <Header />
@@ -15,13 +19,14 @@ export default function AppLayout() {
 }
 
 // TODO: Are these styles unique?
-const styles = StyleSheet.create({
-   container: {
-      flex: 1,
-      backgroundColor: "#fff",
-      paddingTop: 50,
-   },
-   content: {
-      flex: 1,
-   },
-});
+const getStyles = (colorScheme: "light" | "dark") =>
+   StyleSheet.create({
+      container: {
+         flex: 1,
+         backgroundColor: Colors[colorScheme].background,
+         paddingTop: 50,
+      },
+      content: {
+         flex: 1,
+      },
+   });

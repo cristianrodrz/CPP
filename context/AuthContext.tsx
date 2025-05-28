@@ -50,6 +50,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
             const accessToken = await storage.getItem(ACCESS_TOKEN_KEY);
             const refreshToken = await storage.getItem(REFRESH_TOKEN_KEY);
             const userInfoStr = await storage.getItem(USER_INFO_KEY);
+
             let user: BackendUser | null = null;
 
             if (userInfoStr) {

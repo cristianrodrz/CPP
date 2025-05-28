@@ -109,7 +109,7 @@ const LoginScreen: React.FC = () => {
                contentContainerStyle={styles.scrollViewContent}
                keyboardShouldPersistTaps="handled"
             >
-               <View style={styles.container}>
+               <View style={styles.formContainer}>
                   <View style={styles.logoContainer}>
                      <Image
                         source={
@@ -120,7 +120,7 @@ const LoginScreen: React.FC = () => {
                         style={styles.logo}
                      />
                   </View>
-                  <Text style={styles.title}>Welcome Back</Text>
+                  <Text style={styles.title}>Welcome back</Text>
 
                   <View
                      style={[

@@ -1,5 +1,6 @@
 import { Dimensions, Platform, StyleSheet } from "react-native";
 import { Colors } from "./colors";
+import { spacing } from "./spacing";
 
 export const getStyles = (colorScheme: "light" | "dark") => {
    const { height } = Dimensions.get("window");
@@ -29,6 +30,12 @@ export const getStyles = (colorScheme: "light" | "dark") => {
          flex: 1,
          flexDirection: "row",
          backgroundColor: "rgba(0,0,0,0.3)",
+      },
+      formContainer: {
+         width: "100%",
+         maxWidth: 640,
+         alignSelf: "center",
+         padding: 10,
       },
       menuContainer: {
          height: height,
@@ -110,10 +117,9 @@ export const getStyles = (colorScheme: "light" | "dark") => {
       },
       title: {
          fontSize: 26,
-         fontWeight: "700",
          color: Colors[colorScheme].text,
          textAlign: "center",
-         marginBottom: 8,
+         marginBottom: spacing.xl,
       },
       subtitle: {
          fontSize: 16,
@@ -138,6 +144,7 @@ export const getStyles = (colorScheme: "light" | "dark") => {
          height: "100%",
          fontSize: 16,
          color: Colors[colorScheme].text,
+         paddingHorizontal: 10,
       },
       eyeButton: {
          padding: 10,
