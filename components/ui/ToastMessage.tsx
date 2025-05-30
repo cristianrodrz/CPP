@@ -1,14 +1,20 @@
 import React, { useEffect, useRef } from "react";
-import { Animated, StyleSheet, Text, View, Dimensions } from "react-native";
+import { Animated, StyleSheet, Text, View } from "react-native";
 import { MaterialIcons } from "@expo/vector-icons";
 
 interface ToastProps {
    visible: boolean;
    message: string;
    onHide: () => void;
+   type?: "success" | "error";
 }
 
-const ToastMessage: React.FC<ToastProps> = ({ visible, message, onHide }) => {
+const ToastMessage: React.FC<ToastProps> = ({
+   visible,
+   message,
+   onHide,
+   type = "error",
+}) => {
    const slideAnim = useRef(new Animated.Value(-100)).current;
 
    useEffect(() => {
@@ -31,15 +37,19 @@ const ToastMessage: React.FC<ToastProps> = ({ visible, message, onHide }) => {
 
    if (!visible) return null;
 
+   const isSuccess = type === "success";
+   const backgroundColor = isSuccess ? "#388E3C" : "#D32F2F";
+   const iconName = isSuccess ? "check-circle-outline" : "error-outline";
+
    return (
       <Animated.View
          style={[
             styles.toastContainer,
-            { transform: [{ translateY: slideAnim }] },
+            { backgroundColor, transform: [{ translateY: slideAnim }] },
          ]}
       >
          <MaterialIcons
-            name="error-outline"
+            name={iconName}
             size={24}
             color="white"
             style={styles.icon}
@@ -55,7 +65,6 @@ const styles = StyleSheet.create({
       top: 50,
       left: 20,
       right: 20,
-      backgroundColor: "#D32F2F",
       padding: 15,
       borderRadius: 8,
       flexDirection: "row",

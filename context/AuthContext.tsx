@@ -23,6 +23,7 @@ interface AuthContextType extends AuthState {
    processSignupSuccess: (userData: BackendUser) => void;
    signOut: () => Promise<void>;
    getAccessToken: () => Promise<string | null>;
+   updateUser: (user: BackendUser) => void;
 }
 
 const ACCESS_TOKEN_KEY = "accessToken";
@@ -174,12 +175,20 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       return null;
    };
 
+   const updateUser = (user: BackendUser) => {
+      setAuthState((prev) => ({
+         ...prev,
+         user,
+      }));
+   };
+
    const value = {
       ...authState,
       signIn,
       processSignupSuccess,
       signOut,
       getAccessToken,
+      updateUser
    };
 
    return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

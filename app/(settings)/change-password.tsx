@@ -19,11 +19,13 @@ import { apiService } from "@/service/api";
 import ToastMessage from "@/components/ui/ToastMessage";
 import { Colors } from "@/constants/colors";
 import { getStyles } from "@/constants/styles";
+import { useRouter } from "expo-router";
 
 const ChangePasswordScreen: React.FC = () => {
    const { accessToken } = useAuth();
    const colorScheme = useColorScheme() ?? "light";
    const styles = getStyles(colorScheme);
+   const router = useRouter();
 
    const [currentPassword, setCurrentPassword] = useState("");
    const [newPassword, setNewPassword] = useState("");
@@ -33,6 +35,7 @@ const ChangePasswordScreen: React.FC = () => {
    const [apiError, setApiError] = useState<string | null>(null);
    const [toastVisible, setToastVisible] = useState(false);
    const [toastMessage, setToastMessage] = useState("");
+   const [toastType, setToastType] = useState<"success" | "error">("error");
    const [showCurrentPassword, setShowCurrentPassword] = useState(false);
    const [showNewPassword, setShowNewPassword] = useState(false);
 
@@ -80,9 +83,14 @@ const ChangePasswordScreen: React.FC = () => {
             accessToken,
          );
          setToastMessage("Password changed successfully");
+         setToastType("success");
          setToastVisible(true);
          setCurrentPassword("");
          setNewPassword("");
+         setTimeout(() => {
+            setToastVisible(false);
+            router.replace("/profile");
+         }, 1200);
       } catch (error: any) {
          const message =
             error instanceof Error ? error.message : "Unexpected error";
@@ -105,6 +113,7 @@ const ChangePasswordScreen: React.FC = () => {
                visible={toastVisible}
                message={toastMessage}
                onHide={() => setToastVisible(false)}
+               type={toastType}
             />
             <ScrollView
                contentContainerStyle={styles.scrollViewContent}
@@ -202,6 +211,17 @@ const ChangePasswordScreen: React.FC = () => {
                      ) : (
                         <Text style={styles.buttonText}>Submit</Text>
                      )}
+                  </Pressable>
+                  <Pressable
+                     style={({ pressed }) => [
+                        styles.cancelButton,
+                        pressed && styles.cancelButtonPressed,
+                     ]}
+                     onPress={() => {
+                        router.back();
+                     }}
+                  >
+                     <Text style={styles.cancelButtonText}>Cancel</Text>
                   </Pressable>
                </View>
             </ScrollView>

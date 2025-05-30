@@ -4,6 +4,7 @@ import { View, StyleSheet } from "react-native";
 import Header from "@/components/ui/Header";
 import { useColorScheme } from "@/hooks/useColorScheme";
 import { Colors } from "@/constants/colors";
+import Navigation from "@/components/ui/Navigation";
 
 export default function AppLayout() {
    const colorScheme = useColorScheme() ?? "light";
@@ -15,6 +16,7 @@ export default function AppLayout() {
          <View style={styles.content}>
             <Slot />
          </View>
+         <Navigation />
       </View>
    );
 }

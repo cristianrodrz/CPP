@@ -55,7 +55,27 @@ export const apiService = {
          throw new Error("An unknown network error occurred.");
       }
    },
-
+   patch: async <TResponse, TRequest = Record<string, any>>(
+      endpoint: string,
+      data: TRequest,
+      token?: string
+   ): Promise<TResponse> => {
+      try {
+         const headers: HeadersInit = {
+            "Content-Type": "application/json",
+         };
+         if (token) headers["Authorization"] = `Bearer ${token}`;
+         const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+            method: "PATCH",
+            headers,
+            body: JSON.stringify(data),
+         });
+         if (!response.ok) throw new Error(await response.text());
+         return response.json();
+      } catch (e) {
+         throw e;
+      }
+   },
    get: async <TResponse>(
       endpoint: string,
       token?: string
