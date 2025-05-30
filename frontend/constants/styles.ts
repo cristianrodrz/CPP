@@ -8,7 +8,7 @@ export const getStyles = (colorScheme: "light" | "dark") => {
    return StyleSheet.create({
       header: {
          flexDirection: "row",
-         justifyContent: "space-between",
+         justifyContent: "center",
          alignItems: "center",
          paddingVertical: 15,
          paddingHorizontal: 20,
@@ -84,12 +84,15 @@ export const getStyles = (colorScheme: "light" | "dark") => {
          alignItems: "center",
       },
       profileInitials: {
+         fontSize: 40,
          fontWeight: "bold",
          color: "#333",
       },
       profileName: {
          fontWeight: "600",
-         fontSize: 14,
+         fontSize: 15,
+         marginTop: 10,
+         color: Colors[colorScheme].text,
       },
       profileEmail: {
          fontSize: 12,
@@ -276,5 +279,78 @@ export const getStyles = (colorScheme: "light" | "dark") => {
       buttonContainer: {
          marginTop: 30,
       },
+      tabBar: {
+         flexDirection: "row",
+         borderTopWidth: 1,
+         height: 70,
+         alignItems: "center",
+         justifyContent: "space-around",
+         paddingBottom: 15,
+         paddingTop: 20,
+         marginBottom: 30,
+      },
+      tab: {
+         flex: 1,
+         alignItems: "center",
+         justifyContent: "center",
+      },
+      iconLabelWrapper: {
+         alignItems: "center",
+         justifyContent: "center",
+      },
+      avatarContainer: {
+         alignItems: "center",
+         marginTop: 40,
+         marginBottom: 32,
+      },
+      card: {
+         marginHorizontal: 24,
+         backgroundColor: colorScheme === "light" ? Colors[colorScheme].background : "#2C2C2E",
+         borderRadius: 14,
+         shadowOpacity: Platform.OS === "android" ? 0.13 : 0.06,
+         shadowRadius: 8,
+         elevation: 4,
+         paddingVertical: 2,
+         paddingHorizontal: 0,
+      },
+      row: {
+         flexDirection: "row",
+         alignItems: "center",
+         paddingVertical: 18,
+         paddingHorizontal: 18,
+      },
+      iconLeft: {
+         marginRight: 16,
+      },
+      rowTitle: {
+         fontSize: 17,
+         fontWeight: "500",
+         color: Colors[colorScheme].text,
+         flex: 1,
+      },
+      arrowRight: {
+         marginLeft: 6,
+      },
+      arrowRightFar: {
+         marginLeft: 30,
+      },
+      divider: {
+         height: 1,
+         backgroundColor: Colors[colorScheme].icon + "14",
+         marginHorizontal: 10,
+      },
+      logoutRow: {
+         flexDirection: "row",
+         alignItems: "center",
+         paddingVertical: 18,
+         paddingHorizontal: 18,
+      },
+      logoutText: {
+         fontSize: 17,
+         fontWeight: "500",
+         color: Colors[colorScheme].error,
+         flex: 1,
+      },
+
    });
 };
