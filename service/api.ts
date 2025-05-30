@@ -4,7 +4,7 @@ export const apiService = {
    post: async <TResponse, TRequest = Record<string, any>>(
       endpoint: string,
       data: TRequest,
-      token?: string
+      token?: string,
    ): Promise<TResponse> => {
       try {
          const headers: HeadersInit = {
@@ -35,7 +35,7 @@ export const apiService = {
             }
             throw new Error(
                errorMessage ||
-                  `HTTP error ${response.status}: ${response.statusText}`
+                  `HTTP error ${response.status}: ${response.statusText}`,
             );
          }
          const contentType = response.headers.get("content-type");
@@ -49,7 +49,7 @@ export const apiService = {
          console.warn(`API POST Error (${endpoint}):`, error);
          if (error instanceof Error) {
             throw new Error(
-               error.message || "An unknown network error occurred."
+               error.message || "An unknown network error occurred.",
             );
          }
          throw new Error("An unknown network error occurred.");
@@ -58,7 +58,7 @@ export const apiService = {
 
    get: async <TResponse>(
       endpoint: string,
-      token?: string
+      token?: string,
    ): Promise<TResponse> => {
       try {
          const headers: HeadersInit = {
@@ -88,7 +88,7 @@ export const apiService = {
             }
             throw new Error(
                errorMessage ||
-                  `HTTP error ${response.status}: ${response.statusText}`
+                  `HTTP error ${response.status}: ${response.statusText}`,
             );
          }
          return response.json() as Promise<TResponse>;
@@ -96,7 +96,7 @@ export const apiService = {
          console.warn(`API GET Error (${endpoint}):`, error);
          if (error instanceof Error) {
             throw new Error(
-               error.message || "An unknown network error occurred."
+               error.message || "An unknown network error occurred.",
             );
          }
          throw new Error("An unknown network error occurred.");
