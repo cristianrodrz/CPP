@@ -27,68 +27,71 @@ const LoginScreen: React.FC = () => {
    const colorScheme = useColorScheme() ?? "light";
    const styles = getStyles(colorScheme);
 
-   const [email, setEmail] = useState("");
-   const [password, setPassword] = useState("");
+   const [form, setForm] = useState({
+      email: "",
+      password: "",
+   });
+   const [errors, setErrors] = useState({
+      emailError: null as string | null,
+      passwordError: null as string | null,
+   });
+   const [toast, setToast] = useState({
+      message: "",
+      visible: false,
+   });
    const [isLoading, setIsLoading] = useState(false);
-   const [emailError, setEmailError] = useState<string | null>(null);
-   const [passwordError, setPasswordError] = useState<string | null>(null);
-
-   const [toastVisible, setToastVisible] = useState(false);
-   const [toastMessage, setToastMessage] = useState("");
    const [showPassword, setShowPassword] = useState(false);
 
    const validateLoginForm = () => {
-      let isValid = true;
-      setEmailError(null);
-      setPasswordError(null);
+      const newErrors = {
+         emailError: null as string | null,
+         passwordError: null as string | null,
+      };
 
-      if (!email.trim()) {
-         setEmailError("Email is required");
-         isValid = false;
-      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-         setEmailError("Email is invalid");
-         isValid = false;
-      }
+      if (!form.email.trim()) newErrors.emailError = "Email is required";
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email))
+         newErrors.emailError = "Email is invalid";
 
-      if (!password.trim()) {
-         setPasswordError("Password is required");
-         isValid = false;
-      }
+      if (!form.password.trim())
+         newErrors.passwordError = "Password is required";
 
-      return isValid;
+      setErrors(newErrors);
+      return newErrors.emailError == null && newErrors.passwordError == null;
    };
 
    const handleLogin = async () => {
-      if (!validateLoginForm()) {
-         return;
-      }
+      if (!validateLoginForm()) return;
 
       setIsLoading(true);
-      setToastVisible(false);
+
+      const newToast = {
+         message: "",
+         visible: false,
+      };
 
       try {
          const response = await apiService.post<
             LoginResponse,
             { email: string; password: string }
          >("/users/login", {
-            email,
-            password,
+            email: form.email,
+            password: form.password,
          });
 
          console.log("Login successful:", response);
          await signIn(response);
       } catch (error) {
-         let errorMessage = "Login failed. An unexpected error occurred.";
+         newToast.message = "Login failed. An unexpected error occurred.";
+         newToast.visible = true;
 
-         if (
-            error instanceof Error &&
-            error.message?.toLowerCase().includes("invalid")
-         ) {
-            errorMessage = "Invalid email or password.";
+         if (error instanceof Error) {
+            if (error.message?.toLowerCase().includes("invalid"))
+               newToast.message = "Incorrect email or password.";
+            else if (error.message?.toLowerCase().includes("at least"))
+               newToast.message = "Password must have at least 8 characters";
          }
 
-         setToastMessage(errorMessage);
-         setToastVisible(true);
+         setToast(newToast);
       } finally {
          setIsLoading(false);
       }
@@ -101,9 +104,9 @@ const LoginScreen: React.FC = () => {
             style={styles.keyboardAvoidingView}
          >
             <ToastMessage
-               visible={toastVisible}
-               message={toastMessage}
-               onHide={() => setToastVisible(false)}
+               visible={toast.visible}
+               message={toast.message}
+               onHide={() => setToast({ message: "", visible: false })}
             />
             <ScrollView
                contentContainerStyle={styles.scrollViewContent}
@@ -125,7 +128,7 @@ const LoginScreen: React.FC = () => {
                   <View
                      style={[
                         styles.inputGroup,
-                        emailError && {
+                        errors.emailError && {
                            borderColor: Colors.light.error,
                            borderWidth: 1.2,
                         },
@@ -141,22 +144,23 @@ const LoginScreen: React.FC = () => {
                         style={styles.input}
                         placeholder="Email"
                         placeholderTextColor={Colors[colorScheme].icon}
-                        value={email}
-                        onChangeText={setEmail}
+                        value={form.email}
+                        onChangeText={(email) => setForm({ ...form, email })}
                         keyboardType="email-address"
                         autoCapitalize="none"
                         autoComplete="email"
                         textContentType="emailAddress"
                      />
                   </View>
-                  {emailError && (
-                     <Text style={styles.errorText}>{emailError}</Text>
+
+                  {errors.emailError && (
+                     <Text style={styles.errorText}>{errors.emailError}</Text>
                   )}
 
                   <View
                      style={[
                         styles.inputGroup,
-                        passwordError && {
+                        errors.passwordError && {
                            borderColor: Colors.light.error,
                            borderWidth: 1.2,
                         },
@@ -172,8 +176,10 @@ const LoginScreen: React.FC = () => {
                         style={styles.input}
                         placeholder="Password"
                         placeholderTextColor={Colors[colorScheme].icon}
-                        value={password}
-                        onChangeText={setPassword}
+                        value={form.password}
+                        onChangeText={(password) =>
+                           setForm({ ...form, password })
+                        }
                         secureTextEntry={!showPassword}
                         autoComplete="current-password"
                         textContentType="password"
@@ -189,9 +195,12 @@ const LoginScreen: React.FC = () => {
                         />
                      </Pressable>
                   </View>
-                  {passwordError && (
-                     <Text style={styles.errorText}>{passwordError}</Text>
+                  {errors.passwordError && (
+                     <Text style={styles.errorText}>
+                        {errors.passwordError}
+                     </Text>
                   )}
+
                   <Link href="/(auth)/forgot-password" asChild>
                      <Pressable style={styles.forgotPasswordContainer}>
                         <Text style={styles.forgotPasswordText}>
