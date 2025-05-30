@@ -30,6 +30,7 @@ public class AppConfig {
                 "/reset-password",
                 "/verify-link",
                 "/verify-user",
+                "/devices/**",  // TODO: PATCH and POST should require authentication
                 "/swagger-ui/**",
                 "/api-docs/**"
         );

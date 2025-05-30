@@ -108,14 +108,13 @@ public class UserService {
             }
         });
         Optional.ofNullable(updateUserDto.getEmail()).ifPresent(email -> {
-                    if (email.isBlank())
-                        throw new ValidationException("Email cannot be blank");
-                    else {
-                        detailMessage.append(", email from '" + storedUser.getEmail() + "' to '" + email + "' ");
-                        storedUser.setEmail(email);
-                    }
-                }
-        );
+            if (email.isBlank())
+                throw new ValidationException("Email cannot be blank");
+            else {
+                detailMessage.append(", email from '" + storedUser.getEmail() + "' to '" + email + "' ");
+                storedUser.setEmail(email);
+            }
+        });
 
         User savedUser = userRepository.save(storedUser);
 
