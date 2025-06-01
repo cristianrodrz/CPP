@@ -38,7 +38,12 @@ type Errors = {
 };
 
 const calculatePasswordStrength = (pw: string): Strength => {
-   if (pw.length >= 8 && /[A-Z]/.test(pw) && /\d/.test(pw) && /[!@#$%^&*]/.test(pw)) {
+   if (
+      pw.length >= 8 &&
+      /[A-Z]/.test(pw) &&
+      /\d/.test(pw) &&
+      /[!@#$%^&*]/.test(pw)
+   ) {
       return "strong";
    } else if (pw.length >= 6 && /\d/.test(pw) && /[A-Za-z]/.test(pw)) {
       return "medium";
@@ -121,7 +126,9 @@ const SignUpScreen: React.FC = () => {
       if (!form.email.trim()) {
          newErrors.email = "Email is required";
          valid = false;
-      } else if (!/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(form.email.trim())) {
+      } else if (
+         !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(form.email.trim())
+      ) {
          newErrors.email = "Invalid email address";
          valid = false;
       }
@@ -283,14 +290,16 @@ const SignUpScreen: React.FC = () => {
                               style={[
                                  passwordStyles.strengthFill,
                                  {
-                                    backgroundColor: strengthColors[passwordStrength],
+                                    backgroundColor:
+                                       strengthColors[passwordStrength],
                                     width: strengthWidths[passwordStrength],
                                  },
                               ]}
                            />
                         </View>
                         <Text style={passwordStyles.strengthLabel}>
-                           {passwordStrength.charAt(0).toUpperCase() + passwordStrength.slice(1)}
+                           {passwordStrength.charAt(0).toUpperCase() +
+                              passwordStrength.slice(1)}
                         </Text>
                      </View>
                   )}
@@ -306,8 +315,12 @@ const SignUpScreen: React.FC = () => {
                      autoComplete="new-password"
                      textContentType="newPassword"
                      secureTextEntry={!showConfirmPassword}
-                     rightIcon={showConfirmPassword ? "visibility-off" : "visibility"}
-                     onRightIconPress={() => setShowConfirmPassword(!showConfirmPassword)}
+                     rightIcon={
+                        showConfirmPassword ? "visibility-off" : "visibility"
+                     }
+                     onRightIconPress={() =>
+                        setShowConfirmPassword(!showConfirmPassword)
+                     }
                   />
 
                   <FormInput
@@ -327,7 +340,10 @@ const SignUpScreen: React.FC = () => {
                   <View
                      style={[
                         styles.inputGroup,
-                        errors.gender && { borderColor: Colors.light.error, borderWidth: 1.2 },
+                        errors.gender && {
+                           borderColor: Colors.light.error,
+                           borderWidth: 1.2,
+                        },
                      ]}
                   >
                      <MaterialIcons
@@ -349,7 +365,9 @@ const SignUpScreen: React.FC = () => {
                            }}
                         >
                            {form.gender
-                              ? genderOptions.find((opt) => opt.value === form.gender)?.label
+                              ? genderOptions.find(
+                                   (opt) => opt.value === form.gender,
+                                )?.label
                               : "Select Gender"}
                         </Text>
                      </Pressable>
@@ -364,7 +382,9 @@ const SignUpScreen: React.FC = () => {
                         />
                      </Pressable>
                   </View>
-                  {errors.gender && <Text style={styles.errorText}>{errors.gender}</Text>}
+                  {errors.gender && (
+                     <Text style={styles.errorText}>{errors.gender}</Text>
+                  )}
 
                   <AppModal
                      visible={showGenderModal}
@@ -389,10 +409,14 @@ const SignUpScreen: React.FC = () => {
                            <Text
                               style={{
                                  fontSize: 16,
-                                 color: form.gender === opt.value
-                                    ? Colors[colorScheme].tint
-                                    : Colors[colorScheme].text,
-                                 fontWeight: form.gender === opt.value ? "bold" : "normal",
+                                 color:
+                                    form.gender === opt.value
+                                       ? Colors[colorScheme].tint
+                                       : Colors[colorScheme].text,
+                                 fontWeight:
+                                    form.gender === opt.value
+                                       ? "bold"
+                                       : "normal",
                               }}
                            >
                               {opt.label}
@@ -443,23 +467,23 @@ const SignUpScreen: React.FC = () => {
 };
 
 const FormInput = ({
-                      icon,
-                      placeholder,
-                      value,
-                      name,
-                      error,
-                      onChange,
-                      colorScheme,
-                      secureTextEntry,
-                      keyboardType,
-                      autoCapitalize,
-                      autoComplete,
-                      textContentType,
-                      autoCorrect,
-                      maxLength,
-                      rightIcon,
-                      onRightIconPress,
-                   }: {
+   icon,
+   placeholder,
+   value,
+   name,
+   error,
+   onChange,
+   colorScheme,
+   secureTextEntry,
+   keyboardType,
+   autoCapitalize,
+   autoComplete,
+   textContentType,
+   autoCorrect,
+   maxLength,
+   rightIcon,
+   onRightIconPress,
+}: {
    icon: string;
    placeholder: string;
    value: string;
@@ -480,7 +504,12 @@ const FormInput = ({
    const styles = getStyles(colorScheme);
    return (
       <>
-         <View style={[styles.inputGroup, error && { borderColor: Colors.light.error, borderWidth: 1.2 }]}>
+         <View
+            style={[
+               styles.inputGroup,
+               error && { borderColor: Colors.light.error, borderWidth: 1.2 },
+            ]}
+         >
             <MaterialIcons
                name={icon as any}
                size={20}
@@ -503,7 +532,11 @@ const FormInput = ({
             />
             {rightIcon && (
                <Pressable onPress={onRightIconPress} style={styles.eyeButton}>
-                  <MaterialIcons name={rightIcon as any} size={20} color={Colors[colorScheme].icon} />
+                  <MaterialIcons
+                     name={rightIcon as any}
+                     size={20}
+                     color={Colors[colorScheme].icon}
+                  />
                </Pressable>
             )}
          </View>
