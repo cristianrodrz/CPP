@@ -19,7 +19,7 @@ const Profile: React.FC = () => {
          <View style={styles.avatarContainer}>
             <View style={styles.profileCircle}>
                <Text style={styles.profileInitials}>
-                  {user?.name?.[0]?.toUpperCase() ?? "U"}
+                  {user?.firstName?.[0]?.toUpperCase() ?? "U"}
                </Text>
                <Pressable
                   onPress={() => {
@@ -30,7 +30,7 @@ const Profile: React.FC = () => {
                   <MaterialIcons name="photo-camera" size={18} color="#fff" />
                </Pressable>
             </View>
-            <Text style={styles.profileName}>{user?.name ?? "User"}</Text>
+            <Text style={styles.profileName}>{user?.firstName ?? "User"}</Text>
          </View>
 
          <View style={styles.card}>
