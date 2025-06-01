@@ -72,7 +72,9 @@ const SignUpScreen: React.FC = () => {
 
    const [emailError, setEmailError] = useState<string | null>(null);
    const [passwordError, setPasswordError] = useState<string | null>(null);
-   const [confirmPasswordError, setConfirmPasswordError] = useState<string | null>(null);
+   const [confirmPasswordError, setConfirmPasswordError] = useState<
+      string | null
+   >(null);
 
    const [passwordStrength, setPasswordStrength] = useState<Strength>("");
 
@@ -153,7 +155,7 @@ const SignUpScreen: React.FC = () => {
                password,
                dob,
                gender: gender as Gender,
-            }
+            },
          );
          processSignupSuccess(userData);
          router.replace("/(auth)/login");
@@ -216,11 +218,21 @@ const SignUpScreen: React.FC = () => {
                   </View>
                   <Text style={styles.title}>Create an account</Text>
 
-                  <View style={[
-                     styles.inputGroup,
-                     emailError && { borderColor: Colors.light.error, borderWidth: 1.2 },
-                  ]}>
-                     <MaterialIcons name="email" size={20} color={Colors[colorScheme].icon} style={styles.inputIcon} />
+                  <View
+                     style={[
+                        styles.inputGroup,
+                        emailError && {
+                           borderColor: Colors.light.error,
+                           borderWidth: 1.2,
+                        },
+                     ]}
+                  >
+                     <MaterialIcons
+                        name="email"
+                        size={20}
+                        color={Colors[colorScheme].icon}
+                        style={styles.inputIcon}
+                     />
                      <TextInput
                         style={styles.input}
                         placeholder="Email"
@@ -233,10 +245,25 @@ const SignUpScreen: React.FC = () => {
                         textContentType="emailAddress"
                      />
                   </View>
-                  {emailError && (<Text style={styles.errorText}>{emailError}</Text>)}
+                  {emailError && (
+                     <Text style={styles.errorText}>{emailError}</Text>
+                  )}
 
-                  <View style={[styles.inputGroup, firstNameError && { borderColor: Colors.light.error, borderWidth: 1.2 }]}>
-                     <MaterialIcons name="person" size={20} color={Colors[colorScheme].icon} style={styles.inputIcon} />
+                  <View
+                     style={[
+                        styles.inputGroup,
+                        firstNameError && {
+                           borderColor: Colors.light.error,
+                           borderWidth: 1.2,
+                        },
+                     ]}
+                  >
+                     <MaterialIcons
+                        name="person"
+                        size={20}
+                        color={Colors[colorScheme].icon}
+                        style={styles.inputIcon}
+                     />
                      <TextInput
                         style={styles.input}
                         placeholder="First Name"
@@ -246,10 +273,25 @@ const SignUpScreen: React.FC = () => {
                         autoComplete="given-name"
                      />
                   </View>
-                  {firstNameError && <Text style={styles.errorText}>{firstNameError}</Text>}
+                  {firstNameError && (
+                     <Text style={styles.errorText}>{firstNameError}</Text>
+                  )}
 
-                  <View style={[styles.inputGroup, lastNameError && { borderColor: Colors.light.error, borderWidth: 1.2 }]}>
-                     <MaterialIcons name="person" size={20} color={Colors[colorScheme].icon} style={styles.inputIcon} />
+                  <View
+                     style={[
+                        styles.inputGroup,
+                        lastNameError && {
+                           borderColor: Colors.light.error,
+                           borderWidth: 1.2,
+                        },
+                     ]}
+                  >
+                     <MaterialIcons
+                        name="person"
+                        size={20}
+                        color={Colors[colorScheme].icon}
+                        style={styles.inputIcon}
+                     />
                      <TextInput
                         style={styles.input}
                         placeholder="Last Name"
@@ -259,13 +301,25 @@ const SignUpScreen: React.FC = () => {
                         autoComplete="family-name"
                      />
                   </View>
-                  {lastNameError && <Text style={styles.errorText}>{lastNameError}</Text>}
+                  {lastNameError && (
+                     <Text style={styles.errorText}>{lastNameError}</Text>
+                  )}
 
-                  <View style={[
-                     styles.inputGroup,
-                     passwordError && { borderColor: Colors.light.error, borderWidth: 1.2 },
-                  ]}>
-                     <MaterialIcons name="lock" size={20} color={Colors[colorScheme].icon} style={styles.inputIcon} />
+                  <View
+                     style={[
+                        styles.inputGroup,
+                        passwordError && {
+                           borderColor: Colors.light.error,
+                           borderWidth: 1.2,
+                        },
+                     ]}
+                  >
+                     <MaterialIcons
+                        name="lock"
+                        size={20}
+                        color={Colors[colorScheme].icon}
+                        style={styles.inputIcon}
+                     />
                      <TextInput
                         style={styles.input}
                         placeholder="Password"
@@ -307,13 +361,25 @@ const SignUpScreen: React.FC = () => {
                         </Text>
                      </View>
                   )}
-                  {passwordError && (<Text style={styles.errorText}>{passwordError}</Text>)}
+                  {passwordError && (
+                     <Text style={styles.errorText}>{passwordError}</Text>
+                  )}
 
-                  <View style={[
-                     styles.inputGroup,
-                     confirmPasswordError && { borderColor: Colors.light.error, borderWidth: 1.2 },
-                  ]}>
-                     <MaterialIcons name="lock-outline" size={20} color={Colors[colorScheme].icon} style={styles.inputIcon} />
+                  <View
+                     style={[
+                        styles.inputGroup,
+                        confirmPasswordError && {
+                           borderColor: Colors.light.error,
+                           borderWidth: 1.2,
+                        },
+                     ]}
+                  >
+                     <MaterialIcons
+                        name="lock-outline"
+                        size={20}
+                        color={Colors[colorScheme].icon}
+                        style={styles.inputIcon}
+                     />
                      <TextInput
                         style={styles.input}
                         placeholder="Confirm Password"
@@ -325,25 +391,43 @@ const SignUpScreen: React.FC = () => {
                         textContentType="newPassword"
                      />
                      <Pressable
-                        onPress={() => setShowConfirmPassword(!showConfirmPassword)}
+                        onPress={() =>
+                           setShowConfirmPassword(!showConfirmPassword)
+                        }
                         style={styles.eyeButton}
                      >
                         <MaterialIcons
-                           name={showConfirmPassword ? "visibility-off" : "visibility"}
+                           name={
+                              showConfirmPassword
+                                 ? "visibility-off"
+                                 : "visibility"
+                           }
                            size={20}
                            color={Colors[colorScheme].icon}
                         />
                      </Pressable>
                   </View>
                   {confirmPasswordError && (
-                     <Text style={styles.errorText}>{confirmPasswordError}</Text>
+                     <Text style={styles.errorText}>
+                        {confirmPasswordError}
+                     </Text>
                   )}
 
-                  <View style={[
-                     styles.inputGroup,
-                     dobError && { borderColor: Colors.light.error, borderWidth: 1.2 },
-                  ]}>
-                     <MaterialIcons name="calendar-today" size={20} color={Colors[colorScheme].icon} style={styles.inputIcon} />
+                  <View
+                     style={[
+                        styles.inputGroup,
+                        dobError && {
+                           borderColor: Colors.light.error,
+                           borderWidth: 1.2,
+                        },
+                     ]}
+                  >
+                     <MaterialIcons
+                        name="calendar-today"
+                        size={20}
+                        color={Colors[colorScheme].icon}
+                        style={styles.inputIcon}
+                     />
                      <TextInput
                         style={styles.input}
                         placeholder="YYYY-MM-DD"
@@ -358,26 +442,54 @@ const SignUpScreen: React.FC = () => {
                   </View>
                   {dobError && <Text style={styles.errorText}>{dobError}</Text>}
 
-                  <View style={[styles.inputGroup, genderError && { borderColor: Colors.light.error, borderWidth: 1.2 }]}>
-                     <MaterialIcons name="wc" size={20} color={Colors[colorScheme].icon} style={styles.inputIcon} />
+                  <View
+                     style={[
+                        styles.inputGroup,
+                        genderError && {
+                           borderColor: Colors.light.error,
+                           borderWidth: 1.2,
+                        },
+                     ]}
+                  >
+                     <MaterialIcons
+                        name="wc"
+                        size={20}
+                        color={Colors[colorScheme].icon}
+                        style={styles.inputIcon}
+                     />
                      <Pressable
                         style={[styles.input, { justifyContent: "center" }]}
                         onPress={() => setShowGenderModal(true)}
                      >
-                        <Text style={{
-                           color: gender ? Colors[colorScheme].text : Colors[colorScheme].icon,
-                           fontSize: 16
-                        }}>
+                        <Text
+                           style={{
+                              color: gender
+                                 ? Colors[colorScheme].text
+                                 : Colors[colorScheme].icon,
+                              fontSize: 16,
+                           }}
+                        >
                            {gender
-                              ? genderOptions.find((opt) => opt.value === gender)?.label
+                              ? genderOptions.find(
+                                   (opt) => opt.value === gender,
+                                )?.label
                               : "Select Gender"}
                         </Text>
                      </Pressable>
-                     <Pressable onPress={() => setShowGenderModal(true)} style={{ marginLeft: 8 }}>
-                        <MaterialIcons name="arrow-drop-down" size={24} color={Colors[colorScheme].icon} />
+                     <Pressable
+                        onPress={() => setShowGenderModal(true)}
+                        style={{ marginLeft: 8 }}
+                     >
+                        <MaterialIcons
+                           name="arrow-drop-down"
+                           size={24}
+                           color={Colors[colorScheme].icon}
+                        />
                      </Pressable>
                   </View>
-                  {genderError && <Text style={styles.errorText}>{genderError}</Text>}
+                  {genderError && (
+                     <Text style={styles.errorText}>{genderError}</Text>
+                  )}
 
                   <Modal
                      visible={showGenderModal}
@@ -391,7 +503,9 @@ const SignUpScreen: React.FC = () => {
                         onPressOut={() => setShowGenderModal(false)}
                      >
                         <View style={modalStyles.modalContainer}>
-                           <Text style={modalStyles.modalTitle}>Select Gender</Text>
+                           <Text style={modalStyles.modalTitle}>
+                              Select Gender
+                           </Text>
                            {genderOptions.map((opt) => (
                               <TouchableOpacity
                                  key={opt.value}
@@ -406,8 +520,11 @@ const SignUpScreen: React.FC = () => {
                                              gender === opt.value
                                                 ? Colors[colorScheme].tint
                                                 : Colors[colorScheme].text,
-                                          fontWeight: gender === opt.value ? 'bold' : 'normal',
-                                       }
+                                          fontWeight:
+                                             gender === opt.value
+                                                ? "bold"
+                                                : "normal",
+                                       },
                                     ]}
                                  >
                                     {opt.label}

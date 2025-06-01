@@ -48,7 +48,13 @@ const UserDetails: React.FC = () => {
    const [showGenderModal, setShowGenderModal] = useState(false);
 
    const handleUpdateProfile = async () => {
-      if (!firstName.trim() || !lastName.trim() || !email.trim() || !dob.trim() || !gender) {
+      if (
+         !firstName.trim() ||
+         !lastName.trim() ||
+         !email.trim() ||
+         !dob.trim() ||
+         !gender
+      ) {
          setToastMessage("All fields are required.");
          setToastVisible(true);
          setToastType("error");
@@ -162,7 +168,12 @@ const UserDetails: React.FC = () => {
                <View style={styles.formContainer}>
                   <Text style={styles.title}>User Details</Text>
                   <View style={styles.inputGroup}>
-                     <MaterialIcons name="person" size={20} color={Colors[colorScheme].icon} style={styles.inputIcon} />
+                     <MaterialIcons
+                        name="person"
+                        size={20}
+                        color={Colors[colorScheme].icon}
+                        style={styles.inputIcon}
+                     />
                      <TextInput
                         style={styles.input}
                         placeholder="First Name"
@@ -173,7 +184,12 @@ const UserDetails: React.FC = () => {
                      />
                   </View>
                   <View style={styles.inputGroup}>
-                     <MaterialIcons name="person-outline" size={20} color={Colors[colorScheme].icon} style={styles.inputIcon} />
+                     <MaterialIcons
+                        name="person-outline"
+                        size={20}
+                        color={Colors[colorScheme].icon}
+                        style={styles.inputIcon}
+                     />
                      <TextInput
                         style={styles.input}
                         placeholder="Last Name"
@@ -184,7 +200,12 @@ const UserDetails: React.FC = () => {
                      />
                   </View>
                   <View style={styles.inputGroup}>
-                     <MaterialIcons name="email" size={20} color={Colors[colorScheme].icon} style={styles.inputIcon} />
+                     <MaterialIcons
+                        name="email"
+                        size={20}
+                        color={Colors[colorScheme].icon}
+                        style={styles.inputIcon}
+                     />
                      <TextInput
                         style={styles.input}
                         placeholder="Email"
@@ -196,7 +217,12 @@ const UserDetails: React.FC = () => {
                      />
                   </View>
                   <View style={styles.inputGroup}>
-                     <MaterialIcons name="cake" size={20} color={Colors[colorScheme].icon} style={styles.inputIcon} />
+                     <MaterialIcons
+                        name="cake"
+                        size={20}
+                        color={Colors[colorScheme].icon}
+                        style={styles.inputIcon}
+                     />
                      <TextInput
                         style={styles.input}
                         placeholder="Date of Birth (YYYY-MM-DD)"
@@ -207,22 +233,40 @@ const UserDetails: React.FC = () => {
                      />
                   </View>
                   <View style={styles.inputGroup}>
-                     <MaterialIcons name="wc" size={20} color={Colors[colorScheme].icon} style={styles.inputIcon} />
+                     <MaterialIcons
+                        name="wc"
+                        size={20}
+                        color={Colors[colorScheme].icon}
+                        style={styles.inputIcon}
+                     />
                      <Pressable
                         style={[styles.input, { justifyContent: "center" }]}
                         onPress={() => setShowGenderModal(true)}
                      >
-                        <Text style={{
-                           color: gender ? Colors[colorScheme].text : Colors[colorScheme].icon,
-                           fontSize: 16,
-                        }}>
+                        <Text
+                           style={{
+                              color: gender
+                                 ? Colors[colorScheme].text
+                                 : Colors[colorScheme].icon,
+                              fontSize: 16,
+                           }}
+                        >
                            {gender
-                              ? genderOptions.find((opt) => opt.value === gender)?.label
+                              ? genderOptions.find(
+                                   (opt) => opt.value === gender,
+                                )?.label
                               : "Select Gender"}
                         </Text>
                      </Pressable>
-                     <Pressable onPress={() => setShowGenderModal(true)} style={{ marginLeft: 8 }}>
-                        <MaterialIcons name="arrow-drop-down" size={24} color={Colors[colorScheme].icon} />
+                     <Pressable
+                        onPress={() => setShowGenderModal(true)}
+                        style={{ marginLeft: 8 }}
+                     >
+                        <MaterialIcons
+                           name="arrow-drop-down"
+                           size={24}
+                           color={Colors[colorScheme].icon}
+                        />
                      </Pressable>
                   </View>
                   <Modal
@@ -237,12 +281,16 @@ const UserDetails: React.FC = () => {
                         onPressOut={() => setShowGenderModal(false)}
                      >
                         <View style={modalStyles.modalContainer}>
-                           <Text style={modalStyles.modalTitle}>Select Gender</Text>
+                           <Text style={modalStyles.modalTitle}>
+                              Select Gender
+                           </Text>
                            {genderOptions.map((opt) => (
                               <TouchableOpacity
                                  key={opt.value}
                                  style={modalStyles.option}
-                                 onPress={() => handleGenderSelect(opt.value as Gender)}
+                                 onPress={() =>
+                                    handleGenderSelect(opt.value as Gender)
+                                 }
                               >
                                  <Text
                                     style={[
@@ -252,8 +300,11 @@ const UserDetails: React.FC = () => {
                                              gender === opt.value
                                                 ? Colors[colorScheme].tint
                                                 : Colors[colorScheme].text,
-                                          fontWeight: gender === opt.value ? 'bold' : 'normal',
-                                       }
+                                          fontWeight:
+                                             gender === opt.value
+                                                ? "bold"
+                                                : "normal",
+                                       },
                                     ]}
                                  >
                                     {opt.label}
@@ -272,13 +323,19 @@ const UserDetails: React.FC = () => {
                      </TouchableOpacity>
                   </Modal>
                   <Pressable
-                     style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
+                     style={({ pressed }) => [
+                        styles.button,
+                        pressed && styles.buttonPressed,
+                     ]}
                      onPress={handleUpdateProfile}
                   >
                      <Text style={styles.buttonText}>Update</Text>
                   </Pressable>
                   <Pressable
-                     style={({ pressed }) => [styles.cancelButton, pressed && styles.cancelButtonPressed]}
+                     style={({ pressed }) => [
+                        styles.cancelButton,
+                        pressed && styles.cancelButtonPressed,
+                     ]}
                      onPress={() => {
                         setFirstName(user?.firstName ?? "");
                         setLastName(user?.lastName ?? "");
