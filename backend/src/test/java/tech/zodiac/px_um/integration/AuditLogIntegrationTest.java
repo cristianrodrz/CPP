@@ -14,6 +14,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 import tech.zodiac.px_um.dto.UserRegistrationDto;
+import tech.zodiac.px_um.enums.Gender;
 import tech.zodiac.px_um.model.Role;
 import tech.zodiac.px_um.model.User;
 import tech.zodiac.px_um.repository.RefreshTokenRepository;
@@ -21,6 +22,7 @@ import tech.zodiac.px_um.repository.UserActionLogRepository;
 import tech.zodiac.px_um.repository.UserRepository;
 import tech.zodiac.px_um.service.UserService;
 
+import java.time.LocalDate;
 import java.util.Map;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -51,7 +53,7 @@ class AuditLogIntegrationTest {
         userRepository.deleteAll();
 
         // Register user
-        adminUser = userService.register(new UserRegistrationDto("Admin", email, rawPassword));
+        adminUser = userService.register(new UserRegistrationDto("Admin", "User", email, rawPassword, LocalDate.of(1980, 1, 1), Gender.MALE));
 
         // Ensure admin properties
         adminUser.setRole(Role.ADMIN);

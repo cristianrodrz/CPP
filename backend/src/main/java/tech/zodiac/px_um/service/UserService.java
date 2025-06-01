@@ -45,9 +45,13 @@ public class UserService {
             throw new UserAlreadyExistsException("User with the email " + user.getEmail() + " already exists.");
         }
         User userEntity = new User(
-                user.getName(),
+                user.getFirstName(),
+                user.getLastName(),
                 user.getEmail(),
-                passwordEncoder.encode(user.getPassword()));
+                passwordEncoder.encode(user.getPassword()),
+                user.getDob(),
+                user.getGender()
+        );
 
         User savedUser = userRepository.save(userEntity);
 
@@ -99,14 +103,23 @@ public class UserService {
             throw new UserAccessDeniedException(errorMessage);
         }
 
-        Optional.ofNullable(updateUserDto.getName()).ifPresent(name -> {
-            if (name.isBlank())
-                throw new ValidationException("Name cannot be blank");
+        Optional.ofNullable(updateUserDto.getFirstName()).ifPresent(firstName -> {
+            if (firstName.isBlank())
+                throw new ValidationException("First name cannot be blank");
             else {
-                detailMessage.append("username from '" + storedUser.getName() + "' to '" + name+ "' ");
-                storedUser.setName(name);
+                detailMessage.append("first name from '" + storedUser.getFirstName() + "' to '" + firstName + "' ");
+                storedUser.setFirstName(firstName);
             }
         });
+        Optional.ofNullable(updateUserDto.getLastName()).ifPresent(lastName -> {
+            if (lastName.isBlank())
+                throw new ValidationException("Last name cannot be blank");
+            else {
+                detailMessage.append("last name from '" + storedUser.getLastName() + "' to '" + lastName + "' ");
+                storedUser.setLastName(lastName);
+            }
+        });
+
         Optional.ofNullable(updateUserDto.getEmail()).ifPresent(email -> {
             if (email.isBlank())
                 throw new ValidationException("Email cannot be blank");
@@ -114,6 +127,16 @@ public class UserService {
                 detailMessage.append(", email from '" + storedUser.getEmail() + "' to '" + email + "' ");
                 storedUser.setEmail(email);
             }
+        });
+
+        Optional.ofNullable(updateUserDto.getDob()).ifPresent(dob -> {
+            detailMessage.append(", dob from '" + storedUser.getDob() + "' to '" + dob + "' ");
+            storedUser.setDob(dob);
+        });
+
+        Optional.ofNullable(updateUserDto.getGender()).ifPresent(gender -> {
+            detailMessage.append(", gender from '" + storedUser.getGender() + "' to '" + gender + "' ");
+            storedUser.setGender(gender);
         });
 
         User savedUser = userRepository.save(storedUser);

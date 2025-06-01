@@ -15,8 +15,10 @@ import tech.zodiac.px_um.dto.UpdateUserDto;
 import tech.zodiac.px_um.dto.UserLoginDto;
 import tech.zodiac.px_um.dto.UserRegistrationDto;
 import tech.zodiac.px_um.model.User;
+import tech.zodiac.px_um.enums.Gender;
 import tech.zodiac.px_um.service.UserService;
 
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -47,7 +49,7 @@ public class UserControllerTest {
 
     @BeforeEach
     void setUp() {
-        testUser = new User("Test Test", "test@test.com", "testtest");
+        testUser = new User("Test", "User", "test@test.com", "testtest", LocalDate.of(2000, 1, 1), Gender.MALE);
         testUser.setId(1);
         tokenMap = new HashMap<>();
         tokenMap.put("access_token", "access_token");
@@ -78,14 +80,19 @@ public class UserControllerTest {
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertEquals(testUser, response.getBody());
         verify(userService, times(1)).getUserById(1);
-
     }
 
     @Test
     void testUpdateUser() {
         UpdateUserDto updateUserDto = new UpdateUserDto();
-        updateUserDto.setName("Updated Name");
-        User updatedUser = new User("Updated Name", testUser.getEmail(), testUser.getPassword() );
+        updateUserDto.setFirstName("Updated");
+        updateUserDto.setLastName("User");
+        updateUserDto.setEmail("updated@test.com");
+        updateUserDto.setDob(LocalDate.of(1995, 5, 5));
+        updateUserDto.setGender(Gender.FEMALE);
+
+        User updatedUser = new User("Updated", "User", "updated@test.com", "testtest", LocalDate.of(1995, 5, 5), Gender.FEMALE);
+        updatedUser.setId(1);
 
         when(userService.updateUser(updateUserDto, 1, 1)).thenReturn(updatedUser);
         when(authentication.getName()).thenReturn(testUser.getId().toString());
@@ -100,7 +107,14 @@ public class UserControllerTest {
 
     @Test
     void testCreateUser() {
-        UserRegistrationDto userRegistrationDto = new UserRegistrationDto(testUser.getName(), testUser.getEmail(), testUser.getPassword());
+        UserRegistrationDto userRegistrationDto = new UserRegistrationDto(
+                testUser.getFirstName(),
+                testUser.getLastName(),
+                testUser.getEmail(),
+                testUser.getPassword(),
+                testUser.getDob(),
+                testUser.getGender()
+        );
 
         when(userService.register(userRegistrationDto)).thenReturn(testUser);
 
