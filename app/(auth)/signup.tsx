@@ -11,9 +11,9 @@ import {
    ActivityIndicator,
    ScrollView,
    Image,
+   TouchableOpacity,
    StyleSheet,
 } from "react-native";
-
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { apiService } from "@/service/api";
 import { SignUpRequest, BackendUser } from "@/types/auth";
@@ -22,8 +22,20 @@ import ToastMessage from "@/components/ui/ToastMessage";
 import { useColorScheme } from "@/hooks/useColorScheme";
 import { Colors } from "@/constants/colors";
 import { getStyles } from "@/constants/styles";
+import AppModal from "@/components/ui/AppModal";
 
 type Strength = "weak" | "medium" | "strong" | "";
+type Gender = "MALE" | "FEMALE" | "OTHER";
+
+type Errors = {
+   email: string | null;
+   password: string | null;
+   confirmPassword: string | null;
+   firstName: string | null;
+   lastName: string | null;
+   dob: string | null;
+   gender: string | null;
+};
 
 const calculatePasswordStrength = (pw: string): Strength => {
    if (
@@ -41,6 +53,12 @@ const calculatePasswordStrength = (pw: string): Strength => {
    return "";
 };
 
+const genderOptions = [
+   { label: "Male", value: "MALE" },
+   { label: "Female", value: "FEMALE" },
+   { label: "Other", value: "OTHER" },
+];
+
 const SignUpScreen: React.FC = () => {
    const { processSignupSuccess } = useAuth();
    const colorScheme = useColorScheme() ?? "light";
@@ -48,80 +66,116 @@ const SignUpScreen: React.FC = () => {
    const styles = getStyles(colorScheme);
    const router = useRouter();
 
-   const [email, setEmail] = useState("");
-   const [password, setPassword] = useState("");
-   const [confirmPassword, setConfirmPassword] = useState("");
-   const [name, setName] = useState("");
+   const [form, setForm] = useState({
+      email: "",
+      password: "",
+      confirmPassword: "",
+      firstName: "",
+      lastName: "",
+      dob: "",
+      gender: "",
+   });
 
-   const [emailError, setEmailError] = useState<string | null>(null);
-   const [passwordError, setPasswordError] = useState<string | null>(null);
-   const [confirmPasswordError, setConfirmPasswordError] = useState<
-      string | null
-   >(null);
-   const [nameError, setNameError] = useState<string | null>(null);
+   const [errors, setErrors] = useState<Errors>({
+      email: null,
+      password: null,
+      confirmPassword: null,
+      firstName: null,
+      lastName: null,
+      dob: null,
+      gender: null,
+   });
 
    const [passwordStrength, setPasswordStrength] = useState<Strength>("");
-
    const [isLoading, setIsLoading] = useState(false);
    const [toastVisible, setToastVisible] = useState(false);
    const [toastMessage, setToastMessage] = useState("");
    const [showPassword, setShowPassword] = useState(false);
    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+   const [showGenderModal, setShowGenderModal] = useState(false);
+
+   const onFormChanged = (name: string, value: string) => {
+      setForm((prev) => ({ ...prev, [name]: value }));
+      setErrors((prev) => ({ ...prev, [name]: null }));
+
+      if (name === "password") {
+         setPasswordStrength(calculatePasswordStrength(value));
+      }
+   };
 
    const validateSignUpForm = (): boolean => {
       let valid = true;
-      // reset
-      setEmailError(null);
-      setPasswordError(null);
-      setConfirmPasswordError(null);
-      setNameError(null);
+      const newErrors: Errors = {
+         email: null,
+         password: null,
+         confirmPassword: null,
+         firstName: null,
+         lastName: null,
+         dob: null,
+         gender: null,
+      };
 
-      // Email
-      if (!email.trim()) {
-         setEmailError("Email is required");
-         valid = false;
-      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-         setEmailError("Invalid email format");
+      if (!form.firstName.trim()) {
+         newErrors.firstName = "First name is required";
          valid = false;
       }
-
-      // Password
-      if (!password.trim()) {
-         setPasswordError("Password is required");
-         valid = false;
-      } else if (passwordStrength === "weak" || passwordStrength === "") {
-         setPasswordError("Password strength must be medium or strong");
+      if (!form.lastName.trim()) {
+         newErrors.lastName = "Last name is required";
          valid = false;
       }
-
-      // Confirm Password
-      if (!confirmPassword.trim()) {
-         setConfirmPasswordError("Please confirm your password");
+      if (!form.email.trim()) {
+         newErrors.email = "Email is required";
          valid = false;
-      } else if (password !== confirmPassword) {
-         setConfirmPasswordError("Passwords do not match");
-         valid = false;
-      }
-
-      // Name
-      if (!name.trim()) {
-         setNameError("Name is required");
+      } else if (
+         !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(form.email.trim())
+      ) {
+         newErrors.email = "Invalid email address";
          valid = false;
       }
-
+      if (!form.password.trim()) {
+         newErrors.password = "Password is required";
+         valid = false;
+      } else if (form.password.length < 8) {
+         newErrors.password = "Password must have at least 8 characters";
+         valid = false;
+      }
+      if (!form.confirmPassword.trim()) {
+         newErrors.confirmPassword = "Please confirm your password";
+         valid = false;
+      } else if (form.password !== form.confirmPassword) {
+         newErrors.confirmPassword = "Passwords do not match";
+         valid = false;
+      }
+      if (!form.dob.trim()) {
+         newErrors.dob = "Date of birth is required";
+         valid = false;
+      } else if (!/^\d{4}-\d{2}-\d{2}$/.test(form.dob.trim())) {
+         newErrors.dob = "Invalid date format (YYYY-MM-DD)";
+         valid = false;
+      }
+      if (!form.gender.trim()) {
+         newErrors.gender = "Gender is required";
+         valid = false;
+      }
+      setErrors(newErrors);
       return valid;
    };
 
    const handleSignup = async () => {
       if (!validateSignUpForm()) return;
-
       setIsLoading(true);
       setToastVisible(false);
-
       try {
          const userData = await apiService.post<BackendUser, SignUpRequest>(
             "/users/registration",
-            { email, password, name },
+            {
+               firstName: form.firstName,
+               lastName: form.lastName,
+               email: form.email,
+               password: form.password,
+               dob: form.dob,
+               gender: form.gender as Gender,
+            },
          );
          processSignupSuccess(userData);
          router.replace("/(auth)/login");
@@ -138,16 +192,16 @@ const SignUpScreen: React.FC = () => {
       }
    };
 
-   const onPasswordChange = (text: string) => {
-      setPassword(text);
-      setPasswordStrength(calculatePasswordStrength(text));
+   const handleGenderSelect = (value: string) => {
+      setForm((prev) => ({ ...prev, gender: value }));
+      setShowGenderModal(false);
+      setErrors((prev) => ({ ...prev, gender: null }));
    };
 
-   // strength‐bar colors & widths
    const strengthColors = {
       weak: Colors.light.error,
-      medium: "#f0ad4e", // amber
-      strong: "#5cb85c", // green
+      medium: "#f0ad4e",
+      strong: "#5cb85c",
    } as const;
    const strengthWidths = {
       weak: "33%",
@@ -179,75 +233,56 @@ const SignUpScreen: React.FC = () => {
                   </View>
                   <Text style={styles.title}>Create an account</Text>
 
-                  {/* Email */}
-                  <View
-                     style={[
-                        styles.inputGroup,
-                        emailError && {
-                           borderColor: Colors.light.error,
-                           borderWidth: 1.2,
-                        },
-                     ]}
-                  >
-                     <MaterialIcons
-                        name="email"
-                        size={20}
-                        color={Colors[colorScheme].icon}
-                        style={styles.inputIcon}
-                     />
-                     <TextInput
-                        style={styles.input}
-                        placeholder="Email"
-                        placeholderTextColor={Colors[colorScheme].icon}
-                        value={email}
-                        onChangeText={setEmail}
-                        keyboardType="email-address"
-                        autoCapitalize="none"
-                        autoComplete="email"
-                        textContentType="emailAddress"
-                     />
-                  </View>
-                  {emailError && (
-                     <Text style={styles.errorText}>{emailError}</Text>
-                  )}
+                  <FormInput
+                     icon="email"
+                     placeholder="Email"
+                     value={form.email}
+                     name="email"
+                     error={errors.email}
+                     keyboardType="email-address"
+                     onChange={onFormChanged}
+                     colorScheme={colorScheme}
+                     autoCapitalize="none"
+                     autoComplete="email"
+                     textContentType="emailAddress"
+                  />
 
-                  {/* Password */}
-                  <View
-                     style={[
-                        styles.inputGroup,
-                        passwordError && {
-                           borderColor: Colors.light.error,
-                           borderWidth: 1.2,
-                        },
-                     ]}
-                  >
-                     <MaterialIcons
-                        name="lock"
-                        size={20}
-                        color={Colors[colorScheme].icon}
-                        style={styles.inputIcon}
-                     />
-                     <TextInput
-                        style={styles.input}
-                        placeholder="Password"
-                        placeholderTextColor={Colors[colorScheme].icon}
-                        value={password}
-                        onChangeText={onPasswordChange}
-                        secureTextEntry={!showPassword}
-                        autoComplete="new-password"
-                        textContentType="newPassword"
-                     />
-                     <Pressable
-                        onPress={() => setShowPassword(!showPassword)}
-                        style={styles.eyeButton}
-                     >
-                        <MaterialIcons
-                           name={showPassword ? "visibility-off" : "visibility"}
-                           size={20}
-                           color={Colors[colorScheme].icon}
-                        />
-                     </Pressable>
-                  </View>
+                  <FormInput
+                     icon="person"
+                     placeholder="First Name"
+                     value={form.firstName}
+                     name="firstName"
+                     error={errors.firstName}
+                     onChange={onFormChanged}
+                     colorScheme={colorScheme}
+                     autoComplete="given-name"
+                  />
+
+                  <FormInput
+                     icon="person"
+                     placeholder="Last Name"
+                     value={form.lastName}
+                     name="lastName"
+                     error={errors.lastName}
+                     onChange={onFormChanged}
+                     colorScheme={colorScheme}
+                     autoComplete="family-name"
+                  />
+
+                  <FormInput
+                     icon="lock"
+                     placeholder="Password"
+                     value={form.password}
+                     name="password"
+                     error={errors.password}
+                     onChange={onFormChanged}
+                     colorScheme={colorScheme}
+                     autoComplete="new-password"
+                     textContentType="newPassword"
+                     secureTextEntry={!showPassword}
+                     rightIcon={showPassword ? "visibility-off" : "visibility"}
+                     onRightIconPress={() => setShowPassword(!showPassword)}
+                  />
                   {passwordStrength !== "" && (
                      <View style={passwordStyles.strengthWrapper}>
                         <View style={passwordStyles.strengthTrack}>
@@ -269,87 +304,134 @@ const SignUpScreen: React.FC = () => {
                      </View>
                   )}
 
-                  {passwordError && (
-                     <Text style={styles.errorText}>{passwordError}</Text>
-                  )}
+                  <FormInput
+                     icon="lock-outline"
+                     placeholder="Confirm Password"
+                     value={form.confirmPassword}
+                     name="confirmPassword"
+                     error={errors.confirmPassword}
+                     onChange={onFormChanged}
+                     colorScheme={colorScheme}
+                     autoComplete="new-password"
+                     textContentType="newPassword"
+                     secureTextEntry={!showConfirmPassword}
+                     rightIcon={
+                        showConfirmPassword ? "visibility-off" : "visibility"
+                     }
+                     onRightIconPress={() =>
+                        setShowConfirmPassword(!showConfirmPassword)
+                     }
+                  />
 
-                  {/* Confirm Password */}
+                  <FormInput
+                     icon="calendar-today"
+                     placeholder="YYYY-MM-DD"
+                     value={form.dob}
+                     name="dob"
+                     error={errors.dob}
+                     onChange={onFormChanged}
+                     colorScheme={colorScheme}
+                     keyboardType="numbers-and-punctuation"
+                     autoCapitalize="none"
+                     autoCorrect={false}
+                     maxLength={10}
+                  />
+
                   <View
                      style={[
                         styles.inputGroup,
-                        confirmPasswordError && {
+                        errors.gender && {
                            borderColor: Colors.light.error,
                            borderWidth: 1.2,
                         },
                      ]}
                   >
                      <MaterialIcons
-                        name="lock-outline"
+                        name="wc"
                         size={20}
                         color={Colors[colorScheme].icon}
                         style={styles.inputIcon}
                      />
-                     <TextInput
-                        style={styles.input}
-                        placeholder="Confirm Password"
-                        placeholderTextColor={Colors[colorScheme].icon}
-                        value={confirmPassword}
-                        onChangeText={setConfirmPassword}
-                        secureTextEntry={!showConfirmPassword}
-                        autoComplete="new-password"
-                        textContentType="newPassword"
-                     />
                      <Pressable
-                        onPress={() =>
-                           setShowConfirmPassword(!showConfirmPassword)
-                        }
-                        style={styles.eyeButton}
+                        style={[styles.input, { justifyContent: "center" }]}
+                        onPress={() => setShowGenderModal(true)}
+                     >
+                        <Text
+                           style={{
+                              color: form.gender
+                                 ? Colors[colorScheme].text
+                                 : Colors[colorScheme].icon,
+                              fontSize: 16,
+                           }}
+                        >
+                           {form.gender
+                              ? genderOptions.find(
+                                   (opt) => opt.value === form.gender,
+                                )?.label
+                              : "Select Gender"}
+                        </Text>
+                     </Pressable>
+                     <Pressable
+                        onPress={() => setShowGenderModal(true)}
+                        style={{ marginLeft: 8 }}
                      >
                         <MaterialIcons
-                           name={
-                              showConfirmPassword
-                                 ? "visibility-off"
-                                 : "visibility"
-                           }
-                           size={20}
+                           name="arrow-drop-down"
+                           size={24}
                            color={Colors[colorScheme].icon}
                         />
                      </Pressable>
                   </View>
-                  {confirmPasswordError && (
-                     <Text style={styles.errorText}>
-                        {confirmPasswordError}
-                     </Text>
+                  {errors.gender && (
+                     <Text style={styles.errorText}>{errors.gender}</Text>
                   )}
 
-                  {/* Full Name */}
-                  <View
-                     style={[
-                        styles.inputGroup,
-                        nameError && {
-                           borderColor: Colors.light.error,
-                           borderWidth: 1.2,
-                        },
-                     ]}
+                  <AppModal
+                     visible={showGenderModal}
+                     onRequestClose={() => setShowGenderModal(false)}
+                     title="Select Gender"
+                     colorScheme={colorScheme}
                   >
-                     <MaterialIcons
-                        name="person"
-                        size={20}
-                        color={Colors[colorScheme].icon}
-                        style={styles.inputIcon}
-                     />
-                     <TextInput
-                        style={styles.input}
-                        placeholder="Full Name"
-                        placeholderTextColor={Colors[colorScheme].icon}
-                        value={name}
-                        onChangeText={setName}
-                        autoComplete="name"
-                     />
-                  </View>
-                  {nameError && (
-                     <Text style={styles.errorText}>{nameError}</Text>
-                  )}
+                     {genderOptions.map((opt) => (
+                        <TouchableOpacity
+                           key={opt.value}
+                           style={{
+                              flexDirection: "row",
+                              alignItems: "center",
+                              justifyContent: "space-between",
+                              paddingVertical: 12,
+                              paddingHorizontal: 10,
+                              width: "100%",
+                              borderRadius: 8,
+                           }}
+                           onPress={() => handleGenderSelect(opt.value)}
+                        >
+                           <Text
+                              style={{
+                                 fontSize: 16,
+                                 color:
+                                    form.gender === opt.value
+                                       ? Colors[colorScheme].tint
+                                       : Colors[colorScheme].text,
+                                 fontWeight:
+                                    form.gender === opt.value
+                                       ? "bold"
+                                       : "normal",
+                              }}
+                           >
+                              {opt.label}
+                           </Text>
+                           {form.gender === opt.value && (
+                              <MaterialIcons
+                                 name="check"
+                                 size={20}
+                                 color={Colors[colorScheme].tint}
+                                 style={{ marginLeft: 10 }}
+                              />
+                           )}
+                        </TouchableOpacity>
+                     ))}
+                  </AppModal>
 
                   <Pressable
                      style={({ pressed }) => [
@@ -384,19 +466,87 @@ const SignUpScreen: React.FC = () => {
    );
 };
 
+const FormInput = ({
+   icon,
+   placeholder,
+   value,
+   name,
+   error,
+   onChange,
+   colorScheme,
+   secureTextEntry,
+   keyboardType,
+   autoCapitalize,
+   autoComplete,
+   textContentType,
+   autoCorrect,
+   maxLength,
+   rightIcon,
+   onRightIconPress,
+}: {
+   icon: string;
+   placeholder: string;
+   value: string;
+   name: string;
+   error?: string | null;
+   onChange: (name: string, value: string) => void;
+   colorScheme: "light" | "dark";
+   secureTextEntry?: boolean;
+   keyboardType?: any;
+   autoCapitalize?: any;
+   autoComplete?: any;
+   textContentType?: any;
+   autoCorrect?: boolean;
+   maxLength?: number;
+   rightIcon?: string;
+   onRightIconPress?: () => void;
+}) => {
+   const styles = getStyles(colorScheme);
+   return (
+      <>
+         <View
+            style={[
+               styles.inputGroup,
+               error && { borderColor: Colors.light.error, borderWidth: 1.2 },
+            ]}
+         >
+            <MaterialIcons
+               name={icon as any}
+               size={20}
+               color={Colors[colorScheme].icon}
+               style={styles.inputIcon}
+            />
+            <TextInput
+               style={styles.input}
+               placeholder={placeholder}
+               placeholderTextColor={Colors[colorScheme].icon}
+               value={value}
+               onChangeText={(text) => onChange(name, text)}
+               secureTextEntry={secureTextEntry}
+               keyboardType={keyboardType}
+               autoCapitalize={autoCapitalize}
+               autoComplete={autoComplete}
+               textContentType={textContentType}
+               autoCorrect={autoCorrect}
+               maxLength={maxLength}
+            />
+            {rightIcon && (
+               <Pressable onPress={onRightIconPress} style={styles.eyeButton}>
+                  <MaterialIcons
+                     name={rightIcon as any}
+                     size={20}
+                     color={Colors[colorScheme].icon}
+                  />
+               </Pressable>
+            )}
+         </View>
+         {error && <Text style={styles.errorText}>{error}</Text>}
+      </>
+   );
+};
+
 const getPasswordStyles = (colorScheme: "light" | "dark") =>
    StyleSheet.create({
-      strengthBarContainer: {
-         flexDirection: "row",
-         alignItems: "center",
-         marginBottom: 6,
-         marginLeft: 12,
-      },
-      strengthBar: {
-         height: 6,
-         borderRadius: 4,
-         backgroundColor: "#eee",
-      },
       strengthWrapper: {
          marginTop: 4,
          marginBottom: 10,
@@ -413,7 +563,7 @@ const getPasswordStyles = (colorScheme: "light" | "dark") =>
          height: "100%",
          borderRadius: 4,
          width: "0%",
-         transitionDuration: "300ms", // won't apply in RN directly
+         transitionDuration: "300ms",
       },
       strengthLabel: {
          marginTop: 4,
