@@ -1,12 +1,17 @@
+export type Gender = "MALE" | "FEMALE" | "OTHER";
+
 export interface LoginRequest {
    email: string;
    password: string;
 }
 
 export interface SignUpRequest {
+   firstName: string;
+   lastName: string;
    email: string;
    password: string;
-   name: string;
+   dob: string;
+   gender: Gender;
 }
 
 export interface LoginResponse {
@@ -16,11 +21,14 @@ export interface LoginResponse {
 
 export interface BackendUser {
    id: number;
-   name: string;
+   firstName: string;
+   lastName: string;
    email: string;
    active: boolean;
    verified: boolean;
    role: string;
+   dob: string;
+   gender: Gender;
 }
 
 export type SignUpResponse = BackendUser;
