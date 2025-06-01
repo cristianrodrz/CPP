@@ -3,12 +3,12 @@ import { Modal, TouchableOpacity, View, Text, StyleSheet } from "react-native";
 import { Colors } from "@/constants/colors";
 
 const AppModal = ({
-                     visible,
-                     onRequestClose,
-                     children,
-                     title,
-                     colorScheme = "light",
-                  }: {
+   visible,
+   onRequestClose,
+   children,
+   title,
+   colorScheme = "light",
+}: {
    visible: boolean;
    onRequestClose: () => void;
    children: React.ReactNode;
@@ -27,8 +27,22 @@ const AppModal = ({
             activeOpacity={1}
             onPressOut={onRequestClose}
          >
-            <View style={[modalStyles.modalContainer, { backgroundColor: Colors[colorScheme].background }]}>
-               {title ? <Text style={[modalStyles.modalTitle, { color: Colors[colorScheme].text }]}>{title}</Text> : null}
+            <View
+               style={[
+                  modalStyles.modalContainer,
+                  { backgroundColor: Colors[colorScheme].background },
+               ]}
+            >
+               {title ? (
+                  <Text
+                     style={[
+                        modalStyles.modalTitle,
+                        { color: Colors[colorScheme].text },
+                     ]}
+                  >
+                     {title}
+                  </Text>
+               ) : null}
                {children}
             </View>
          </TouchableOpacity>
