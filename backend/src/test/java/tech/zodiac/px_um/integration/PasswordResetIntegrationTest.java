@@ -11,10 +11,12 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 import tech.zodiac.px_um.dto.UserRegistrationDto;
+import tech.zodiac.px_um.enums.Gender;
 import tech.zodiac.px_um.model.User;
 import tech.zodiac.px_um.repository.*;
 import tech.zodiac.px_um.service.UserService;
 
+import java.time.LocalDate;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -53,7 +55,7 @@ class PasswordResetIntegrationTest {
 
         userRepository.deleteAll();
 
-        UserRegistrationDto dto = new UserRegistrationDto("Reset User", email, password);
+        UserRegistrationDto dto = new UserRegistrationDto("Reset", "User", email, password, LocalDate.of(1990, 2, 2), Gender.OTHER);
         testUser = userService.register(dto);
     }
 

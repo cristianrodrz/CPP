@@ -10,6 +10,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 import tech.zodiac.px_um.dto.UserRegistrationDto;
+import tech.zodiac.px_um.enums.Gender;
 import tech.zodiac.px_um.model.User;
 import tech.zodiac.px_um.repository.EmailVerificationLogRepository;
 import tech.zodiac.px_um.repository.UserActionLogRepository;
@@ -18,6 +19,7 @@ import tech.zodiac.px_um.repository.VerificationTokenRepository;
 import tech.zodiac.px_um.service.JwtService;
 import tech.zodiac.px_um.service.UserService;
 
+import java.time.LocalDate;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -53,7 +55,7 @@ class AccountVerificationIntegrationTest {
         userActionLogRepository.deleteAll();
         userRepository.deleteAll();
 
-        UserRegistrationDto dto = new UserRegistrationDto("Verify User", testEmail, testPassword);
+        UserRegistrationDto dto = new UserRegistrationDto("Verify", "User", testEmail, testPassword, LocalDate.of(2000, 1, 1), Gender.FEMALE);
         registeredUser = userService.register(dto);
     }
 
@@ -78,7 +80,7 @@ class AccountVerificationIntegrationTest {
     void verifyUser_shouldMarkUserVerified_whenValidToken() throws Exception {
         // Get raw token from generateVerificationToken
         String rawToken = userService.register(
-                new UserRegistrationDto("Jane", "jane@example.com", "pass123456")
+                new UserRegistrationDto("Jane", "Doe", "jane@example.com", "pass123456", LocalDate.of(1995, 5, 10), Gender.FEMALE)
         ).getEmail();
 
         String verifyUrl = mockMvc.perform(post("/verify-link")
