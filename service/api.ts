@@ -1,4 +1,4 @@
-const API_BASE_URL = "http://localhost:8081";
+const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL;
 
 export const apiService = {
    post: async <TResponse, TRequest = Record<string, any>>(
@@ -58,7 +58,7 @@ export const apiService = {
    patch: async <TResponse, TRequest = Record<string, any>>(
       endpoint: string,
       data: TRequest,
-      token?: string
+      token?: string,
    ): Promise<TResponse> => {
       try {
          const headers: HeadersInit = {
