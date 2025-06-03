@@ -11,14 +11,16 @@ export default function AppIndexScreen() {
 
    const { signOut, user, accessToken } = useAuth();
 
-   // console.log(ECGModule);
+   console.log(ECGModule);
 
    return (
       <View style={styles.container}>
          <Text style={styles.title}>Welcome to the App!</Text>
          {user && (
             <>
-               <Text style={styles.userInfo}>Name: {user.name}</Text>
+               <Text style={styles.userInfo}>
+                  Name: {user.firstName} {user.lastName}
+               </Text>
                <Text style={styles.userInfo}>Email: {user.email}</Text>
                <Text style={styles.userInfo}>User ID: {user.id}</Text>
             </>
