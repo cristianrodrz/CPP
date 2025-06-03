@@ -72,3 +72,6 @@ android/**/generated/
 .vscode/
 
 backend/
+
+# Environment
+.env
