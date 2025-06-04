@@ -25,6 +25,8 @@ public class DeviceService {
     public Device register(DeviceRegistrationDto device) {
         Device deviceEntity = new Device(
             device.getName(), 
+            device.getType(),
+            device.getBrand(),
             device.getImageUrl());
         
         Device savedDevice = deviceRepository.save(deviceEntity);
@@ -72,6 +74,24 @@ public class DeviceService {
             else {
                 detailMessage.append("name updated from " + storedDevice.getName() + " to " + name);
                 storedDevice.setName(name);
+            }
+        });
+
+        Optional.ofNullable(updateDeviceDto.getType()).ifPresent(type -> {
+            if (type.isBlank())
+                throw new ValidationException("Type cannot be blank");
+            else {
+                detailMessage.append("type updated from " + storedDevice.getType() + " to " + type);
+                storedDevice.setType(type);
+            }
+        });
+
+        Optional.ofNullable(updateDeviceDto.getBrand()).ifPresent(brand -> {
+            if (brand.isBlank())
+                throw new ValidationException("Brand cannot be blank");
+            else {
+                detailMessage.append("brand updated from " + storedDevice.getBrand() + " to " + brand);
+                storedDevice.setBrand(brand);
             }
         });
 

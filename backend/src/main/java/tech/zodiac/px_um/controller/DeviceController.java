@@ -48,7 +48,6 @@ public class DeviceController {
 
     @PostMapping
     public ResponseEntity<Device> createDevice(@Valid @RequestBody DeviceRegistrationDto device) {
-        System.out.println(device);
         Device newDevice = deviceService.register(device);
         return ResponseEntity.status(HttpStatus.CREATED).body(newDevice);
     }

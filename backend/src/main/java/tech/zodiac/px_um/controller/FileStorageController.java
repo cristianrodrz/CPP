@@ -3,6 +3,8 @@ package tech.zodiac.px_um.controller;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.MediaTypeFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -27,7 +29,9 @@ public class FileStorageController {
         if (file == null)
             return ResponseEntity.notFound().build();
         
-        return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION, 
-            "attachment; filename=\"" + file.getFilename() + "\"").body(file);
+        return ResponseEntity.ok()
+            .contentType(MediaTypeFactory.getMediaType(file).orElse(MediaType.APPLICATION_OCTET_STREAM))
+            .body(file);
+
     }
 }
