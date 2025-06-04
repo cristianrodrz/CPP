@@ -13,7 +13,6 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import tech.zodiac.px_um.dto.UpdateUserDto;
 import tech.zodiac.px_um.dto.UserRegistrationDto;
-import tech.zodiac.px_um.enums.Gender;
 import tech.zodiac.px_um.exception.*;
 import tech.zodiac.px_um.model.*;
 import tech.zodiac.px_um.repository.UserRepository;

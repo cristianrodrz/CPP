@@ -1,7 +1,8 @@
 package tech.zodiac.px_um.dto;
 
 import jakarta.validation.constraints.Email;
-import tech.zodiac.px_um.enums.Gender;
+import tech.zodiac.px_um.model.Gender;
+
 import java.time.LocalDate;
 
 public class UpdateUserDto {

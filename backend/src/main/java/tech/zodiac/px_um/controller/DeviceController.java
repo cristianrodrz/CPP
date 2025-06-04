@@ -18,9 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 import jakarta.validation.Valid;
 import tech.zodiac.px_um.dto.DeviceRegistrationDto;
 import tech.zodiac.px_um.dto.UpdateDeviceDto;
-import tech.zodiac.px_um.dto.UserRegistrationDto;
 import tech.zodiac.px_um.model.Device;
-import tech.zodiac.px_um.model.User;
 import tech.zodiac.px_um.service.DeviceService;
 
 @RestController

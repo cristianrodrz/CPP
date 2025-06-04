@@ -5,7 +5,6 @@ import jakarta.persistence.*;
 
 import java.util.List;
 import java.time.LocalDate;
-import tech.zodiac.px_um.enums.Gender;
 
 @Entity
 @Table(name = "`user`")

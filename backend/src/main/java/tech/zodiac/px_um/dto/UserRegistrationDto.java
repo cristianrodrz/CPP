@@ -3,9 +3,9 @@ package tech.zodiac.px_um.dto;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import tech.zodiac.px_um.model.Gender;
 import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
-import tech.zodiac.px_um.enums.Gender;
 
 public class UserRegistrationDto {
     @NotBlank(message = "First name is required.")

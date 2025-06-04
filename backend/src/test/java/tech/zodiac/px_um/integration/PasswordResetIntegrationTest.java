@@ -11,7 +11,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 import tech.zodiac.px_um.dto.UserRegistrationDto;
-import tech.zodiac.px_um.enums.Gender;
+import tech.zodiac.px_um.model.Gender;
 import tech.zodiac.px_um.model.User;
 import tech.zodiac.px_um.repository.*;
 import tech.zodiac.px_um.service.UserService;

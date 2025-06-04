@@ -111,6 +111,7 @@ public class UserService {
                 storedUser.setFirstName(firstName);
             }
         });
+        
         Optional.ofNullable(updateUserDto.getLastName()).ifPresent(lastName -> {
             if (lastName.isBlank())
                 throw new ValidationException("Last name cannot be blank");

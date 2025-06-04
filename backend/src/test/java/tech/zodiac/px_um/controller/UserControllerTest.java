@@ -14,8 +14,8 @@ import org.springframework.security.core.Authentication;
 import tech.zodiac.px_um.dto.UpdateUserDto;
 import tech.zodiac.px_um.dto.UserLoginDto;
 import tech.zodiac.px_um.dto.UserRegistrationDto;
+import tech.zodiac.px_um.model.Gender;
 import tech.zodiac.px_um.model.User;
-import tech.zodiac.px_um.enums.Gender;
 import tech.zodiac.px_um.service.UserService;
 
 import java.time.LocalDate;
