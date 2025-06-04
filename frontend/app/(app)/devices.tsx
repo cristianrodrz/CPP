@@ -9,6 +9,7 @@ import {
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import BottomSheet, { BottomSheetView } from "@gorhom/bottom-sheet";
+import { ProgressBar } from "react-native-paper";
 import { Image } from "expo-image";
 
 import { useColorScheme } from "@/hooks/useColorScheme";
@@ -68,11 +69,12 @@ const DevicesScreen: React.FC = () => {
 
       setTimeout(() => {
          setPairingStatus("PAIRED");
-      }, 3000);
+      }, 7500);
    };
 
    const handleSheetChanges = useCallback((index: number) => {
-      console.log("Handling sheet changes", index);
+      console.log(index, pairingStatus);
+      if (index > -1 && pairingStatus === "PAIRED") setPairingStatus("READY");
    }, []);
 
    return (
@@ -120,12 +122,17 @@ const DevicesScreen: React.FC = () => {
                   {pairingStatus === "PAIRING" && (
                      <View style={styles.drawerContainer}>
                         <Text style={styles.drawerTitle}>
-                           Searching for devices...
+                           Searching for devices
                         </Text>
                         <Text style={styles.drawerText}>
                            Make sure that your device is in pairing mode and
                            nearby.
                         </Text>
+                        <ProgressBar
+                           progress={0.5}
+                           indeterminate
+                           style={styles.drawerProgressBar}
+                        />
                      </View>
                   )}
                   {pairingStatus === "PAIRED" && (
@@ -183,15 +190,20 @@ const getScreenStyles = (colorScheme: "light" | "dark") =>
          fontSize: 22,
          fontWeight: "bold",
          color: Colors[colorScheme].text,
-         marginBottom: spacing.xl,
+         marginBottom: spacing.sm,
       },
       drawerText: {
          color: Colors[colorScheme].text,
          textAlign: "center",
+         marginBottom: spacing.xl,
+      },
+      drawerProgressBar: {
+         width: 250,
          marginBottom: spacing.md,
       },
       drawerContainer: {
          flex: 1,
+         width: "100%",
          paddingHorizontal: spacing.lg,
          paddingTop: spacing.md,
          justifyContent: "center",
