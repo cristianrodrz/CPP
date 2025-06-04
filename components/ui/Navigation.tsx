@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo, useCallback } from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter, useSegments } from "expo-router";
@@ -19,99 +19,156 @@ const tabs = [
    { label: "Profile", icon: "user", iconFocused: "user", route: "/profile" },
 ];
 
+const TabItem = React.memo(
+   ({
+      tab,
+      focused,
+      iconColor,
+      onPress,
+      styles,
+   }: {
+      tab: (typeof tabs)[0];
+      focused: boolean;
+      iconColor: string;
+      onPress: () => void;
+      styles: any;
+   }) => {
+      const iconElement = useMemo(() => {
+         if (tab.label === "Devices") {
+            return (
+               <Ionicons
+                  name={focused ? "person" : "person-outline"}
+                  size={22}
+                  color={iconColor}
+               />
+            );
+         } else if (tab.label === "Sharing") {
+            return (
+               <Ionicons
+                  name={focused ? "people" : "people-outline"}
+                  size={22}
+                  color={iconColor}
+               />
+            );
+         } else if (tab.label === "Profile") {
+            return (
+               <Ionicons
+                  name={focused ? "person-circle" : "person-circle-outline"}
+                  size={24}
+                  color={iconColor}
+               />
+            );
+         } else if (tab.label === "Summary") {
+            return (
+               <Ionicons
+                  name={focused ? "home" : "home-outline"}
+                  size={22}
+                  color={iconColor}
+               />
+            );
+         } else if (tab.label === "Browse") {
+            return (
+               <Ionicons
+                  name={focused ? "search" : "search-outline"}
+                  size={22}
+                  color={iconColor}
+               />
+            );
+         }
+         return null;
+      }, [tab.label, focused, iconColor]);
+
+      const textStyle = useMemo(
+         () => ({
+            fontSize: 12,
+            color: iconColor,
+            fontWeight: (focused ? "bold" : "500") as "bold" | "500",
+            marginTop: 7,
+         }),
+         [iconColor, focused],
+      );
+
+      return (
+         <TouchableOpacity
+            key={tab.label}
+            style={styles.tab}
+            activeOpacity={0.7}
+            onPress={onPress}
+         >
+            <View style={styles.iconLabelWrapper}>
+               {iconElement}
+               <Text style={textStyle}>{tab.label}</Text>
+            </View>
+         </TouchableOpacity>
+      );
+   },
+);
+
+TabItem.displayName = "TabItem";
+
 export default function Navigation() {
    const colorScheme = useColorScheme() ?? "light";
-   const ACTIVE_COLOR = Colors[colorScheme].tabIconSelected;
    const router = useRouter();
    const segments = useSegments();
-   const currentRoute = `/${segments[1] ?? ""}`.toLowerCase();
-   const styles = getStyles(colorScheme);
+
+   const currentRoute = useMemo(
+      () => `/${segments[1] ?? ""}`.toLowerCase(),
+      [segments],
+   );
+
+   const styles = useMemo(() => getStyles(colorScheme), [colorScheme]);
+
+   const colors = useMemo(
+      () => ({
+         ACTIVE_COLOR: Colors[colorScheme].tabIconSelected,
+         backgroundColor: Colors[colorScheme].background,
+      }),
+      [colorScheme],
+   );
+
+   const handleTabPress = useCallback(
+      (route: string) => {
+         router.push(route as any);
+      },
+      [router],
+   );
+
+   const tabBarStyle = useMemo(
+      () => [
+         styles.tabBar,
+         {
+            backgroundColor: colors.backgroundColor,
+            borderTopColor: "#eee",
+         },
+      ],
+      [styles.tabBar, colors.backgroundColor],
+   );
 
    return (
-      <View
-         style={[
-            styles.tabBar,
-            {
-               backgroundColor: Colors[colorScheme].background,
-               borderTopColor: "#eee",
-            },
-         ]}
-      >
+      <View style={tabBarStyle}>
          {tabs.map((tab) => {
             const focused = currentRoute === tab.route;
-            const iconColor =
-               colorScheme === "dark"
-                  ? focused
-                     ? Colors.light.tint
-                     : "#fff"
-                  : focused
-                    ? ACTIVE_COLOR
-                    : Colors.light.tint;
-
-            let iconElement;
-            if (tab.label === "Devices") {
-               iconElement = (
-                  <Ionicons
-                     name={focused ? "person" : "person-outline"}
-                     size={22}
-                     color={iconColor}
-                  />
-               );
-            } else if (tab.label === "Sharing") {
-               iconElement = (
-                  <Ionicons
-                     name={focused ? "people" : "people-outline"}
-                     size={22}
-                     color={iconColor}
-                  />
-               );
-            } else if (tab.label === "Profile") {
-               iconElement = (
-                  <Ionicons
-                     name={focused ? "person-circle" : "person-circle-outline"}
-                     size={24}
-                     color={iconColor}
-                  />
-               );
-            } else if (tab.label === "Summary") {
-               iconElement = (
-                  <Ionicons
-                     name={focused ? "home" : "home-outline"}
-                     size={22}
-                     color={iconColor}
-                  />
-               );
-            } else if (tab.label === "Browse") {
-               iconElement = (
-                  <Ionicons
-                     name={focused ? "search" : "search-outline"}
-                     size={22}
-                     color={iconColor}
-                  />
-               );
-            }
+            const iconColor = useMemo(
+               () =>
+                  colorScheme === "dark"
+                     ? focused
+                        ? Colors.light.tint
+                        : "#fff"
+                     : focused
+                       ? colors.ACTIVE_COLOR
+                       : Colors.light.tint,
+               [colorScheme, focused, colors.ACTIVE_COLOR],
+            );
 
             return (
-               <TouchableOpacity
+               <TabItem
                   key={tab.label}
-                  style={styles.tab}
-                  activeOpacity={0.7}
-                  onPress={() => router.push(tab.route as any)}
-               >
-                  <View style={styles.iconLabelWrapper}>
-                     {iconElement}
-                     <Text
-                        style={{
-                           fontSize: 12,
-                           color: iconColor,
-                           fontWeight: focused ? "bold" : "500",
-                           marginTop: 7,
-                        }}
-                     >
-                        {tab.label}
-                     </Text>
-                  </View>
-               </TouchableOpacity>
+                  tab={tab}
+                  focused={focused}
+                  iconColor={iconColor}
+                  onPress={() => handleTabPress(tab.route)}
+                  styles={styles}
+               />
             );
          })}
       </View>

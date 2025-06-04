@@ -3,7 +3,7 @@ import { StyleSheet, View, Text, DeviceEventEmitter } from "react-native";
 import { Colors } from "@/constants/colors";
 import { useColorScheme } from "@/hooks/useColorScheme";
 import { useAuth } from "@/context/AuthContext";
-import { ECGModule } from "@ihealth/ihealthlibrary-react-native";
+// import { ECGModule } from "@ihealth/ihealthlibrary-react-native";
 
 export default function AppIndexScreen() {
    const colorScheme = useColorScheme() ?? "light";
@@ -11,7 +11,7 @@ export default function AppIndexScreen() {
 
    const { signOut, user, accessToken } = useAuth();
 
-   console.log(ECGModule);
+   // console.log(ECGModule);
 
    return (
       <View style={styles.container}>
