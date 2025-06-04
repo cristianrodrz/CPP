@@ -1,8 +1,22 @@
-import React from "react";
-import { View, Text, ScrollView, SafeAreaView, StyleSheet } from "react-native";
+import {
+   View,
+   Text,
+   ScrollView,
+   SafeAreaView,
+   StyleSheet,
+   Pressable,
+} from "react-native";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import BottomSheet, { BottomSheetView } from "@gorhom/bottom-sheet";
+import { Image } from "expo-image";
+
 import { useColorScheme } from "@/hooks/useColorScheme";
 import { Colors } from "@/constants/colors";
 import { spacing } from "@/constants/spacing";
+import { getStyles } from "@/constants/styles";
+import { apiService } from "@/service/api";
+import DeviceCard from "@/components/ui/DeviceCard";
 
 interface Device {
    id: string;
@@ -10,110 +24,178 @@ interface Device {
    brand: string;
    type: string;
    readings: number;
-   icon: string;
+   imageUrl: string;
    backgroundColor: string;
 }
 
-const devices: Device[] = [
-   {
-      id: "1",
-      name: "BP7921T",
-      brand: "Omron",
-      type: "Blood Pressure Monitor",
-      readings: 12,
-      icon: "🩺",
-      backgroundColor: "#5A9FD4",
-   },
-   {
-      id: "2",
-      name: "Body+",
-      brand: "Withings",
-      type: "Smart Scale",
-      readings: 25,
-      icon: "⚖️",
-      backgroundColor: "#E67E22",
-   },
-   {
-      id: "3",
-      name: "Charge 5",
-      brand: "Fitbit",
-      type: "Activity Tracker",
-      readings: 30,
-      icon: "⌚",
-      backgroundColor: "#BDC3C7",
-   },
-   {
-      id: "4",
-      name: "Guide Me",
-      brand: "Accu-Chek",
-      type: "Glucose Meter",
-      readings: 15,
-      icon: "🩸",
-      backgroundColor: "#16A085",
-   },
-];
+type PairingStatus = "PAIRING" | "PAIRED" | "READY" | "NOTFOUND";
 
-const DeviceCard: React.FC<{
-   device: Device;
-   colorScheme: "light" | "dark";
-}> = ({ device, colorScheme }) => {
-   const styles = getStyles(colorScheme);
-
-   return (
-      <View style={styles.deviceCard}>
-         <View
-            style={[
-               styles.deviceIcon,
-               { backgroundColor: device.backgroundColor },
-            ]}
-         >
-            <Text style={styles.deviceEmoji}>{device.icon}</Text>
-         </View>
-         <View style={styles.deviceInfo}>
-            <Text style={styles.deviceName}>{device.name}</Text>
-            <Text style={styles.deviceBrand}>By {device.brand}</Text>
-            <Text style={styles.deviceType}>{device.type}</Text>
-         </View>
-         <View style={styles.readingsContainer}>
-            <Text style={styles.readingsCount}>{device.readings} readings</Text>
-         </View>
-      </View>
-   );
-};
-
-export default function DevicesScreen() {
+const DevicesScreen: React.FC = () => {
    const colorScheme = useColorScheme() ?? "light";
-   const styles = getStyles(colorScheme);
+   const styles = getScreenStyles(colorScheme);
+   const commonStyles = getStyles(colorScheme);
+
+   const [devices, setDevices] = useState<Array<Device>>([]);
+   const [pairingStatus, setPairingStatus] = useState<PairingStatus>("READY");
+   const [pairedDevice, setPairedDevice] = useState<Device | null>(null);
+
+   const bottomSheetRef = useRef<BottomSheet>(null);
+
+   const sheetIndexMap = {
+      READY: -1,
+      PAIRING: 1,
+      PAIRED: 2,
+      NOTFOUND: 1,
+   };
+
+   useEffect(() => {
+      const fetchData = async () => {
+         const response = await apiService.get<Array<Device>>("/devices");
+         setDevices(response);
+      };
+
+      fetchData();
+   }, []);
+
+   useEffect(() => {
+      let index = sheetIndexMap[pairingStatus];
+      if (index == -1) bottomSheetRef.current?.close();
+      else bottomSheetRef.current?.snapToIndex(index);
+   }, [pairingStatus]);
+
+   const handlePairDevice = async () => {
+      setPairingStatus("PAIRING");
+
+      setTimeout(() => {
+         setPairingStatus("PAIRED");
+      }, 3000);
+   };
+
+   const handleSheetChanges = useCallback((index: number) => {
+      console.log("Handling sheet changes", index);
+   }, []);
 
    return (
       <SafeAreaView style={styles.safeArea}>
-         <ScrollView contentContainerStyle={styles.scrollContainer}>
-            <View style={styles.container}>
-               <Text style={styles.title}>Devices</Text>
+         <GestureHandlerRootView>
+            <ScrollView contentContainerStyle={styles.scrollContainer}>
+               <View style={styles.container}>
+                  <Text style={styles.title}>Devices</Text>
 
-               <View style={styles.devicesContainer}>
-                  {devices.map((device) => (
-                     <DeviceCard
-                        key={device.id}
-                        device={device}
-                        colorScheme={colorScheme}
-                     />
-                  ))}
+                  <View style={styles.header}>
+                     <Pressable
+                        style={({ pressed }) => [
+                           commonStyles.button,
+                           pressed && commonStyles.buttonPressed,
+                           pairingStatus === "PAIRING" &&
+                              commonStyles.buttonDisabled,
+                        ]}
+                        onPress={handlePairDevice}
+                     >
+                        <Text style={commonStyles.buttonText}>
+                           Pair a device
+                        </Text>
+                     </Pressable>
+                  </View>
+
+                  <View style={styles.devicesContainer}>
+                     {devices.map((device) => (
+                        <DeviceCard
+                           key={device.id}
+                           device={device}
+                           colorScheme={colorScheme}
+                        />
+                     ))}
+                  </View>
                </View>
-            </View>
-         </ScrollView>
+            </ScrollView>
+
+            <BottomSheet
+               ref={bottomSheetRef}
+               onChange={handleSheetChanges}
+               index={-1}
+               snapPoints={["25%", "50%"]}
+            >
+               <BottomSheetView>
+                  {pairingStatus === "PAIRING" && (
+                     <View style={styles.drawerContainer}>
+                        <Text style={styles.drawerTitle}>
+                           Searching for devices...
+                        </Text>
+                        <Text style={styles.drawerText}>
+                           Make sure that your device is in pairing mode and
+                           nearby.
+                        </Text>
+                     </View>
+                  )}
+                  {pairingStatus === "PAIRED" && (
+                     <View style={styles.drawerContainer}>
+                        <Text style={styles.drawerTitle}>Device Paired</Text>
+                        <Image
+                           style={styles.deviceImage}
+                           source="http://192.168.68.71:8081/files/BP792IT.jpg"
+                        ></Image>
+                        <Text style={styles.drawerText}>
+                           Your Blood Pressure Monitor is now paired with your
+                           account.
+                        </Text>
+                        <Pressable
+                           style={({ pressed }) => [
+                              commonStyles.button,
+                              pressed && commonStyles.buttonPressed,
+                              { width: "100%", maxWidth: 120 },
+                           ]}
+                           onPress={() => setPairingStatus("READY")}
+                        >
+                           <Text style={commonStyles.buttonText}>Done</Text>
+                        </Pressable>
+                     </View>
+                  )}
+               </BottomSheetView>
+            </BottomSheet>
+         </GestureHandlerRootView>
       </SafeAreaView>
    );
-}
+};
 
-const getStyles = (colorScheme: "light" | "dark") =>
+const getScreenStyles = (colorScheme: "light" | "dark") =>
    StyleSheet.create({
       safeArea: {
          flex: 1,
          backgroundColor: Colors[colorScheme].background,
       },
+      deviceImage: {
+         flex: 1,
+         width: 120,
+         height: 120,
+         borderRadius: 12,
+         justifyContent: "center",
+         alignItems: "center",
+         marginBottom: spacing.md,
+      },
       scrollContainer: {
          flexGrow: 1,
+      },
+      header: {
+         marginBottom: spacing.xl,
+      },
+      drawerTitle: {
+         fontSize: 22,
+         fontWeight: "bold",
+         color: Colors[colorScheme].text,
+         marginBottom: spacing.xl,
+      },
+      drawerText: {
+         color: Colors[colorScheme].text,
+         textAlign: "center",
+         marginBottom: spacing.md,
+      },
+      drawerContainer: {
+         flex: 1,
+         paddingHorizontal: spacing.lg,
+         paddingTop: spacing.md,
+         justifyContent: "center",
+         alignItems: "center",
       },
       container: {
          flex: 1,
@@ -131,56 +213,6 @@ const getStyles = (colorScheme: "light" | "dark") =>
       devicesContainer: {
          gap: spacing.md,
       },
-      deviceCard: {
-         flexDirection: "row",
-         alignItems: "center",
-         backgroundColor: colorScheme === "light" ? "#FFFFFF" : "#2C2C2E",
-         borderRadius: 16,
-         padding: spacing.md,
-         shadowColor: "#000",
-         shadowOffset: {
-            width: 0,
-            height: 2,
-         },
-         shadowOpacity: 0.1,
-         shadowRadius: 8,
-         elevation: 4,
-      },
-      deviceIcon: {
-         width: 60,
-         height: 60,
-         borderRadius: 12,
-         justifyContent: "center",
-         alignItems: "center",
-         marginRight: spacing.md,
-      },
-      deviceEmoji: {
-         fontSize: 24,
-      },
-      deviceInfo: {
-         flex: 1,
-      },
-      deviceName: {
-         fontSize: 18,
-         fontWeight: "bold",
-         color: Colors[colorScheme].text,
-         marginBottom: 2,
-      },
-      deviceBrand: {
-         fontSize: 14,
-         color: Colors.light.tint,
-         marginBottom: 2,
-      },
-      deviceType: {
-         fontSize: 14,
-         color: Colors[colorScheme].icon,
-      },
-      readingsContainer: {
-         alignItems: "flex-end",
-      },
-      readingsCount: {
-         fontSize: 14,
-         color: Colors[colorScheme].text,
-         fontWeight: "500",
-      },
    });
+
+export default DevicesScreen;
