@@ -65,6 +65,8 @@ const DevicesScreen: React.FC = () => {
    }, [pairingStatus]);
 
    const handlePairDevice = async () => {
+      if (pairingStatus !== "READY") return;
+
       setPairingStatus("PAIRING");
 
       setTimeout(() => {
@@ -72,10 +74,14 @@ const DevicesScreen: React.FC = () => {
       }, 7500);
    };
 
-   const handleSheetChanges = useCallback((index: number) => {
-      console.log(index, pairingStatus);
-      if (index > -1 && pairingStatus === "PAIRED") setPairingStatus("READY");
-   }, []);
+   const handleSheetChanges = useCallback(
+      (index: number) => {
+         console.log(index, pairingStatus);
+         if (index !== 2 && pairingStatus === "PAIRED")
+            setPairingStatus("READY");
+      },
+      [pairingStatus],
+   );
 
    return (
       <SafeAreaView style={styles.safeArea}>
@@ -89,7 +95,7 @@ const DevicesScreen: React.FC = () => {
                         style={({ pressed }) => [
                            commonStyles.button,
                            pressed && commonStyles.buttonPressed,
-                           pairingStatus === "PAIRING" &&
+                           pairingStatus !== "READY" &&
                               commonStyles.buttonDisabled,
                         ]}
                         onPress={handlePairDevice}
