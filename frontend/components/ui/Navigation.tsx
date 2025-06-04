@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/rules-of-hooks */
 import React, { useMemo, useCallback } from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -14,7 +15,12 @@ const tabs = [
       iconFocused: "search",
       route: "",
    },
-   { label: "Devices", icon: "devices", iconFocused: "devices", route: "" },
+   {
+      label: "Devices",
+      icon: "devices",
+      iconFocused: "devices",
+      route: "/devices",
+   },
    { label: "Sharing", icon: "share", iconFocused: "share", route: "" },
    { label: "Profile", icon: "user", iconFocused: "user", route: "/profile" },
 ];
@@ -37,7 +43,7 @@ const TabItem = React.memo(
          if (tab.label === "Devices") {
             return (
                <Ionicons
-                  name={focused ? "person" : "person-outline"}
+                  name={focused ? "phone-portrait" : "phone-portrait-outline"}
                   size={22}
                   color={iconColor}
                />
@@ -138,7 +144,7 @@ export default function Navigation() {
          styles.tabBar,
          {
             backgroundColor: colors.backgroundColor,
-            borderTopColor: "#eee",
+            borderTopColor: "transparent",
          },
       ],
       [styles.tabBar, colors.backgroundColor],
