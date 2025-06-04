@@ -7,7 +7,7 @@ import {
 import { useFonts } from "expo-font";
 import { Stack, useRouter, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import "react-native-reanimated";
+// import "react-native-reanimated";
 import React, { useEffect } from "react";
 
 import { useColorScheme } from "@/hooks/useColorScheme";
