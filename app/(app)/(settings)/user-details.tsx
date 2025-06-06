@@ -34,7 +34,7 @@ const UserDetails: React.FC = () => {
    const colorScheme = useColorScheme() ?? "light";
    const styles = getStyles(colorScheme);
    const router = useRouter();
-   const { user, getAccessToken, updateUser } = useAuth();
+   const { user, getAccessToken, updateUser, signOut } = useAuth();
    const [toastVisible, setToastVisible] = useState(false);
    const [toastMessage, setToastMessage] = useState("");
    const [toastType, setToastType] = useState<"success" | "error">("error");
@@ -95,12 +95,24 @@ const UserDetails: React.FC = () => {
             router.replace("/profile");
          }, 1200);
       } catch (error) {
-         if (error instanceof Error) {
-            setToastMessage(error.message);
+         const hasStatus = (err: any): err is { status: number } =>
+            typeof err === "object" && err !== null && "status" in err;
+         if (
+            (error instanceof Error &&
+               /expired|unauthorized|invalid token/i.test(error.message)) ||
+            (hasStatus(error) && (error.status === 401 || error.status === 403))
+         ) {
+            setToastMessage("Session expired. Please log in again.");
             setToastVisible(true);
             setToastType("error");
+
+            setTimeout(() => {
+               setToastVisible(false);
+               signOut();
+               router.replace("/login");
+            }, 1000);
+            return;
          }
-         console.error("Failed to update profile", error);
       }
    };
 
