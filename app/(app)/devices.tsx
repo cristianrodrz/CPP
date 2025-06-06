@@ -36,7 +36,7 @@ const DevicesScreen: React.FC = () => {
    const styles = getScreenStyles(colorScheme);
    const commonStyles = getStyles(colorScheme);
 
-   const [devices, setDevices] = useState<Device[]>([]);
+   const [devices, setDevices] = useState<Array<Device>>([]);
    const [pairingStatus, setPairingStatus] = useState<PairingStatus>("READY");
    const [pairedDevice, setPairedDevice] = useState<Device | null>(null);
 
@@ -51,7 +51,7 @@ const DevicesScreen: React.FC = () => {
 
    useEffect(() => {
       const fetchData = async () => {
-         const response = await apiService.get<Device[]>("/devices");
+         const response = await apiService.get<Array<Device>>("/devices");
          setDevices(response);
       };
 
