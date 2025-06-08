@@ -91,16 +91,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       try {
          await storage.setItem(ACCESS_TOKEN_KEY, data.access_token);
          await storage.setItem(REFRESH_TOKEN_KEY, data.refresh_token);
-
-         // TODO: Do NOT parse the token to obtain user data,
-         // instead USE the token as AUTHORIZATION to fetch data from the server
-         const tokenPayloadBase64 = data.access_token.split(".")[1];
-         const tokenPayloadJson = atob(tokenPayloadBase64);
-         const tokenPayload = JSON.parse(tokenPayloadJson);
-         const userId = tokenPayload.sub;
-
+         
          const user: BackendUser = await apiService.get<BackendUser>(
-            `/users/${userId}`,
+            '/users/me',
             data.access_token,
          );
 
