@@ -44,6 +44,13 @@ public class UserController {
         return ResponseEntity.ok(userService.getUserById(id));
     }
 
+    @GetMapping("/me")
+    public ResponseEntity<User> getCurrentUser(Authentication authentication) {
+        Integer userId = Integer.valueOf(authentication.getName());
+        User user = userService.getUserById(userId);
+        return ResponseEntity.ok(user);
+    }
+
     //Update user by id
     @PatchMapping("/{id}")
     public ResponseEntity<User> updateUser(@Valid @RequestBody UpdateUserDto user, Authentication authentication,@PathVariable Integer id) {
