@@ -11,6 +11,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import BottomSheet, { BottomSheetView } from "@gorhom/bottom-sheet";
 import { ProgressBar } from "react-native-paper";
 import { Image } from "expo-image";
+import { useRouter } from "expo-router";
 
 import { useColorScheme } from "@/hooks/useColorScheme";
 import { Colors } from "@/constants/colors";
@@ -35,6 +36,7 @@ const DevicesScreen: React.FC = () => {
    const colorScheme = useColorScheme() ?? "light";
    const styles = getScreenStyles(colorScheme);
    const commonStyles = getStyles(colorScheme);
+   const router = useRouter();
 
    const [devices, setDevices] = useState<Array<Device>>([]);
    const [pairingStatus, setPairingStatus] = useState<PairingStatus>("READY");
@@ -45,7 +47,6 @@ const DevicesScreen: React.FC = () => {
    const sheetIndexMap = {
       READY: -1,
       PAIRING: 1,
-      PAIRED: 2,
       NOTFOUND: 1,
    };
 
@@ -59,10 +60,20 @@ const DevicesScreen: React.FC = () => {
    }, []);
 
    useEffect(() => {
-      let index = sheetIndexMap[pairingStatus];
-      if (index == -1) bottomSheetRef.current?.close();
-      else bottomSheetRef.current?.snapToIndex(index);
-   }, [pairingStatus]);
+      if (pairingStatus === "PAIRED") {
+         bottomSheetRef.current?.close();
+         router.push("/readings");
+         setPairingStatus("READY");
+         return;
+      }
+
+      const index = sheetIndexMap[pairingStatus];
+      if (index === -1) {
+         bottomSheetRef.current?.close();
+      } else {
+         bottomSheetRef.current?.snapToIndex(index);
+      }
+   }, [pairingStatus, router]);
 
    const handlePairDevice = async () => {
       if (pairingStatus !== "READY") return;
@@ -120,7 +131,6 @@ const DevicesScreen: React.FC = () => {
 
             <BottomSheet
                ref={bottomSheetRef}
-               onChange={handleSheetChanges}
                index={-1}
                snapPoints={["25%", "50%"]}
             >
@@ -139,29 +149,6 @@ const DevicesScreen: React.FC = () => {
                            indeterminate
                            style={styles.drawerProgressBar}
                         />
-                     </View>
-                  )}
-                  {pairingStatus === "PAIRED" && (
-                     <View style={styles.drawerContainer}>
-                        <Text style={styles.drawerTitle}>Device Paired</Text>
-                        <Image
-                           style={styles.deviceImage}
-                           source="http://192.168.68.71:8081/files/BP792IT.jpg"
-                        ></Image>
-                        <Text style={styles.drawerText}>
-                           Your Blood Pressure Monitor is now paired with your
-                           account.
-                        </Text>
-                        <Pressable
-                           style={({ pressed }) => [
-                              commonStyles.button,
-                              pressed && commonStyles.buttonPressed,
-                              { width: "100%", maxWidth: 120 },
-                           ]}
-                           onPress={() => setPairingStatus("READY")}
-                        >
-                           <Text style={commonStyles.buttonText}>Done</Text>
-                        </Pressable>
                      </View>
                   )}
                </BottomSheetView>
