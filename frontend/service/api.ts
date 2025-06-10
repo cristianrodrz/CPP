@@ -16,16 +16,20 @@ async function retry<TResponse>(
    originalCall: (token: string) => Promise<TResponse>,
 ): Promise<TResponse> {
    if (!tokenExpiryHandler) {
+      console.warn("No tokenExpiryHandler set cannot refresh.");
       throw new Error("Access token expired and no refresh handler provided.");
    }
 
+   console.log("Access token expired running refresh path …");
    await tokenExpiryHandler();
-   const freshToken = await getToken();
 
+   const freshToken = await getToken();
    if (!freshToken) {
+      console.error("Refresh failed still no token");
       throw new Error("Token refresh failed.");
    }
 
+   console.log("Retrying original request with new token");
    return originalCall(freshToken);
 }
 
@@ -47,7 +51,12 @@ export const apiService = {
             body: JSON.stringify(data),
          });
 
-         if (response.status === 401 && tokenExpiryHandler) {
+         if (
+            response.status === 401 &&
+            tokenExpiryHandler &&
+            endpoint !== "/users/login" &&
+            endpoint !== "/users/logout"
+         ) {
             return retry((newToken) =>
                apiService.post(endpoint, data, newToken),
             );
