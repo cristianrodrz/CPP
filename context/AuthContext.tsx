@@ -9,6 +9,8 @@ import React, {
 import { storage } from "@/utils/storage";
 import { apiService } from "@/service/api";
 import { LoginResponse, BackendUser } from "@/types/auth";
+import { setTokenExpiryHandler } from "@/service/api";
+import { refreshToken } from "@/service/auth/refreshToken";
 
 interface AuthState {
    accessToken: string | null;
@@ -85,6 +87,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       };
 
       loadAuthData();
+      setTokenExpiryHandler(refreshToken);
    }, []);
 
    const signIn = async (data: LoginResponse) => {
@@ -188,7 +191,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       processSignupSuccess,
       signOut,
       getAccessToken,
-      updateUser
+      updateUser,
    };
 
    return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
