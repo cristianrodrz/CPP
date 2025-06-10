@@ -88,12 +88,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
       loadAuthData();
       setTokenExpiryHandler(refreshToken);
+      console.log("Token-expiry handler registered");
    }, []);
 
    const signIn = async (data: LoginResponse) => {
       try {
-         await storage.setItem(ACCESS_TOKEN_KEY, data.access_token);
-         await storage.setItem(REFRESH_TOKEN_KEY, data.refresh_token);
+         await storage.setItem(ACCESS_TOKEN_KEY, String(data.access_token));
+         await storage.setItem(REFRESH_TOKEN_KEY, String(data.refresh_token));
 
          // TODO: Do NOT parse the token to obtain user data,
          // instead USE the token as AUTHORIZATION to fetch data from the server
@@ -117,8 +118,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
             isLoading: false,
          });
 
-         await storage.setItem(ACCESS_TOKEN_KEY, data.access_token);
-         await storage.setItem(REFRESH_TOKEN_KEY, data.refresh_token);
+         await storage.setItem(ACCESS_TOKEN_KEY, String(data.access_token));
+         await storage.setItem(REFRESH_TOKEN_KEY, String(data.refresh_token));
 
          console.log("Access, refresh tokens, and user info saved to storage.");
       } catch (e) {
