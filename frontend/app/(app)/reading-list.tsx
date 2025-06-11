@@ -1,3 +1,4 @@
+import React, { useEffect, useState } from "react";
 import {
    View,
    Text,
@@ -5,75 +6,40 @@ import {
    SafeAreaView,
    StyleSheet,
    Pressable,
+   TouchableOpacity,
 } from "react-native";
-import React, { useEffect, useState } from "react";
 
 import { useColorScheme } from "@/hooks/useColorScheme";
 import { Colors } from "@/constants/colors";
 import { spacing } from "@/constants/spacing";
 import ReadingCard from "@/components/ui/ReadingCard";
 import { getStyles as getCommonStyles } from "@/constants/styles";
-
-interface Reading {
-   id: string;
-   systolic: number;
-   diastolic: number;
-   pulse: number;
-   timestamp: string;
-}
-
-const mockReadings: Reading[] = [
-   {
-      id: "1",
-      systolic: 120,
-      diastolic: 80,
-      pulse: 60,
-      timestamp: new Date().toISOString(),
-   },
-   {
-      id: "2",
-      systolic: 115,
-      diastolic: 75,
-      pulse: 65,
-      timestamp: new Date(Date.now() - 86400000).toISOString(), // 1 day ago
-   },
-   {
-      id: "3",
-      systolic: 130,
-      diastolic: 85,
-      pulse: 70,
-      timestamp: new Date(Date.now() - 172800000).toISOString(), // 2 days ago
-   },
-   {
-      id: "4",
-      systolic: 125,
-      diastolic: 82,
-      pulse: 68,
-      timestamp: new Date(Date.now() - 259200000).toISOString(), // 3 days ago
-   },
-];
+import { useRouter } from "expo-router";
+import { apiService } from "@/service/api";
+import { useAuth } from "@/context/AuthContext";
 
 const ReadingsScreen: React.FC = () => {
    const colorScheme = useColorScheme() ?? "light";
    const styles = getScreenStyles(colorScheme);
    const commonStyles = getCommonStyles(colorScheme);
 
-   const [readings, setReadings] = useState<Array<Reading>>([]);
-   const [isSaving, setIsSaving] = useState(false);
+   const { accessToken } = useAuth();
+   const router = useRouter();
+   const [readings, setReadings] = useState<any[]>([]);
 
    useEffect(() => {
-      // In a real app, you would fetch this data from an API
-      setReadings(mockReadings);
-   }, []);
+      const fetchData = async () => {
+         if (accessToken) {
+            const readings = await apiService.get<any[]>(
+               "/readings?page=all", // TODO: Paginate this
+               accessToken,
+            );
+            setReadings(readings);
+         }
+      };
 
-   const handleSave = async () => {
-      setIsSaving(true);
-      console.log("Saving readings...", readings);
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-      setIsSaving(false);
-      // Here you might navigate back or show a success message
-   };
+      fetchData();
+   }, []);
 
    return (
       <SafeAreaView style={styles.safeArea}>
@@ -82,13 +48,23 @@ const ReadingsScreen: React.FC = () => {
                <Text style={styles.title}>Readings</Text>
 
                <View style={styles.readingsContainer}>
-                  {readings.map((reading) => (
-                     <ReadingCard
-                        key={reading.id}
-                        reading={reading}
-                        colorScheme={colorScheme}
-                     />
-                  ))}
+                  {readings.length > 0 ? (
+                     readings.map((reading) => (
+                        <TouchableOpacity
+                           key={reading.id}
+                           onPress={() =>
+                              router.push(`/(app)/reading?id=${reading.id}`)
+                           }
+                        >
+                           <ReadingCard
+                              reading={reading.details.deviceReading}
+                              colorScheme={colorScheme}
+                           />
+                        </TouchableOpacity>
+                     ))
+                  ) : (
+                     <Text>No readings found.</Text>
+                  )}
                </View>
             </View>
          </ScrollView>
@@ -97,14 +73,10 @@ const ReadingsScreen: React.FC = () => {
                style={({ pressed }) => [
                   commonStyles.button,
                   pressed && commonStyles.buttonPressed,
-                  isSaving && commonStyles.buttonDisabled,
                ]}
-               onPress={handleSave}
-               disabled={isSaving}
+               onPress={() => router.push("/(app)/reading")}
             >
-               <Text style={commonStyles.buttonText}>
-                  {isSaving ? "Saving..." : "Save Readings"}
-               </Text>
+               <Text style={commonStyles.buttonText}>New Reading</Text>
             </Pressable>
          </View>
       </SafeAreaView>
