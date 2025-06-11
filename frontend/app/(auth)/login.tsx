@@ -81,6 +81,7 @@ const LoginScreen: React.FC = () => {
 
          console.log("Login successful:", response);
          await signIn(response);
+         setForm({ email: "", password: "" });
          router.push("/(app)");
       } catch (error) {
          newToast.message = "Login failed. An unexpected error occurred.";
