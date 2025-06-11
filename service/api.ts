@@ -8,6 +8,7 @@ export const setTokenExpiryHandler = (fn: () => Promise<void>) => {
    tokenExpiryHandler = fn;
 };
 
+// TODO: Should token/auth related functions here in api.tsx
 async function getToken(): Promise<string | null> {
    return await getItemAsync("accessToken");
 }
