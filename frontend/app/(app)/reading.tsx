@@ -56,6 +56,7 @@ const ReadingScreen: React.FC = () => {
    const router = useRouter();
    const params = useLocalSearchParams<{ id?: string }>();
 
+   // TODO: Instead of spamming params.id, store it in a state variable?
    const [reading, setReading] = useState<any>(null);
    const [tags, setTags] = useState<SampleTags>({
       coughing: false,
@@ -67,7 +68,6 @@ const ReadingScreen: React.FC = () => {
    useEffect(() => {
       const fetchData = async () => {
          if (accessToken) {
-            console.log(`THE ID IS ${params.id}`);
             const response = await apiService.get<ReadingResponse>(
                `/readings/${params.id}`,
                accessToken,

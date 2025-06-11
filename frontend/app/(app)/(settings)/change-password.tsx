@@ -22,7 +22,7 @@ import { getStyles } from "@/constants/styles";
 import { useRouter } from "expo-router";
 
 const ChangePasswordScreen: React.FC = () => {
-   const { accessToken } = useAuth();
+   const { signOut, accessToken } = useAuth();
    const colorScheme = useColorScheme() ?? "light";
    const styles = getStyles(colorScheme);
    const router = useRouter();
@@ -92,12 +92,21 @@ const ChangePasswordScreen: React.FC = () => {
             router.replace("/profile");
          }, 1200);
       } catch (error: any) {
-         const message =
-            error instanceof Error ? error.message : "Unexpected error";
+         let message;
+         if (error instanceof Error) {
+            message = error.message;
+
+            // TODO: Do NOT depend on the string content of error messages, that's why we have error codes...
+            if (error.message.includes("Failed to refresh token")) {
+               message = "Your session has expired";
+               await signOut();
+            }
+         } else message = "Unexpected errror";
+
          setApiError(message);
          setToastMessage("Failed to change password");
          setToastVisible(true);
-         Alert.alert("Change Password Failed", message);
+         Alert.alert("Couldn't change password", message);
       } finally {
          setIsLoading(false);
       }
