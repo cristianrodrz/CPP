@@ -15,6 +15,8 @@ export const Colors = {
       tabIconDefault: "#687076",
       tabIconSelected: tintColorLight,
       error: "#FF3B30",
+      card: "#FAFAFA",
+      textMuted: "#687076",
    },
    dark: {
       text: "#ECEDEE",
@@ -24,5 +26,7 @@ export const Colors = {
       tabIconDefault: "#9BA1A6",
       tabIconSelected: tintColorDark,
       error: "#FF453A",
+      card: "#2C2C2E",
+      textMuted: "#9BA1A6",
    },
 };
