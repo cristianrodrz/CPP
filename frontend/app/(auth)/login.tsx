@@ -1,4 +1,4 @@
-import { Link } from "expo-router";
+import { Link, useRouter } from "expo-router";
 import React, { useState } from "react";
 import {
    View,
@@ -23,9 +23,10 @@ import { Colors } from "@/constants/colors";
 import { getStyles } from "@/constants/styles";
 
 const LoginScreen: React.FC = () => {
-   const { signIn } = useAuth();
    const colorScheme = useColorScheme() ?? "light";
    const styles = getStyles(colorScheme);
+   const { signIn } = useAuth();
+   const router = useRouter();
 
    const [form, setForm] = useState({
       email: "",
@@ -80,6 +81,7 @@ const LoginScreen: React.FC = () => {
 
          console.log("Login successful:", response);
          await signIn(response);
+         router.push("/(app)");
       } catch (error) {
          newToast.message = "Login failed. An unexpected error occurred.";
          newToast.visible = true;

@@ -95,9 +95,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       try {
          await storage.setItem(ACCESS_TOKEN_KEY, String(data.access_token));
          await storage.setItem(REFRESH_TOKEN_KEY, String(data.refresh_token));
-         
+
          const user: BackendUser = await apiService.get<BackendUser>(
-            '/users/me',
+            "/users/me",
             data.access_token,
          );
 
