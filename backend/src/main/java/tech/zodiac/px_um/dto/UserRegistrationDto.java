@@ -23,7 +23,8 @@ public class UserRegistrationDto {
     @NotNull(message = "Gender is required.")
     private Gender gender;
 
-    public UserRegistrationDto(String firstName, String lastName, String email, String password, LocalDate dob, Gender gender) {
+    public UserRegistrationDto(String firstName, String lastName, String email, String password, LocalDate dob,
+            Gender gender) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
@@ -35,13 +36,17 @@ public class UserRegistrationDto {
     public UserRegistrationDto() {
     }
 
-    public String getFirstName() { return firstName; }
+    public String getFirstName() {
+        return firstName;
+    }
 
     public void setFirstName(String firstName) {
         this.firstName = firstName;
     }
 
-    public String getLastName() { return lastName; }
+    public String getLastName() {
+        return lastName;
+    }
 
     public void setLastName(String lastName) {
         this.lastName = lastName;
@@ -63,12 +68,20 @@ public class UserRegistrationDto {
         this.password = password;
     }
 
-    public LocalDate getDob() { return dob; }
+    public LocalDate getDob() {
+        return dob;
+    }
 
-    public void setDob(LocalDate dob) { this.dob = dob; }
+    public void setDob(LocalDate dob) {
+        this.dob = dob;
+    }
 
-    public Gender getGender() { return gender; }
+    public Gender getGender() {
+        return gender;
+    }
 
-    public void setGender(Gender gender) { this.gender = gender; }
+    public void setGender(Gender gender) {
+        this.gender = gender;
+    }
 
 }

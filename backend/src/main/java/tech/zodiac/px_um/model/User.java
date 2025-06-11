@@ -35,7 +35,6 @@ public class User {
 
     }
 
-
     public User(String firstName, String lastName, String email, String password, LocalDate dob, Gender gender) {
         this.firstName = firstName;
         this.lastName = lastName;
@@ -56,13 +55,17 @@ public class User {
         this.id = id;
     }
 
-    public String getFirstName() { return firstName; }
+    public String getFirstName() {
+        return firstName;
+    }
 
     public void setFirstName(String firstName) {
         this.firstName = firstName;
     }
 
-    public String getLastName() { return lastName; }
+    public String getLastName() {
+        return lastName;
+    }
 
     public void setLastName(String lastName) {
         this.lastName = lastName;
@@ -108,12 +111,19 @@ public class User {
         isVerified = verified;
     }
 
-    public LocalDate getDob() { return dob; }
+    public LocalDate getDob() {
+        return dob;
+    }
 
-    public void setDob(LocalDate dob) { this.dob = dob; }
+    public void setDob(LocalDate dob) {
+        this.dob = dob;
+    }
 
-    public Gender getGender() { return gender; }
+    public Gender getGender() {
+        return gender;
+    }
 
-    public void setGender(Gender gender) { this.gender = gender; }
+    public void setGender(Gender gender) {
+        this.gender = gender;
+    }
 }
-

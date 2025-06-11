@@ -33,12 +33,12 @@ public class UserController {
 
     @GetMapping
     public ResponseEntity<List<User>> getUsers(@RequestParam Optional<String> page,
-                                               @RequestParam Optional<String> role,
-                                               @RequestParam Optional<String> name) {
+            @RequestParam Optional<String> role,
+            @RequestParam Optional<String> name) {
         return ResponseEntity.ok(userService.findUsersByCriteria(page, role, name));
     }
 
-    //Get user by id
+    // Get user by id
     @GetMapping("/{id}")
     public ResponseEntity<User> getUserById(@PathVariable Integer id) {
         return ResponseEntity.ok(userService.getUserById(id));
@@ -51,10 +51,11 @@ public class UserController {
         return ResponseEntity.ok(user);
     }
 
-    //Update user by id
+    // Update user by id
     @PatchMapping("/{id}")
-    public ResponseEntity<User> updateUser(@Valid @RequestBody UpdateUserDto user, Authentication authentication,@PathVariable Integer id) {
-        User updatedUser = userService.updateUser(user, Integer.decode(authentication.getName()),id);
+    public ResponseEntity<User> updateUser(@Valid @RequestBody UpdateUserDto user, Authentication authentication,
+            @PathVariable Integer id) {
+        User updatedUser = userService.updateUser(user, Integer.decode(authentication.getName()), id);
         return ResponseEntity.ok(updatedUser);
 
     }
@@ -69,8 +70,7 @@ public class UserController {
     public ResponseEntity<Map<String, String>> login(
             @Valid @RequestBody UserLoginDto user,
             HttpServletRequest request,
-            HttpServletResponse response
-            ) {
+            HttpServletResponse response) {
         Map<String, String> tokenList = userService.login(user.getEmail(), user.getPassword(), request, response);
         return ResponseEntity.ok(tokenList);
     }
@@ -85,10 +85,10 @@ public class UserController {
         return ResponseEntity.ok(tokensList);
     }
 
-    //Able to enter with access token.
+    // Able to enter with access token.
     @PostMapping("/logout")
     public ResponseEntity<String> logout(HttpServletRequest request) {
-        String response = userService.logout(request.getHeader("Authorization").replace("Bearer ",  ""));
+        String response = userService.logout(request.getHeader("Authorization").replace("Bearer ", ""));
         return ResponseEntity.ok(response);
     }
 
