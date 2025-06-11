@@ -111,10 +111,10 @@ const DevicesScreen: React.FC = () => {
                   <View style={styles.devicesContainer}>
                      {devices.map((device) => (
                         <TouchableOpacity
-                           onPress={() => router.push("/(app)/readings")}
+                           key={device.id}
+                           onPress={() => router.push("/(app)/reading-list")}
                         >
                            <DeviceCard
-                              key={device.id}
                               device={device}
                               colorScheme={colorScheme}
                            />
