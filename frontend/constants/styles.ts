@@ -14,6 +14,16 @@ export const getStyles = (colorScheme: "light" | "dark") => {
          paddingHorizontal: 20,
          backgroundColor: Colors[colorScheme].background,
       },
+      shadow: {
+         shadowColor: "#000",
+         shadowOffset: {
+            width: 0,
+            height: 1,
+         },
+         shadowOpacity: 0.2,
+         shadowRadius: 1.41,
+         elevation: 2,
+      },
       logo: {
          ...Platform.select({
             web: {
@@ -305,7 +315,7 @@ export const getStyles = (colorScheme: "light" | "dark") => {
       },
       card: {
          marginHorizontal: 24,
-         backgroundColor: colorScheme === "light" ? Colors[colorScheme].background : "#2C2C2E",
+         backgroundColor: Colors[colorScheme].card,
          borderRadius: 14,
          shadowOpacity: Platform.OS === "android" ? 0.13 : 0.06,
          shadowRadius: 8,
@@ -351,6 +361,5 @@ export const getStyles = (colorScheme: "light" | "dark") => {
          color: Colors[colorScheme].error,
          flex: 1,
       },
-
    });
 };

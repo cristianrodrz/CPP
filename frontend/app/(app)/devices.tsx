@@ -5,12 +5,14 @@ import {
    SafeAreaView,
    StyleSheet,
    Pressable,
+   TouchableOpacity,
 } from "react-native";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import BottomSheet, { BottomSheetView } from "@gorhom/bottom-sheet";
 import { ProgressBar } from "react-native-paper";
 import { Image } from "expo-image";
+import { useRouter } from "expo-router";
 
 import { useColorScheme } from "@/hooks/useColorScheme";
 import { Colors } from "@/constants/colors";
@@ -35,6 +37,7 @@ const DevicesScreen: React.FC = () => {
    const colorScheme = useColorScheme() ?? "light";
    const styles = getScreenStyles(colorScheme);
    const commonStyles = getStyles(colorScheme);
+   const router = useRouter();
 
    const [devices, setDevices] = useState<Array<Device>>([]);
    const [pairingStatus, setPairingStatus] = useState<PairingStatus>("READY");
@@ -76,7 +79,6 @@ const DevicesScreen: React.FC = () => {
 
    const handleSheetChanges = useCallback(
       (index: number) => {
-         console.log(index, pairingStatus);
          if (index !== 2 && pairingStatus === "PAIRED")
             setPairingStatus("READY");
       },
@@ -108,11 +110,15 @@ const DevicesScreen: React.FC = () => {
 
                   <View style={styles.devicesContainer}>
                      {devices.map((device) => (
-                        <DeviceCard
+                        <TouchableOpacity
                            key={device.id}
-                           device={device}
-                           colorScheme={colorScheme}
-                        />
+                           onPress={() => router.push("/(app)/reading-list")}
+                        >
+                           <DeviceCard
+                              device={device}
+                              colorScheme={colorScheme}
+                           />
+                        </TouchableOpacity>
                      ))}
                   </View>
                </View>
