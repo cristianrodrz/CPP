@@ -56,8 +56,7 @@ const ReadingScreen: React.FC = () => {
    const router = useRouter();
    const params = useLocalSearchParams<{ id?: string }>();
 
-   // TODO: Instead of spamming params.id, store it in a state variable?
-   const [reading, setReading] = useState<any>(null);
+   const [readingData, setReadingData] = useState<Reading | null>(null);
    const [tags, setTags] = useState<SampleTags>({
       coughing: false,
       headache: false,
@@ -67,20 +66,26 @@ const ReadingScreen: React.FC = () => {
 
    useEffect(() => {
       const fetchData = async () => {
-         if (accessToken) {
-            const response = await apiService.get<ReadingResponse>(
-               `/readings/${params.id}`,
-               accessToken,
-            );
-
-            setReading(response.details.deviceReading);
-            setTags(response.details.tags);
-            setAdditionalNotes(response.details.additionalNotes);
+         if (params.id && accessToken) {
+            try {
+               const response = await apiService.get<ReadingResponse>(
+                  `/readings/${params.id}`,
+                  accessToken,
+               );
+               setReadingData(response.details.deviceReading as Reading);
+               setTags(response.details.tags);
+               setAdditionalNotes(response.details.additionalNotes);
+            } catch (error) {
+               console.error("Failed to fetch reading:", error);
+               setReadingData(mockReading);
+            }
+         } else {
+            setReadingData(mockReading);
          }
       };
 
       fetchData();
-   }, [params.id]);
+   }, [params.id, accessToken]);
 
    const handleSave = async () => {
       setIsSaving(true);
@@ -101,28 +106,61 @@ const ReadingScreen: React.FC = () => {
       setIsSaving(false);
    };
 
+   const formatTimestamp = (isoTimestamp: string) => {
+      if (!isoTimestamp) return "N/A";
+      try {
+         const date = new Date(isoTimestamp);
+         return `${date.toLocaleDateString()} ${date.toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+         })}`;
+      } catch (error) {
+         console.error("Error formatting timestamp:", error);
+         return "Invalid Date";
+      }
+   };
+
+   const currentReading = readingData || mockReading;
+
    return (
       <SafeAreaView style={styles.safeArea}>
          <ScrollView contentContainerStyle={styles.scrollContainer}>
             <View style={styles.container}>
                <Text style={styles.title}>
-                  {params.id ? "Reading" : "Review"}
+                  {params.id ? "Reading Details" : "New Reading Review"}
                </Text>
 
                <View style={styles.box}>
                   <Text style={styles.boxHeader}>Device Reading</Text>
-                  <HorizontalRule marginBottom={spacing.md} />
-                  {/* TODO: Replace mock reading */}
-                  {Object.keys(reading || mockReading).map((key) => (
-                     <View key={key} style={styles.itemGroup}>
-                        <Text style={styles.itemHeader}>
-                           {key.charAt(0).toUpperCase() + key.slice(1)}
-                        </Text>
-                        <Text style={styles.itemDetail}>
-                           {mockReading[key]}
-                        </Text>
-                     </View>
-                  ))}
+                  <HorizontalRule marginBottom={spacing.lg} />
+                  {currentReading && (
+                     <>
+                        <View style={styles.itemGroup}>
+                           <Text style={styles.itemHeader}>Systolic</Text>
+                           <Text style={styles.itemDetail}>
+                              {currentReading.systolic}
+                           </Text>
+                        </View>
+                        <View style={styles.itemGroup}>
+                           <Text style={styles.itemHeader}>Diastolic</Text>
+                           <Text style={styles.itemDetail}>
+                              {currentReading.diastolic}
+                           </Text>
+                        </View>
+                        <View style={styles.itemGroup}>
+                           <Text style={styles.itemHeader}>Pulse</Text>
+                           <Text style={styles.itemDetail}>
+                              {currentReading.pulse}
+                           </Text>
+                        </View>
+                        <View style={styles.itemGroup}>
+                           <Text style={styles.itemHeader}>Timestamp</Text>
+                           <Text style={styles.itemDetailTimestamp}>
+                              {formatTimestamp(currentReading.timestamp)}
+                           </Text>
+                        </View>
+                     </>
+                  )}
                </View>
 
                <View style={styles.box}>
@@ -189,59 +227,75 @@ const getScreenStyles = (colorScheme: "light" | "dark") =>
          backgroundColor: Colors[colorScheme].background,
       },
       boxHeader: {
-         fontSize: 18,
+         fontSize: 20,
          fontWeight: "bold",
          color: Colors[colorScheme].text,
-         marginBottom: spacing.sm,
-      },
-      itemGroup: {
          marginBottom: spacing.md,
       },
+      itemGroup: {
+         marginBottom: spacing.lg,
+         paddingHorizontal: spacing.sm,
+      },
       itemHeader: {
-         fontSize: 14,
+         fontSize: 16,
+         color: Colors[colorScheme].textMuted,
+         marginBottom: spacing.xs,
       },
       itemDetail: {
-         fontSize: 24,
-         fontWeight: "semibold",
+         fontSize: 28,
+         fontWeight: "600",
          color: Colors[colorScheme].text,
+      },
+      itemDetailTimestamp: {
+         fontSize: 18,
+         fontWeight: "500",
+         color: Colors[colorScheme].text,
+         marginTop: spacing.xs,
       },
       symptom: {
          display: "flex",
          flexDirection: "row",
-         flex: 1,
+         alignItems: "center",
          justifyContent: "space-between",
+         paddingVertical: spacing.sm,
       },
       box: {
          backgroundColor: Colors[colorScheme].card,
-         borderRadius: 12,
-         padding: spacing.md,
+         borderRadius: 16,
+         padding: spacing.lg,
          shadowColor: "#000",
-         shadowOffset: { width: 0, height: 1 },
-         shadowOpacity: 0.1,
-         shadowRadius: 4,
-         elevation: 3,
-         marginBottom: spacing.lg,
+         shadowOffset: { width: 0, height: 2 },
+         shadowOpacity: colorScheme === "dark" ? 0.25 : 0.1,
+         shadowRadius: 8,
+         elevation: 5,
+         marginBottom: spacing.xl,
       },
       noteBox: {
          color: Colors[colorScheme].text,
          fontSize: 16,
-         minHeight: 100,
+         minHeight: 120,
          textAlignVertical: "top",
+         backgroundColor: Colors[colorScheme].inputBackground,
+         borderRadius: 8,
+         padding: spacing.md,
+         borderWidth: 1,
+         borderColor: Colors[colorScheme].border,
       },
       scrollContainer: {
          flexGrow: 1,
+         paddingBottom: spacing.lg,
       },
       container: {
          flex: 1,
          backgroundColor: Colors[colorScheme].background,
          paddingHorizontal: spacing.lg,
-         paddingTop: spacing.md,
+         paddingTop: spacing.lg,
       },
       title: {
-         fontSize: 28,
+         fontSize: 32,
          fontWeight: "bold",
          color: Colors[colorScheme].text,
-         textAlign: "center",
+         textAlign: "left",
          marginBottom: spacing.xl,
       },
       readingsContainer: {
