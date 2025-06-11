@@ -5,6 +5,7 @@ import {
    SafeAreaView,
    StyleSheet,
    Pressable,
+   TouchableOpacity,
 } from "react-native";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -47,6 +48,7 @@ const DevicesScreen: React.FC = () => {
    const sheetIndexMap = {
       READY: -1,
       PAIRING: 1,
+      PAIRED: 2,
       NOTFOUND: 1,
    };
 
@@ -60,20 +62,10 @@ const DevicesScreen: React.FC = () => {
    }, []);
 
    useEffect(() => {
-      if (pairingStatus === "PAIRED") {
-         bottomSheetRef.current?.close();
-         router.push("/readings");
-         setPairingStatus("READY");
-         return;
-      }
-
-      const index = sheetIndexMap[pairingStatus];
-      if (index === -1) {
-         bottomSheetRef.current?.close();
-      } else {
-         bottomSheetRef.current?.snapToIndex(index);
-      }
-   }, [pairingStatus, router]);
+      let index = sheetIndexMap[pairingStatus];
+      if (index == -1) bottomSheetRef.current?.close();
+      else bottomSheetRef.current?.snapToIndex(index);
+   }, [pairingStatus]);
 
    const handlePairDevice = async () => {
       if (pairingStatus !== "READY") return;
@@ -87,7 +79,6 @@ const DevicesScreen: React.FC = () => {
 
    const handleSheetChanges = useCallback(
       (index: number) => {
-         console.log(index, pairingStatus);
          if (index !== 2 && pairingStatus === "PAIRED")
             setPairingStatus("READY");
       },
@@ -119,11 +110,15 @@ const DevicesScreen: React.FC = () => {
 
                   <View style={styles.devicesContainer}>
                      {devices.map((device) => (
-                        <DeviceCard
-                           key={device.id}
-                           device={device}
-                           colorScheme={colorScheme}
-                        />
+                        <TouchableOpacity
+                           onPress={() => router.push("/(app)/readings")}
+                        >
+                           <DeviceCard
+                              key={device.id}
+                              device={device}
+                              colorScheme={colorScheme}
+                           />
+                        </TouchableOpacity>
                      ))}
                   </View>
                </View>
@@ -131,6 +126,7 @@ const DevicesScreen: React.FC = () => {
 
             <BottomSheet
                ref={bottomSheetRef}
+               onChange={handleSheetChanges}
                index={-1}
                snapPoints={["25%", "50%"]}
             >
@@ -149,6 +145,29 @@ const DevicesScreen: React.FC = () => {
                            indeterminate
                            style={styles.drawerProgressBar}
                         />
+                     </View>
+                  )}
+                  {pairingStatus === "PAIRED" && (
+                     <View style={styles.drawerContainer}>
+                        <Text style={styles.drawerTitle}>Device Paired</Text>
+                        <Image
+                           style={styles.deviceImage}
+                           source="http://192.168.68.71:8081/files/BP792IT.jpg"
+                        ></Image>
+                        <Text style={styles.drawerText}>
+                           Your Blood Pressure Monitor is now paired with your
+                           account.
+                        </Text>
+                        <Pressable
+                           style={({ pressed }) => [
+                              commonStyles.button,
+                              pressed && commonStyles.buttonPressed,
+                              { width: "100%", maxWidth: 120 },
+                           ]}
+                           onPress={() => setPairingStatus("READY")}
+                        >
+                           <Text style={commonStyles.buttonText}>Done</Text>
+                        </Pressable>
                      </View>
                   )}
                </BottomSheetView>
