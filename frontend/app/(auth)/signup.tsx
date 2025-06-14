@@ -46,7 +46,11 @@ const calculatePasswordStrength = (passwordVerification: string): Strength => {
       /[!@#$%^&*]/.test(passwordVerification)
    ) {
       return "strong";
-   } else if (passwordVerification.length >= 6 && /\d/.test(passwordVerification) && /[A-Za-z]/.test(passwordVerification)) {
+   } else if (
+      passwordVerification.length >= 6 &&
+      /\d/.test(passwordVerification) &&
+      /[A-Za-z]/.test(passwordVerification)
+   ) {
       return "medium";
    } else if (passwordVerification.length > 0) {
       return "weak";
@@ -61,7 +65,8 @@ const passwordRequirements = [
    },
    {
       label: "At least one uppercase letter",
-      test: (passwordVerification: string) => /[A-Z]/.test(passwordVerification),
+      test: (passwordVerification: string) =>
+         /[A-Z]/.test(passwordVerification),
    },
    {
       label: "At least one number",
@@ -69,7 +74,8 @@ const passwordRequirements = [
    },
    {
       label: "At least one special character (!@#$%^&*)",
-      test: (passwordVerification: string) => /[!@#$%^&*]/.test(passwordVerification),
+      test: (passwordVerification: string) =>
+         /[!@#$%^&*]/.test(passwordVerification),
    },
 ];
 
@@ -308,22 +314,39 @@ const SignUpScreen: React.FC = () => {
                   />
 
                   {passwordFocused && (
-                     <View style={{ marginTop: 2, marginBottom: 4, paddingHorizontal: 14 }}>
+                     <View
+                        style={{
+                           marginTop: 2,
+                           marginBottom: 4,
+                           paddingHorizontal: 14,
+                        }}
+                     >
                         {passwordRequirements.map((req, i) => {
                            const passed = req.test(form.password);
                            return (
-                              <View key={i} style={{ flexDirection: "row", alignItems: "center", marginBottom: 2 }}>
+                              <View
+                                 key={i}
+                                 style={{
+                                    flexDirection: "row",
+                                    alignItems: "center",
+                                    marginBottom: 2,
+                                 }}
+                              >
                                  <Feather
                                     name={passed ? "check-circle" : "circle"}
                                     size={16}
                                     color={passed ? "#5cb85c" : "#bbb"}
                                     style={{ marginRight: 6 }}
                                  />
-                                 <Text style={{
-                                    fontSize: 13,
-                                    color: passed ? "#5cb85c" : "#888",
-                                    textDecorationLine: passed ? "none" : "none",
-                                 }}>
+                                 <Text
+                                    style={{
+                                       fontSize: 13,
+                                       color: passed ? "#5cb85c" : "#888",
+                                       textDecorationLine: passed
+                                          ? "none"
+                                          : "none",
+                                    }}
+                                 >
                                     {req.label}
                                  </Text>
                               </View>
@@ -516,25 +539,25 @@ const SignUpScreen: React.FC = () => {
 };
 
 const FormInput = ({
-                      icon,
-                      placeholder,
-                      value,
-                      name,
-                      error,
-                      onChange,
-                      colorScheme,
-                      secureTextEntry,
-                      keyboardType,
-                      autoCapitalize,
-                      autoComplete,
-                      textContentType,
-                      autoCorrect,
-                      maxLength,
-                      rightIcon,
-                      onRightIconPress,
-                      onFocus,
-                      onBlur,
-                   }: {
+   icon,
+   placeholder,
+   value,
+   name,
+   error,
+   onChange,
+   colorScheme,
+   secureTextEntry,
+   keyboardType,
+   autoCapitalize,
+   autoComplete,
+   textContentType,
+   autoCorrect,
+   maxLength,
+   rightIcon,
+   onRightIconPress,
+   onFocus,
+   onBlur,
+}: {
    icon: string;
    placeholder: string;
    value: string;
