@@ -15,6 +15,7 @@ import {
    StyleSheet,
 } from "react-native";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import { Feather } from "@expo/vector-icons";
 import { apiService } from "@/service/api";
 import { SignUpRequest, BackendUser } from "@/types/auth";
 import { useAuth } from "@/context/AuthContext";
@@ -37,21 +38,46 @@ type Errors = {
    gender: string | null;
 };
 
-const calculatePasswordStrength = (pw: string): Strength => {
+const calculatePasswordStrength = (passwordVerification: string): Strength => {
    if (
-      pw.length >= 8 &&
-      /[A-Z]/.test(pw) &&
-      /\d/.test(pw) &&
-      /[!@#$%^&*]/.test(pw)
+      passwordVerification.length >= 8 &&
+      /[A-Z]/.test(passwordVerification) &&
+      /\d/.test(passwordVerification) &&
+      /[!@#$%^&*]/.test(passwordVerification)
    ) {
       return "strong";
-   } else if (pw.length >= 6 && /\d/.test(pw) && /[A-Za-z]/.test(pw)) {
+   } else if (
+      passwordVerification.length >= 6 &&
+      /\d/.test(passwordVerification) &&
+      /[A-Za-z]/.test(passwordVerification)
+   ) {
       return "medium";
-   } else if (pw.length > 0) {
+   } else if (passwordVerification.length > 0) {
       return "weak";
    }
    return "";
 };
+
+const passwordRequirements = [
+   {
+      label: "At least 8 characters",
+      test: (passwordVerification: string) => passwordVerification.length >= 8,
+   },
+   {
+      label: "At least one uppercase letter",
+      test: (passwordVerification: string) =>
+         /[A-Z]/.test(passwordVerification),
+   },
+   {
+      label: "At least one number",
+      test: (passwordVerification: string) => /\d/.test(passwordVerification),
+   },
+   {
+      label: "At least one special character (!@#$%^&*)",
+      test: (passwordVerification: string) =>
+         /[!@#$%^&*]/.test(passwordVerification),
+   },
+];
 
 const genderOptions = [
    { label: "Male", value: "MALE" },
@@ -93,6 +119,7 @@ const SignUpScreen: React.FC = () => {
    const [showPassword, setShowPassword] = useState(false);
    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
    const [showGenderModal, setShowGenderModal] = useState(false);
+   const [passwordFocused, setPasswordFocused] = useState(false);
 
    const onFormChanged = (name: string, value: string) => {
       setForm((prev) => ({ ...prev, [name]: value }));
@@ -282,7 +309,52 @@ const SignUpScreen: React.FC = () => {
                      secureTextEntry={!showPassword}
                      rightIcon={showPassword ? "visibility-off" : "visibility"}
                      onRightIconPress={() => setShowPassword(!showPassword)}
+                     onFocus={() => setPasswordFocused(true)}
+                     onBlur={() => setPasswordFocused(false)}
                   />
+
+                  {passwordFocused && (
+                     <View
+                        style={{
+                           marginTop: 2,
+                           marginBottom: 4,
+                           paddingHorizontal: 14,
+                        }}
+                     >
+                        {passwordRequirements.map((req, i) => {
+                           const passed = req.test(form.password);
+                           return (
+                              <View
+                                 key={i}
+                                 style={{
+                                    flexDirection: "row",
+                                    alignItems: "center",
+                                    marginBottom: 2,
+                                 }}
+                              >
+                                 <Feather
+                                    name={passed ? "check-circle" : "circle"}
+                                    size={16}
+                                    color={passed ? "#5cb85c" : "#bbb"}
+                                    style={{ marginRight: 6 }}
+                                 />
+                                 <Text
+                                    style={{
+                                       fontSize: 13,
+                                       color: passed ? "#5cb85c" : "#888",
+                                       textDecorationLine: passed
+                                          ? "none"
+                                          : "none",
+                                    }}
+                                 >
+                                    {req.label}
+                                 </Text>
+                              </View>
+                           );
+                        })}
+                     </View>
+                  )}
+
                   {passwordStrength !== "" && (
                      <View style={passwordStyles.strengthWrapper}>
                         <View style={passwordStyles.strengthTrack}>
@@ -483,6 +555,8 @@ const FormInput = ({
    maxLength,
    rightIcon,
    onRightIconPress,
+   onFocus,
+   onBlur,
 }: {
    icon: string;
    placeholder: string;
@@ -500,6 +574,8 @@ const FormInput = ({
    maxLength?: number;
    rightIcon?: string;
    onRightIconPress?: () => void;
+   onFocus?: () => void;
+   onBlur?: () => void;
 }) => {
    const styles = getStyles(colorScheme);
    return (
@@ -529,6 +605,8 @@ const FormInput = ({
                textContentType={textContentType}
                autoCorrect={autoCorrect}
                maxLength={maxLength}
+               onFocus={onFocus}
+               onBlur={onBlur}
             />
             {rightIcon && (
                <Pressable onPress={onRightIconPress} style={styles.eyeButton}>
@@ -563,7 +641,6 @@ const getPasswordStyles = (colorScheme: "light" | "dark") =>
          height: "100%",
          borderRadius: 4,
          width: "0%",
-         transitionDuration: "300ms",
       },
       strengthLabel: {
          marginTop: 4,
