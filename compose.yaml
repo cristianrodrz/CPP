@@ -1,6 +1,11 @@
 name: px-um
 
+volumes:
+  mysql-data: {}
+  aidbox_pg_data: {}
+
 services:
+  # Existing MySQL database for user management
   db:
     image: mysql:8.0.40
     ports:
@@ -14,6 +19,55 @@ services:
     volumes:
       - mysql-data:/var/lib/mysql
 
+  # Aidbox PostgreSQL database for FHIR data
+  aidbox_db:
+    image: healthsamurai/aidboxdb:17
+    ports:
+      - "5432:5432"
+    volumes:
+      - aidbox_pg_data:/var/lib/postgresql/data:delegated
+    environment:
+      POSTGRES_USER: aidbox
+      POSTGRES_PORT: '5432'
+      POSTGRES_DB: aidbox
+      POSTGRES_PASSWORD: SjvWC3fGnO
+    networks:
+      - net
+
+  # Aidbox FHIR server
+  aidbox:
+    image: healthsamurai/aidboxone:edge
+    pull_policy: always
+    depends_on:
+      - aidbox_db
+    ports:
+      - "8101:8080"
+    environment:
+      AIDBOX_TERMINOLOGY_SERVICE_BASE_URL: https://tx.health-samurai.io/fhir
+      AIDBOX_FHIR_PACKAGES: hl7.fhir.r4.core#4.0.1
+      AIDBOX_LICENSE: eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJvZmZsaW5lIjpmYWxzZSwiY3JlYXRvciI6eyJpZCI6IjY5YWU2NDg3LWQ4NGEtNGMwZS05OTUzLWZlYmJhOTUzZjVlYiIsInJlc291cmNlVHlwZSI6IlVzZXIifSwia2V5Ijoib25saW5lLTIwMjIwNTI0LTE0MzY0NyIsIm5hbWUiOiJBaWRib3ggbG9jYWwgIzE3OTgxIiwiZXhwaXJhdGlvbiI6IjIxMjQtMDEtMjhUMjA6NDg6MjguMjQ4WiIsInR5cGUiOiJkZXZlbG9wbWVudCIsImNyZWF0ZWQiOiIyMDI1LTAyLTIwVDIwOjQ4OjI4LjI0OFoiLCJtYXgtaW5zdGFuY2VzIjoyLCJtYXgtZGItc2l6ZSI6NTM2ODcwOTEyMCwicHJvZHVjdCI6ImFpZGJveCIsInByb2plY3QiOnsiaWQiOiJjMjIwODMzOC0wYWI2LTQ0NWMtOGFiYy02NTcwZDZlZmM3N2MiLCJyZXNvdXJjZVR5cGUiOiJQcm9qZWN0In0sInN0YXR1cyI6ImFjdGl2ZSIsImlkIjoiMzA0Yzk5MDEtNzU2ZS00MGUxLTgyMTYtZTE3ODcyNGJkZjBmIiwiaW5mbyI6eyJob3N0aW5nIjoic2VsZi1ob3N0ZWQifSwiaXNzdWVyIjoiaHR0cHM6Ly9haWRib3guYXBwIn0.OAiwHc8D2hVhPKrG3pGjEhVS2s9FfgXTVHQQZpW4p40QdN9KX0E9Hk4Xn6M_dyYWd3eaWH69bIHj1aXc4BEiw5lEusCSxxqYPqSbAWHmMkX32PVqNGuybjRvR4iB95SmwhEmdpKkneHA5_7Xi3-DCRbFFu4KmnFMT4ylxH_6daM
+      AIDBOX_FHIR_SCHEMA_VALIDATION: true
+      AIDBOX_CREATED_AT_URL: https://aidbox.app/ex/createdAt
+      BOX_SETTINGS_MODE: read-write
+      AIDBOX_CLIENT_SECRET: hZpB2JalNt
+      AIDBOX_CORRECT_AIDBOX_FORMAT: true
+      AIDBOX_ADMIN_PASSWORD: uWC2eGmOZq
+      AIDBOX_COMPLIANCE: enabled
+      AIDBOX_SECURITY_AUDIT__LOG_ENABLED: true
+      BOX_SEARCH_FHIR__COMPARISONS: true
+      PGHOST: aidbox_db
+      BOX_COMPATIBILITY_VALIDATION_JSON__SCHEMA_REGEX: '#{:fhir-datetime}'
+      BOX_SEARCH_AUTHORIZE_INLINE_REQUESTS: true
+      PGUSER: aidbox
+      AIDBOX_PORT: 8080
+      PGDATABASE: aidbox
+      PGPASSWORD: SjvWC3fGnO
+      PGPORT: '5432'
+      BOX_SEARCH_INCLUDE_CONFORMANT: true
+    networks:
+      - net
+
+  # Your existing Spring Boot backend (User Management)
   backend:
     image: openjdk:21-jdk
     ports:
@@ -35,6 +89,7 @@ services:
     command: bash -c "chmod +x ./mvnw && ./mvnw spring-boot:run && tail -f /dev/null"
     depends_on:
       - db
+      - aidbox
 
   frontend:
     image: node:22.13.0-alpine3.21
@@ -54,6 +109,3 @@ services:
 networks:
   net:
     driver: bridge
-
-volumes:
-  mysql-data:
