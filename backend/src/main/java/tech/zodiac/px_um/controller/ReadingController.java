@@ -21,6 +21,7 @@ import tech.zodiac.px_um.model.Reading;
 import tech.zodiac.px_um.model.User;
 import tech.zodiac.px_um.service.ReadingService;
 import tech.zodiac.px_um.service.UserService;
+import tech.zodiac.px_um.service.ReadingLoggingService;
 
 @RestController
 @RequestMapping("/readings")
@@ -30,6 +31,9 @@ public class ReadingController {
 
     @Autowired
     private UserService userService;
+
+    @Autowired
+    private ReadingLoggingService readingLoggingService;
 
     @GetMapping("/{id}")
     public ResponseEntity<Reading> getReadingById(@PathVariable Integer id) {
@@ -52,6 +56,8 @@ public class ReadingController {
         User user = userService.getUserById(userId);
 
         Reading newReading = readingService.create(user, reading);
+
+        readingLoggingService.logReadingCreation(user, newReading);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(newReading);
     }
