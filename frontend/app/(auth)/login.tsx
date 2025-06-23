@@ -15,16 +15,16 @@ import {
 
 import ToastMessage from "@/components/ui/ToastMessage";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
-import { useColorScheme } from "@/hooks/useColorScheme";
 import { apiService } from "@/service/api";
 import { LoginResponse } from "@/types/auth";
 import { useAuth } from "@/context/AuthContext";
 import { Colors } from "@/constants/colors";
 import { getStyles } from "@/constants/styles";
+import { useTheme } from "@/context/ThemeContext";
 
 const LoginScreen: React.FC = () => {
-   const colorScheme = useColorScheme() ?? "light";
-   const styles = getStyles(colorScheme);
+   const { theme } = useTheme();
+   const styles = getStyles(theme);
    const { signIn } = useAuth();
    const router = useRouter();
 
@@ -119,7 +119,7 @@ const LoginScreen: React.FC = () => {
                   <View style={styles.logoContainer}>
                      <Image
                         source={
-                           colorScheme === "light"
+                           theme === "light"
                               ? require("@/assets/images/adaptit_logo_dark.png")
                               : require("@/assets/images/adaptit_logo_light.png")
                         }
@@ -140,13 +140,13 @@ const LoginScreen: React.FC = () => {
                      <MaterialIcons
                         name="email"
                         size={20}
-                        color={Colors[colorScheme].icon}
+                        color={Colors[theme].icon}
                         style={styles.inputIcon}
                      />
                      <TextInput
                         style={styles.input}
                         placeholder="Email"
-                        placeholderTextColor={Colors[colorScheme].icon}
+                        placeholderTextColor={Colors[theme].icon}
                         value={form.email}
                         onChangeText={(email) => setForm({ ...form, email })}
                         keyboardType="email-address"
@@ -172,13 +172,13 @@ const LoginScreen: React.FC = () => {
                      <MaterialIcons
                         name="lock"
                         size={20}
-                        color={Colors[colorScheme].icon}
+                        color={Colors[theme].icon}
                         style={styles.inputIcon}
                      />
                      <TextInput
                         style={styles.input}
                         placeholder="Password"
-                        placeholderTextColor={Colors[colorScheme].icon}
+                        placeholderTextColor={Colors[theme].icon}
                         value={form.password}
                         onChangeText={(password) =>
                            setForm({ ...form, password })
@@ -194,7 +194,7 @@ const LoginScreen: React.FC = () => {
                         <MaterialIcons
                            name={showPassword ? "visibility-off" : "visibility"}
                            size={20}
-                           color={Colors[colorScheme].icon}
+                           color={Colors[theme].icon}
                         />
                      </Pressable>
                   </View>
