@@ -116,6 +116,7 @@ const SignUpScreen: React.FC = () => {
    const [isLoading, setIsLoading] = useState(false);
    const [toastVisible, setToastVisible] = useState(false);
    const [toastMessage, setToastMessage] = useState("");
+   const [toastType, setToastType] = useState<"success" | "error">("error");
    const [showPassword, setShowPassword] = useState(false);
    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
    const [showGenderModal, setShowGenderModal] = useState(false);
@@ -205,14 +206,22 @@ const SignUpScreen: React.FC = () => {
             },
          );
          processSignupSuccess(userData);
-         router.replace("/(auth)/login");
+
+         setToastMessage("Account created successfully! Please log in.");
+         setToastType("success");
+         setToastVisible(true);
+
+         setTimeout(() => {
+            router.replace("/(auth)/login");
+         }, 1000);
       } catch (err) {
          const msg = err instanceof Error ? err.message.toLowerCase() : "";
-         if (msg.includes("already in use") || msg.includes("duplicate")) {
+         if (msg.includes("already exists") || msg.includes("duplicate")) {
             setToastMessage("Account already exists");
          } else {
             setToastMessage("Signup failed. Please try again later.");
          }
+         setToastType("error");
          setToastVisible(true);
       } finally {
          setIsLoading(false);
@@ -245,6 +254,7 @@ const SignUpScreen: React.FC = () => {
             <ToastMessage
                visible={toastVisible}
                message={toastMessage}
+               type={toastType}
                onHide={() => setToastVisible(false)}
             />
             <ScrollView
