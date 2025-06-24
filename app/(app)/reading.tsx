@@ -122,7 +122,7 @@ const ReadingScreen: React.FC = () => {
    const currentReading = readingData || mockReading;
 
    return (
-      <SafeAreaView style={styles.safeArea}>
+      <View>
          <ScrollView contentContainerStyle={styles.scrollContainer}>
             <View style={styles.container}>
                <Text style={styles.title}>
@@ -215,7 +215,7 @@ const ReadingScreen: React.FC = () => {
                </Pressable>
             </View>
          )}
-      </SafeAreaView>
+      </View>
    );
 };
 

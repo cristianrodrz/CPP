@@ -91,100 +91,96 @@ const DevicesScreen: React.FC = () => {
    );
 
    return (
-      <SafeAreaView style={styles.safeArea}>
-         <GestureHandlerRootView>
-            <ScrollView contentContainerStyle={styles.scrollContainer}>
-               <View style={styles.container}>
-                  <Text style={styles.title}>Devices</Text>
+      <GestureHandlerRootView>
+         <ScrollView contentContainerStyle={styles.scrollContainer}>
+            <View style={styles.container}>
+               <Text style={styles.title}>Devices</Text>
 
-                  <View style={styles.header}>
+               <View style={styles.header}>
+                  <Pressable
+                     style={({ pressed }) => [
+                        commonStyles.button,
+                        pressed && commonStyles.buttonPressed,
+                        pairingStatus !== "READY" &&
+                           commonStyles.buttonDisabled,
+                     ]}
+                     onPress={handlePairDevice}
+                  >
+                     <Text style={commonStyles.buttonText}>Pair a device</Text>
+                  </Pressable>
+               </View>
+
+               <View style={styles.devicesContainer}>
+                  {devices.map((device) => (
+                     <TouchableOpacity
+                        key={device.id}
+                        onPress={() => router.push("/(app)/reading-list")}
+                     >
+                        <DeviceCard device={device} />
+                     </TouchableOpacity>
+                  ))}
+               </View>
+            </View>
+         </ScrollView>
+
+         <BottomSheet
+            ref={bottomSheetRef}
+            onChange={handleSheetChanges}
+            index={-1}
+            snapPoints={["25%", "50%"]}
+            handleStyle={commonStyles.bottomSheet}
+            handleIndicatorStyle={{ backgroundColor: colors.text }}
+            backgroundStyle={commonStyles.bottomSheet}
+         >
+            <BottomSheetView>
+               {pairingStatus === "PAIRING" && (
+                  <View style={styles.drawerContainer}>
+                     <Text style={styles.drawerTitle}>
+                        Searching for devices
+                     </Text>
+                     <Text style={styles.drawerText}>
+                        Make sure that your device is in pairing mode and
+                        nearby.
+                     </Text>
+                     <ProgressBar
+                        progress={0.5}
+                        indeterminate
+                        style={styles.drawerProgressBar}
+                     />
+                  </View>
+               )}
+
+               {pairingStatus === "PAIRED" && (
+                  <View style={styles.drawerContainer}>
+                     <Text style={styles.drawerTitle}>Device Paired</Text>
+                     <Image
+                        style={styles.deviceImage}
+                        source="http://192.168.68.71:8081/files/BP792IT.jpg"
+                     ></Image>
+                     <Text style={styles.drawerText}>
+                        Your Blood Pressure Monitor is now paired with your
+                        account.
+                     </Text>
                      <Pressable
                         style={({ pressed }) => [
                            commonStyles.button,
                            pressed && commonStyles.buttonPressed,
-                           pairingStatus !== "READY" &&
-                              commonStyles.buttonDisabled,
+                           { width: "100%", maxWidth: 120 },
                         ]}
-                        onPress={handlePairDevice}
+                        onPress={() => setPairingStatus("READY")}
                      >
-                        <Text style={commonStyles.buttonText}>
-                           Pair a device
-                        </Text>
+                        <Text style={commonStyles.buttonText}>Done</Text>
                      </Pressable>
                   </View>
-
-                  <View style={styles.devicesContainer}>
-                     {devices.map((device) => (
-                        <TouchableOpacity
-                           key={device.id}
-                           onPress={() => router.push("/(app)/reading-list")}
-                        >
-                           <DeviceCard device={device} />
-                        </TouchableOpacity>
-                     ))}
-                  </View>
-               </View>
-            </ScrollView>
-
-            <BottomSheet
-               ref={bottomSheetRef}
-               onChange={handleSheetChanges}
-               index={-1}
-               snapPoints={["25%", "50%"]}
-            >
-               <BottomSheetView>
-                  {pairingStatus === "PAIRING" && (
-                     <View style={styles.drawerContainer}>
-                        <Text style={styles.drawerTitle}>
-                           Searching for devices
-                        </Text>
-                        <Text style={styles.drawerText}>
-                           Make sure that your device is in pairing mode and
-                           nearby.
-                        </Text>
-                        <ProgressBar
-                           progress={0.5}
-                           indeterminate
-                           style={styles.drawerProgressBar}
-                        />
-                     </View>
-                  )}
-                  {pairingStatus === "PAIRED" && (
-                     <View style={styles.drawerContainer}>
-                        <Text style={styles.drawerTitle}>Device Paired</Text>
-                        <Image
-                           style={styles.deviceImage}
-                           source="http://192.168.68.71:8081/files/BP792IT.jpg"
-                        ></Image>
-                        <Text style={styles.drawerText}>
-                           Your Blood Pressure Monitor is now paired with your
-                           account.
-                        </Text>
-                        <Pressable
-                           style={({ pressed }) => [
-                              commonStyles.button,
-                              pressed && commonStyles.buttonPressed,
-                              { width: "100%", maxWidth: 120 },
-                           ]}
-                           onPress={() => setPairingStatus("READY")}
-                        >
-                           <Text style={commonStyles.buttonText}>Done</Text>
-                        </Pressable>
-                     </View>
-                  )}
-               </BottomSheetView>
-            </BottomSheet>
-         </GestureHandlerRootView>
-      </SafeAreaView>
+               )}
+            </BottomSheetView>
+         </BottomSheet>
+      </GestureHandlerRootView>
    );
 };
 
 const getStyles = (colors: ThemeColors) =>
    StyleSheet.create({
-      safeArea: {
-         flex: 1,
-         backgroundColor: colors.background,
-      },
       deviceImage: {
          flex: 1,
          width: 120,

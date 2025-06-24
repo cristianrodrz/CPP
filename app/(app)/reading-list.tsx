@@ -41,7 +41,7 @@ const ReadingsScreen: React.FC = () => {
    }, []);
 
    return (
-      <SafeAreaView style={styles.safeArea}>
+      <View>
          <ScrollView contentContainerStyle={styles.scrollContainer}>
             <View style={styles.container}>
                <Text style={styles.title}>Readings</Text>
@@ -77,7 +77,7 @@ const ReadingsScreen: React.FC = () => {
                <Text style={commonStyles.buttonText}>New Reading</Text>
             </Pressable>
          </View>
-      </SafeAreaView>
+      </View>
    );
 };
 

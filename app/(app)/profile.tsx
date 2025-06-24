@@ -16,7 +16,7 @@ const Profile: React.FC = () => {
    const styles = getCommonStyles(colors);
 
    return (
-      <SafeAreaView style={styles.safeArea}>
+      <View>
          <View style={styles.avatarContainer}>
             <View style={styles.profileCircle}>
                <Text style={styles.profileInitials}>
@@ -93,7 +93,7 @@ const Profile: React.FC = () => {
                />
             </Pressable>
          </View>
-      </SafeAreaView>
+      </View>
    );
 };
 

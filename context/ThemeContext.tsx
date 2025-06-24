@@ -18,6 +18,8 @@ export const ThemeProvider: React.FC<{ children: ReactNode }> = ({
    const colorScheme = useColorScheme() || "light";
    const value = { theme: colorScheme, colors: Colors[colorScheme] };
 
+   console.log(`Using color scheme: ${colorScheme}`);
+
    return (
       <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
    );
