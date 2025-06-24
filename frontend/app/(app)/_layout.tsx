@@ -6,6 +6,29 @@ import Header from "@/components/ui/Header";
 import Navigation from "@/components/ui/Navigation";
 import { ThemeColors, useTheme } from "@/context/ThemeContext";
 
+const tabs = [
+   { label: "Summary", icon: "home-outline", iconFocused: "home", route: "/" },
+   {
+      label: "Browse",
+      icon: "search-outline",
+      iconFocused: "search",
+      route: "",
+   },
+   {
+      label: "Devices",
+      icon: "phone-portrait-outline",
+      iconFocused: "phone-portrait",
+      route: "/devices",
+   },
+   { label: "Sharing", icon: "share", iconFocused: "share", route: "" },
+   {
+      label: "Profile",
+      icon: "person-circle-outline",
+      iconFocused: "person-circle",
+      route: "/profile",
+   },
+];
+
 const AppLayout: React.FC = () => {
    const { colors } = useTheme();
    const styles = useMemo(() => getStyles(colors), [colors]);
@@ -16,7 +39,7 @@ const AppLayout: React.FC = () => {
          <View style={styles.content}>
             <Slot />
          </View>
-         <Navigation />
+         <Navigation tabs={tabs} />
       </View>
    );
 };

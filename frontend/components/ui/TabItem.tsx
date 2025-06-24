@@ -6,7 +6,7 @@ import { useTheme } from "@/context/ThemeContext";
 import { getCommonStyles } from "@/constants/styles";
 import { spacing } from "@/constants/spacing";
 
-interface Tab {
+export interface Tab {
    label: string;
    icon: string;
    iconFocused: string;
