@@ -4,7 +4,6 @@ import {
    View,
    Text,
    TextInput,
-   SafeAreaView,
    KeyboardAvoidingView,
    Platform,
    Pressable,
@@ -101,147 +100,141 @@ const LoginScreen: React.FC = () => {
    };
 
    return (
-      <SafeAreaView style={styles.safeArea}>
-         <KeyboardAvoidingView
-            behavior={Platform.OS === "ios" ? "padding" : "height"}
-            style={styles.keyboardAvoidingView}
+      <KeyboardAvoidingView
+         behavior={Platform.OS === "ios" ? "padding" : "height"}
+         style={styles.keyboardAvoidingView}
+      >
+         <ToastMessage
+            visible={toast.visible}
+            message={toast.message}
+            onHide={() => setToast({ message: "", visible: false })}
+         />
+         <ScrollView
+            contentContainerStyle={styles.scrollViewContent}
+            keyboardShouldPersistTaps="handled"
          >
-            <ToastMessage
-               visible={toast.visible}
-               message={toast.message}
-               onHide={() => setToast({ message: "", visible: false })}
-            />
-            <ScrollView
-               contentContainerStyle={styles.scrollViewContent}
-               keyboardShouldPersistTaps="handled"
-            >
-               <View style={styles.formContainer}>
-                  <View style={styles.logoContainer}>
-                     <Image
-                        source={
-                           theme === "light"
-                              ? require("@/assets/images/adaptit_logo_dark.png")
-                              : require("@/assets/images/adaptit_logo_light.png")
-                        }
-                        style={styles.logo}
-                     />
-                  </View>
-                  <Text style={styles.title}>Welcome back</Text>
+            <View style={styles.formContainer}>
+               <View style={styles.logoContainer}>
+                  <Image
+                     source={
+                        theme === "light"
+                           ? require("@/assets/images/adaptit_logo_dark.png")
+                           : require("@/assets/images/adaptit_logo_light.png")
+                     }
+                     style={styles.logo}
+                  />
+               </View>
+               <Text style={styles.title}>Welcome back</Text>
 
-                  <View
-                     style={[
-                        styles.inputGroup,
-                        errors.emailError && {
-                           borderColor: Colors.light.error,
-                           borderWidth: 1.2,
-                        },
-                     ]}
+               <View
+                  style={[
+                     styles.inputGroup,
+                     errors.emailError && {
+                        borderColor: Colors.light.error,
+                        borderWidth: 1.2,
+                     },
+                  ]}
+               >
+                  <MaterialIcons
+                     name="email"
+                     size={20}
+                     color={Colors[theme].icon}
+                     style={styles.inputIcon}
+                  />
+                  <TextInput
+                     style={styles.input}
+                     placeholder="Email"
+                     placeholderTextColor={Colors[theme].icon}
+                     value={form.email}
+                     onChangeText={(email) => setForm({ ...form, email })}
+                     keyboardType="email-address"
+                     autoCapitalize="none"
+                     autoComplete="email"
+                     textContentType="emailAddress"
+                  />
+               </View>
+
+               {errors.emailError && (
+                  <Text style={styles.errorText}>{errors.emailError}</Text>
+               )}
+
+               <View
+                  style={[
+                     styles.inputGroup,
+                     errors.passwordError && {
+                        borderColor: Colors.light.error,
+                        borderWidth: 1.2,
+                     },
+                  ]}
+               >
+                  <MaterialIcons
+                     name="lock"
+                     size={20}
+                     color={Colors[theme].icon}
+                     style={styles.inputIcon}
+                  />
+                  <TextInput
+                     style={styles.input}
+                     placeholder="Password"
+                     placeholderTextColor={Colors[theme].icon}
+                     value={form.password}
+                     onChangeText={(password) => setForm({ ...form, password })}
+                     secureTextEntry={!showPassword}
+                     autoComplete="current-password"
+                     textContentType="password"
+                  />
+                  <Pressable
+                     onPress={() => setShowPassword(!showPassword)}
+                     style={styles.eyeButton}
                   >
                      <MaterialIcons
-                        name="email"
+                        name={showPassword ? "visibility-off" : "visibility"}
                         size={20}
                         color={Colors[theme].icon}
-                        style={styles.inputIcon}
                      />
-                     <TextInput
-                        style={styles.input}
-                        placeholder="Email"
-                        placeholderTextColor={Colors[theme].icon}
-                        value={form.email}
-                        onChangeText={(email) => setForm({ ...form, email })}
-                        keyboardType="email-address"
-                        autoCapitalize="none"
-                        autoComplete="email"
-                        textContentType="emailAddress"
-                     />
-                  </View>
+                  </Pressable>
+               </View>
+               {errors.passwordError && (
+                  <Text style={styles.errorText}>{errors.passwordError}</Text>
+               )}
 
-                  {errors.emailError && (
-                     <Text style={styles.errorText}>{errors.emailError}</Text>
-                  )}
-
-                  <View
-                     style={[
-                        styles.inputGroup,
-                        errors.passwordError && {
-                           borderColor: Colors.light.error,
-                           borderWidth: 1.2,
-                        },
-                     ]}
-                  >
-                     <MaterialIcons
-                        name="lock"
-                        size={20}
-                        color={Colors[theme].icon}
-                        style={styles.inputIcon}
-                     />
-                     <TextInput
-                        style={styles.input}
-                        placeholder="Password"
-                        placeholderTextColor={Colors[theme].icon}
-                        value={form.password}
-                        onChangeText={(password) =>
-                           setForm({ ...form, password })
-                        }
-                        secureTextEntry={!showPassword}
-                        autoComplete="current-password"
-                        textContentType="password"
-                     />
-                     <Pressable
-                        onPress={() => setShowPassword(!showPassword)}
-                        style={styles.eyeButton}
-                     >
-                        <MaterialIcons
-                           name={showPassword ? "visibility-off" : "visibility"}
-                           size={20}
-                           color={Colors[theme].icon}
-                        />
-                     </Pressable>
-                  </View>
-                  {errors.passwordError && (
-                     <Text style={styles.errorText}>
-                        {errors.passwordError}
+               <Link href="/(auth)/forgot-password" asChild>
+                  <Pressable style={styles.forgotPasswordContainer}>
+                     <Text style={styles.forgotPasswordText}>
+                        Forgot Password?
                      </Text>
-                  )}
+                  </Pressable>
+               </Link>
 
-                  <Link href="/(auth)/forgot-password" asChild>
-                     <Pressable style={styles.forgotPasswordContainer}>
-                        <Text style={styles.forgotPasswordText}>
-                           Forgot Password?
-                        </Text>
+               <Pressable
+                  style={({ pressed }) => [
+                     styles.button,
+                     pressed && styles.buttonPressed,
+                     isLoading && styles.buttonDisabled,
+                  ]}
+                  onPress={handleLogin}
+                  disabled={isLoading}
+               >
+                  {isLoading ? (
+                     <ActivityIndicator color={Colors.dark.text} />
+                  ) : (
+                     <Text style={styles.buttonText}>Login</Text>
+                  )}
+               </Pressable>
+
+               <View style={styles.footer}>
+                  <Text style={styles.footerText}>
+                     Do not have an account?{" "}
+                  </Text>
+                  <Link href="/(auth)/signup" replace asChild>
+                     <Pressable>
+                        <Text style={styles.linkText}>Sign Up</Text>
                      </Pressable>
                   </Link>
-
-                  <Pressable
-                     style={({ pressed }) => [
-                        styles.button,
-                        pressed && styles.buttonPressed,
-                        isLoading && styles.buttonDisabled,
-                     ]}
-                     onPress={handleLogin}
-                     disabled={isLoading}
-                  >
-                     {isLoading ? (
-                        <ActivityIndicator color={Colors.dark.text} />
-                     ) : (
-                        <Text style={styles.buttonText}>Login</Text>
-                     )}
-                  </Pressable>
-
-                  <View style={styles.footer}>
-                     <Text style={styles.footerText}>
-                        Do not have an account?{" "}
-                     </Text>
-                     <Link href="/(auth)/signup" replace asChild>
-                        <Pressable>
-                           <Text style={styles.linkText}>Sign Up</Text>
-                        </Pressable>
-                     </Link>
-                  </View>
                </View>
-            </ScrollView>
-         </KeyboardAvoidingView>
-      </SafeAreaView>
+            </View>
+         </ScrollView>
+      </KeyboardAvoidingView>
    );
 };
 

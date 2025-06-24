@@ -1,24 +1,25 @@
 import { Slot } from "expo-router";
-import { View, StyleSheet, useColorScheme } from "react-native";
+import { View, StyleSheet } from "react-native";
 
-import { Colors } from "@/constants/colors";
+import { ThemeColors, useTheme } from "@/context/ThemeContext";
 
-export default function SettingsLayout() {
-   const colorScheme = useColorScheme() ?? "light";
-   const styles = getStyles(colorScheme);
+const SettingsLayout = () => {
+   const { colors } = useTheme();
+   const styles = getStyles(colors);
 
    return (
       <View style={styles.container}>
          <Slot />
       </View>
    );
-}
+};
 
-// TODO: Are these styles unique?
-const getStyles = (colorScheme: "light" | "dark") =>
+const getStyles = (colors: ThemeColors) =>
    StyleSheet.create({
       container: {
          flex: 1,
-         backgroundColor: Colors[colorScheme].background,
+         backgroundColor: colors.background,
       },
    });
+
+export default SettingsLayout;

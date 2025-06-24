@@ -16,6 +16,10 @@ export const getCommonStyles = (colors: ThemeColors) => {
          paddingHorizontal: 20,
          backgroundColor: colors.background,
       },
+      bottomSheet: {
+         backgroundColor: colors.inputBackground,
+         color: colors.text,
+      },
       shadow: {
          shadowColor: "#000",
          shadowOffset: {
@@ -115,6 +119,7 @@ export const getCommonStyles = (colors: ThemeColors) => {
       },
       keyboardAvoidingView: {
          flex: 1,
+         backgroundColor: colors.background,
       },
       scrollViewContent: {
          flexGrow: 1,
@@ -299,7 +304,7 @@ export const getCommonStyles = (colors: ThemeColors) => {
          justifyContent: "space-around",
          paddingBottom: 15,
          paddingTop: 20,
-         marginBottom: 30,
+         // marginBottom: 30,
       },
       tab: {
          flex: 1,

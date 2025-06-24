@@ -39,8 +39,8 @@ const TabItem: React.FC<{
             <Text
                style={[
                   focused && { fontWeight: "bold" },
-                  !focused && { fontWeight: "500" },
-                  { marginTop: spacing.xs },
+                  !focused && { fontWeight: "normal" },
+                  { marginTop: spacing.xs, color: colors.text },
                ]}
             >
                {tab.label}

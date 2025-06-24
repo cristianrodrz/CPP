@@ -35,7 +35,7 @@ const AppLayout: React.FC = () => {
 
    return (
       <View style={styles.container}>
-         <Header />
+         {/* <Header /> */}
          <View style={styles.content}>
             <Slot />
          </View>

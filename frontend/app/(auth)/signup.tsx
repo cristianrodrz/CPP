@@ -246,308 +246,299 @@ const SignUpScreen: React.FC = () => {
    } as const;
 
    return (
-      <SafeAreaView style={commonStyles.safeArea}>
-         <KeyboardAvoidingView
-            behavior={Platform.OS === "ios" ? "padding" : "height"}
-            style={commonStyles.keyboardAvoidingView}
+      <KeyboardAvoidingView
+         behavior={Platform.OS === "ios" ? "padding" : "height"}
+         style={commonStyles.keyboardAvoidingView}
+      >
+         <ToastMessage
+            visible={toastVisible}
+            message={toastMessage}
+            type={toastType}
+            onHide={() => setToastVisible(false)}
+         />
+         <ScrollView
+            contentContainerStyle={commonStyles.scrollViewContent}
+            keyboardShouldPersistTaps="handled"
          >
-            <ToastMessage
-               visible={toastVisible}
-               message={toastMessage}
-               type={toastType}
-               onHide={() => setToastVisible(false)}
-            />
-            <ScrollView
-               contentContainerStyle={commonStyles.scrollViewContent}
-               keyboardShouldPersistTaps="handled"
-            >
-               <View style={commonStyles.formContainer}>
-                  <View style={commonStyles.logoContainer}>
-                     <Image
-                        source={require("@/assets/images/adaptit_logo_dark.png")}
-                        style={commonStyles.logo}
-                     />
-                  </View>
-                  <Text style={commonStyles.title}>Create an account</Text>
-
-                  <FormInput
-                     icon="email"
-                     placeholder="Email"
-                     value={form.email}
-                     name="email"
-                     error={errors.email}
-                     keyboardType="email-address"
-                     onChange={onFormChanged}
-                     colorScheme={theme}
-                     autoCapitalize="none"
-                     autoComplete="email"
-                     textContentType="emailAddress"
+            <View style={commonStyles.formContainer}>
+               <View style={commonStyles.logoContainer}>
+                  <Image
+                     source={require("@/assets/images/adaptit_logo_dark.png")}
+                     style={commonStyles.logo}
                   />
+               </View>
+               <Text style={commonStyles.title}>Create an account</Text>
 
-                  <FormInput
-                     icon="person"
-                     placeholder="First Name"
-                     value={form.firstName}
-                     name="firstName"
-                     error={errors.firstName}
-                     onChange={onFormChanged}
-                     colorScheme={theme}
-                     autoComplete="given-name"
-                  />
+               <FormInput
+                  icon="email"
+                  placeholder="Email"
+                  value={form.email}
+                  name="email"
+                  error={errors.email}
+                  keyboardType="email-address"
+                  onChange={onFormChanged}
+                  colorScheme={theme}
+                  autoCapitalize="none"
+                  autoComplete="email"
+                  textContentType="emailAddress"
+               />
 
-                  <FormInput
-                     icon="person"
-                     placeholder="Last Name"
-                     value={form.lastName}
-                     name="lastName"
-                     error={errors.lastName}
-                     onChange={onFormChanged}
-                     colorScheme={theme}
-                     autoComplete="family-name"
-                  />
+               <FormInput
+                  icon="person"
+                  placeholder="First Name"
+                  value={form.firstName}
+                  name="firstName"
+                  error={errors.firstName}
+                  onChange={onFormChanged}
+                  colorScheme={theme}
+                  autoComplete="given-name"
+               />
 
-                  <FormInput
-                     icon="lock"
-                     placeholder="Password"
-                     value={form.password}
-                     name="password"
-                     error={errors.password}
-                     onChange={onFormChanged}
-                     colorScheme={theme}
-                     autoComplete="new-password"
-                     textContentType="newPassword"
-                     secureTextEntry={!showPassword}
-                     rightIcon={showPassword ? "visibility-off" : "visibility"}
-                     onRightIconPress={() => setShowPassword(!showPassword)}
-                     onFocus={() => setPasswordFocused(true)}
-                     onBlur={() => setPasswordFocused(false)}
-                  />
+               <FormInput
+                  icon="person"
+                  placeholder="Last Name"
+                  value={form.lastName}
+                  name="lastName"
+                  error={errors.lastName}
+                  onChange={onFormChanged}
+                  colorScheme={theme}
+                  autoComplete="family-name"
+               />
 
-                  {passwordFocused && (
-                     <View
-                        style={{
-                           marginTop: 2,
-                           marginBottom: 4,
-                           paddingHorizontal: 14,
-                        }}
-                     >
-                        {passwordRequirements.map((req, i) => {
-                           const passed = req.test(form.password);
-                           return (
-                              <View
-                                 key={i}
+               <FormInput
+                  icon="lock"
+                  placeholder="Password"
+                  value={form.password}
+                  name="password"
+                  error={errors.password}
+                  onChange={onFormChanged}
+                  colorScheme={theme}
+                  autoComplete="new-password"
+                  textContentType="newPassword"
+                  secureTextEntry={!showPassword}
+                  rightIcon={showPassword ? "visibility-off" : "visibility"}
+                  onRightIconPress={() => setShowPassword(!showPassword)}
+                  onFocus={() => setPasswordFocused(true)}
+                  onBlur={() => setPasswordFocused(false)}
+               />
+
+               {passwordFocused && (
+                  <View
+                     style={{
+                        marginTop: 2,
+                        marginBottom: 4,
+                        paddingHorizontal: 14,
+                     }}
+                  >
+                     {passwordRequirements.map((req, i) => {
+                        const passed = req.test(form.password);
+                        return (
+                           <View
+                              key={i}
+                              style={{
+                                 flexDirection: "row",
+                                 alignItems: "center",
+                                 marginBottom: 2,
+                              }}
+                           >
+                              <Feather
+                                 name={passed ? "check-circle" : "circle"}
+                                 size={16}
+                                 color={passed ? "#5cb85c" : "#bbb"}
+                                 style={{ marginRight: 6 }}
+                              />
+                              <Text
                                  style={{
-                                    flexDirection: "row",
-                                    alignItems: "center",
-                                    marginBottom: 2,
+                                    fontSize: 13,
+                                    color: passed ? "#5cb85c" : "#888",
+                                    textDecorationLine: passed
+                                       ? "none"
+                                       : "none",
                                  }}
                               >
-                                 <Feather
-                                    name={passed ? "check-circle" : "circle"}
-                                    size={16}
-                                    color={passed ? "#5cb85c" : "#bbb"}
-                                    style={{ marginRight: 6 }}
-                                 />
-                                 <Text
-                                    style={{
-                                       fontSize: 13,
-                                       color: passed ? "#5cb85c" : "#888",
-                                       textDecorationLine: passed
-                                          ? "none"
-                                          : "none",
-                                    }}
-                                 >
-                                    {req.label}
-                                 </Text>
-                              </View>
-                           );
-                        })}
+                                 {req.label}
+                              </Text>
+                           </View>
+                        );
+                     })}
+                  </View>
+               )}
+
+               {passwordStrength !== "" && (
+                  <View style={styles.strengthWrapper}>
+                     <View style={styles.strengthTrack}>
+                        <View
+                           style={[
+                              styles.strengthFill,
+                              {
+                                 backgroundColor:
+                                    strengthColors[passwordStrength],
+                                 width: strengthWidths[passwordStrength],
+                              },
+                           ]}
+                        />
                      </View>
-                  )}
+                     <Text style={styles.strengthLabel}>
+                        {passwordStrength.charAt(0).toUpperCase() +
+                           passwordStrength.slice(1)}
+                     </Text>
+                  </View>
+               )}
 
-                  {passwordStrength !== "" && (
-                     <View style={styles.strengthWrapper}>
-                        <View style={styles.strengthTrack}>
-                           <View
-                              style={[
-                                 styles.strengthFill,
-                                 {
-                                    backgroundColor:
-                                       strengthColors[passwordStrength],
-                                    width: strengthWidths[passwordStrength],
-                                 },
-                              ]}
-                           />
-                        </View>
-                        <Text style={styles.strengthLabel}>
-                           {passwordStrength.charAt(0).toUpperCase() +
-                              passwordStrength.slice(1)}
-                        </Text>
-                     </View>
-                  )}
+               <FormInput
+                  icon="lock-outline"
+                  placeholder="Confirm Password"
+                  value={form.confirmPassword}
+                  name="confirmPassword"
+                  error={errors.confirmPassword}
+                  onChange={onFormChanged}
+                  colorScheme={theme}
+                  autoComplete="new-password"
+                  textContentType="newPassword"
+                  secureTextEntry={!showConfirmPassword}
+                  rightIcon={
+                     showConfirmPassword ? "visibility-off" : "visibility"
+                  }
+                  onRightIconPress={() =>
+                     setShowConfirmPassword(!showConfirmPassword)
+                  }
+               />
 
-                  <FormInput
-                     icon="lock-outline"
-                     placeholder="Confirm Password"
-                     value={form.confirmPassword}
-                     name="confirmPassword"
-                     error={errors.confirmPassword}
-                     onChange={onFormChanged}
-                     colorScheme={theme}
-                     autoComplete="new-password"
-                     textContentType="newPassword"
-                     secureTextEntry={!showConfirmPassword}
-                     rightIcon={
-                        showConfirmPassword ? "visibility-off" : "visibility"
-                     }
-                     onRightIconPress={() =>
-                        setShowConfirmPassword(!showConfirmPassword)
-                     }
+               <FormInput
+                  icon="calendar-today"
+                  placeholder="YYYY-MM-DD"
+                  value={form.dob}
+                  name="dob"
+                  error={errors.dob}
+                  onChange={onFormChanged}
+                  colorScheme={theme}
+                  keyboardType="numbers-and-punctuation"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  maxLength={10}
+               />
+
+               <View
+                  style={[
+                     commonStyles.inputGroup,
+                     errors.gender && {
+                        borderColor: colors.error,
+                        borderWidth: 1.2,
+                     },
+                  ]}
+               >
+                  <MaterialIcons
+                     name="wc"
+                     size={20}
+                     color={colors.icon}
+                     style={commonStyles.inputIcon}
                   />
-
-                  <FormInput
-                     icon="calendar-today"
-                     placeholder="YYYY-MM-DD"
-                     value={form.dob}
-                     name="dob"
-                     error={errors.dob}
-                     onChange={onFormChanged}
-                     colorScheme={theme}
-                     keyboardType="numbers-and-punctuation"
-                     autoCapitalize="none"
-                     autoCorrect={false}
-                     maxLength={10}
-                  />
-
-                  <View
-                     style={[
-                        commonStyles.inputGroup,
-                        errors.gender && {
-                           borderColor: colors.error,
-                           borderWidth: 1.2,
-                        },
-                     ]}
+                  <Pressable
+                     style={[commonStyles.input, { justifyContent: "center" }]}
+                     onPress={() => setShowGenderModal(true)}
+                  >
+                     <Text
+                        style={{
+                           color: form.gender ? colors.text : colors.icon,
+                           fontSize: 16,
+                        }}
+                     >
+                        {form.gender
+                           ? genderOptions.find(
+                                (opt) => opt.value === form.gender,
+                             )?.label
+                           : "Select Gender"}
+                     </Text>
+                  </Pressable>
+                  <Pressable
+                     onPress={() => setShowGenderModal(true)}
+                     style={{ marginLeft: 8 }}
                   >
                      <MaterialIcons
-                        name="wc"
-                        size={20}
+                        name="arrow-drop-down"
+                        size={24}
                         color={colors.icon}
-                        style={commonStyles.inputIcon}
                      />
-                     <Pressable
-                        style={[
-                           commonStyles.input,
-                           { justifyContent: "center" },
-                        ]}
-                        onPress={() => setShowGenderModal(true)}
+                  </Pressable>
+               </View>
+               {errors.gender && (
+                  <Text style={commonStyles.errorText}>{errors.gender}</Text>
+               )}
+
+               <AppModal
+                  visible={showGenderModal}
+                  onRequestClose={() => setShowGenderModal(false)}
+                  title="Select Gender"
+                  colorScheme={theme}
+               >
+                  {genderOptions.map((opt) => (
+                     <TouchableOpacity
+                        key={opt.value}
+                        style={{
+                           flexDirection: "row",
+                           alignItems: "center",
+                           justifyContent: "space-between",
+                           paddingVertical: 12,
+                           paddingHorizontal: 10,
+                           width: "100%",
+                           borderRadius: 8,
+                        }}
+                        onPress={() => handleGenderSelect(opt.value)}
                      >
                         <Text
                            style={{
-                              color: form.gender ? colors.text : colors.icon,
                               fontSize: 16,
+                              color:
+                                 form.gender === opt.value
+                                    ? colors.tint
+                                    : colors.text,
+                              fontWeight:
+                                 form.gender === opt.value ? "bold" : "normal",
                            }}
                         >
-                           {form.gender
-                              ? genderOptions.find(
-                                   (opt) => opt.value === form.gender,
-                                )?.label
-                              : "Select Gender"}
+                           {opt.label}
                         </Text>
-                     </Pressable>
-                     <Pressable
-                        onPress={() => setShowGenderModal(true)}
-                        style={{ marginLeft: 8 }}
-                     >
-                        <MaterialIcons
-                           name="arrow-drop-down"
-                           size={24}
-                           color={colors.icon}
-                        />
-                     </Pressable>
-                  </View>
-                  {errors.gender && (
-                     <Text style={commonStyles.errorText}>{errors.gender}</Text>
+                        {form.gender === opt.value && (
+                           <MaterialIcons
+                              name="check"
+                              size={20}
+                              color={colors.tint}
+                              style={{ marginLeft: 10 }}
+                           />
+                        )}
+                     </TouchableOpacity>
+                  ))}
+               </AppModal>
+
+               <Pressable
+                  style={({ pressed }) => [
+                     commonStyles.button,
+                     pressed && commonStyles.buttonPressed,
+                     isLoading && commonStyles.buttonDisabled,
+                  ]}
+                  onPress={handleSignup}
+                  disabled={isLoading}
+               >
+                  {isLoading ? (
+                     <ActivityIndicator color={colors.text} />
+                  ) : (
+                     <Text style={commonStyles.buttonText}>Create Account</Text>
                   )}
+               </Pressable>
 
-                  <AppModal
-                     visible={showGenderModal}
-                     onRequestClose={() => setShowGenderModal(false)}
-                     title="Select Gender"
-                     colorScheme={theme}
-                  >
-                     {genderOptions.map((opt) => (
-                        <TouchableOpacity
-                           key={opt.value}
-                           style={{
-                              flexDirection: "row",
-                              alignItems: "center",
-                              justifyContent: "space-between",
-                              paddingVertical: 12,
-                              paddingHorizontal: 10,
-                              width: "100%",
-                              borderRadius: 8,
-                           }}
-                           onPress={() => handleGenderSelect(opt.value)}
-                        >
-                           <Text
-                              style={{
-                                 fontSize: 16,
-                                 color:
-                                    form.gender === opt.value
-                                       ? colors.tint
-                                       : colors.text,
-                                 fontWeight:
-                                    form.gender === opt.value
-                                       ? "bold"
-                                       : "normal",
-                              }}
-                           >
-                              {opt.label}
-                           </Text>
-                           {form.gender === opt.value && (
-                              <MaterialIcons
-                                 name="check"
-                                 size={20}
-                                 color={colors.tint}
-                                 style={{ marginLeft: 10 }}
-                              />
-                           )}
-                        </TouchableOpacity>
-                     ))}
-                  </AppModal>
-
-                  <Pressable
-                     style={({ pressed }) => [
-                        commonStyles.button,
-                        pressed && commonStyles.buttonPressed,
-                        isLoading && commonStyles.buttonDisabled,
-                     ]}
-                     onPress={handleSignup}
-                     disabled={isLoading}
-                  >
-                     {isLoading ? (
-                        <ActivityIndicator color={colors.text} />
-                     ) : (
-                        <Text style={commonStyles.buttonText}>
-                           Create Account
-                        </Text>
-                     )}
-                  </Pressable>
-
-                  <View style={commonStyles.footer}>
-                     <Text style={commonStyles.footerText}>
-                        Already have an account?{" "}
-                     </Text>
-                     <Link href="/(auth)/login" replace asChild>
-                        <Pressable>
-                           <Text style={commonStyles.linkText}>Log In</Text>
-                        </Pressable>
-                     </Link>
-                  </View>
+               <View style={commonStyles.footer}>
+                  <Text style={commonStyles.footerText}>
+                     Already have an account?{" "}
+                  </Text>
+                  <Link href="/(auth)/login" replace asChild>
+                     <Pressable>
+                        <Text style={commonStyles.linkText}>Log In</Text>
+                     </Pressable>
+                  </Link>
                </View>
-            </ScrollView>
-         </KeyboardAvoidingView>
-      </SafeAreaView>
+            </View>
+         </ScrollView>
+      </KeyboardAvoidingView>
    );
 };
 
