@@ -4,32 +4,9 @@ import { useRouter, useSegments } from "expo-router";
 
 import { getCommonStyles } from "@/constants/styles";
 import { useTheme } from "@/context/ThemeContext";
-import TabItem from "./TabItem";
+import TabItem, { Tab } from "./TabItem";
 
-const tabs = [
-   { label: "Summary", icon: "home-outline", iconFocused: "home", route: "/" },
-   {
-      label: "Browse",
-      icon: "search-outline",
-      iconFocused: "search",
-      route: "",
-   },
-   {
-      label: "Devices",
-      icon: "phone-portrait-outline",
-      iconFocused: "phone-portrait",
-      route: "/devices",
-   },
-   { label: "Sharing", icon: "share", iconFocused: "share", route: "" },
-   {
-      label: "Profile",
-      icon: "person-circle-outline",
-      iconFocused: "person-circle",
-      route: "/profile",
-   },
-];
-
-export default function Navigation() {
+const Navigation: React.FC<{ tabs: Tab[] }> = ({ tabs }) => {
    const { colors } = useTheme();
    const router = useRouter();
    const segments = useSegments();
@@ -72,4 +49,6 @@ export default function Navigation() {
          })}
       </View>
    );
-}
+};
+
+export default Navigation;
