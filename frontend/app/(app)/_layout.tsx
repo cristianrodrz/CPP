@@ -1,14 +1,14 @@
+import { useMemo } from "react";
 import { Slot } from "expo-router";
 import { View, StyleSheet } from "react-native";
 
 import Header from "@/components/ui/Header";
-import { useColorScheme } from "@/hooks/useColorScheme";
-import { Colors } from "@/constants/colors";
 import Navigation from "@/components/ui/Navigation";
+import { ThemeColors, useTheme } from "@/context/ThemeContext";
 
-export default function AppLayout() {
-   const colorScheme = useColorScheme() ?? "light";
-   const styles = getStyles(colorScheme);
+const AppLayout: React.FC = () => {
+   const { colors } = useTheme();
+   const styles = useMemo(() => getStyles(colors), [colors]);
 
    return (
       <View style={styles.container}>
@@ -19,16 +19,19 @@ export default function AppLayout() {
          <Navigation />
       </View>
    );
-}
+};
 
-const getStyles = (colorScheme: "light" | "dark") =>
-   StyleSheet.create({
+const getStyles = (colors: ThemeColors) => {
+   return StyleSheet.create({
       container: {
          flex: 1,
-         backgroundColor: Colors[colorScheme].background,
+         backgroundColor: colors.background,
          paddingTop: 50,
       },
       content: {
          flex: 1,
       },
    });
+};
+
+export default AppLayout;

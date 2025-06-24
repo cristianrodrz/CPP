@@ -9,19 +9,18 @@ import {
    TouchableOpacity,
 } from "react-native";
 
-import { useColorScheme } from "@/hooks/useColorScheme";
-import { Colors } from "@/constants/colors";
 import { spacing } from "@/constants/spacing";
 import ReadingCard from "@/components/ui/ReadingCard";
-import { getStyles as getCommonStyles } from "@/constants/styles";
+import { getCommonStyles } from "@/constants/styles";
 import { useRouter } from "expo-router";
 import { apiService } from "@/service/api";
 import { useAuth } from "@/context/AuthContext";
+import { ThemeColors, useTheme } from "@/context/ThemeContext";
 
 const ReadingsScreen: React.FC = () => {
-   const colorScheme = useColorScheme() ?? "light";
-   const styles = getScreenStyles(colorScheme);
-   const commonStyles = getCommonStyles(colorScheme);
+   const { colors } = useTheme();
+   const commonStyles = getCommonStyles(colors);
+   const styles = getStyles(colors);
 
    const { accessToken } = useAuth();
    const router = useRouter();
@@ -58,7 +57,6 @@ const ReadingsScreen: React.FC = () => {
                         >
                            <ReadingCard
                               reading={reading.details.deviceReading}
-                              colorScheme={colorScheme}
                            />
                         </TouchableOpacity>
                      ))
@@ -83,25 +81,25 @@ const ReadingsScreen: React.FC = () => {
    );
 };
 
-const getScreenStyles = (colorScheme: "light" | "dark") =>
+const getStyles = (colors: ThemeColors) =>
    StyleSheet.create({
       safeArea: {
          flex: 1,
-         backgroundColor: Colors[colorScheme].background,
+         backgroundColor: colors.background,
       },
       scrollContainer: {
          flexGrow: 1,
       },
       container: {
          flex: 1,
-         backgroundColor: Colors[colorScheme].background,
+         backgroundColor: colors.background,
          paddingHorizontal: spacing.lg,
          paddingTop: spacing.md,
       },
       title: {
          fontSize: 28,
          fontWeight: "bold",
-         color: Colors[colorScheme].text,
+         color: colors.text,
          textAlign: "center",
          marginBottom: spacing.xl,
       },

@@ -1,3 +1,10 @@
+import React, {
+   useCallback,
+   useEffect,
+   useMemo,
+   useRef,
+   useState,
+} from "react";
 import {
    View,
    Text,
@@ -7,19 +14,17 @@ import {
    Pressable,
    TouchableOpacity,
 } from "react-native";
-import React, { useCallback, useEffect, useRef, useState } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import BottomSheet, { BottomSheetView } from "@gorhom/bottom-sheet";
 import { ProgressBar } from "react-native-paper";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 
-import { useColorScheme } from "@/hooks/useColorScheme";
-import { Colors } from "@/constants/colors";
 import { spacing } from "@/constants/spacing";
-import { getStyles } from "@/constants/styles";
 import { apiService } from "@/service/api";
 import DeviceCard from "@/components/ui/DeviceCard";
+import { ThemeColors, useTheme } from "@/context/ThemeContext";
+import { getCommonStyles } from "@/constants/styles";
 
 interface Device {
    id: string;
@@ -34,12 +39,12 @@ interface Device {
 type PairingStatus = "PAIRING" | "PAIRED" | "READY" | "NOTFOUND";
 
 const DevicesScreen: React.FC = () => {
-   const colorScheme = useColorScheme() ?? "light";
-   const styles = getScreenStyles(colorScheme);
-   const commonStyles = getStyles(colorScheme);
+   const { colors } = useTheme();
+   const commonStyles = getCommonStyles(colors);
+   const styles = useMemo(() => getStyles(colors), [colors]);
    const router = useRouter();
 
-   const [devices, setDevices] = useState<Array<Device>>([]);
+   const [devices, setDevices] = useState<Device[]>([]);
    const [pairingStatus, setPairingStatus] = useState<PairingStatus>("READY");
    const [pairedDevice, setPairedDevice] = useState<Device | null>(null);
 
@@ -54,7 +59,7 @@ const DevicesScreen: React.FC = () => {
 
    useEffect(() => {
       const fetchData = async () => {
-         const response = await apiService.get<Array<Device>>("/devices");
+         const response = await apiService.get<Device[]>("/devices");
          setDevices(response);
       };
 
@@ -114,10 +119,7 @@ const DevicesScreen: React.FC = () => {
                            key={device.id}
                            onPress={() => router.push("/(app)/reading-list")}
                         >
-                           <DeviceCard
-                              device={device}
-                              colorScheme={colorScheme}
-                           />
+                           <DeviceCard device={device} />
                         </TouchableOpacity>
                      ))}
                   </View>
@@ -177,11 +179,11 @@ const DevicesScreen: React.FC = () => {
    );
 };
 
-const getScreenStyles = (colorScheme: "light" | "dark") =>
+const getStyles = (colors: ThemeColors) =>
    StyleSheet.create({
       safeArea: {
          flex: 1,
-         backgroundColor: Colors[colorScheme].background,
+         backgroundColor: colors.background,
       },
       deviceImage: {
          flex: 1,
@@ -201,11 +203,11 @@ const getScreenStyles = (colorScheme: "light" | "dark") =>
       drawerTitle: {
          fontSize: 22,
          fontWeight: "bold",
-         color: Colors[colorScheme].text,
+         color: colors.text,
          marginBottom: spacing.sm,
       },
       drawerText: {
-         color: Colors[colorScheme].text,
+         color: colors.text,
          textAlign: "center",
          marginBottom: spacing.xl,
       },
@@ -223,14 +225,14 @@ const getScreenStyles = (colorScheme: "light" | "dark") =>
       },
       container: {
          flex: 1,
-         backgroundColor: Colors[colorScheme].background,
+         backgroundColor: colors.background,
          paddingHorizontal: spacing.lg,
          paddingTop: spacing.md,
       },
       title: {
          fontSize: 28,
          fontWeight: "bold",
-         color: Colors[colorScheme].text,
+         color: colors.text,
          textAlign: "center",
          marginBottom: spacing.xl,
       },

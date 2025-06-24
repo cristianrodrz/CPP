@@ -4,7 +4,7 @@ import { StyleSheet } from "react-native";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 
-export default function NotFoundScreen() {
+const NotFoundScreen: React.FC = () => {
    return (
       <>
          <Stack.Screen options={{ title: "Oops!" }} />
@@ -16,7 +16,7 @@ export default function NotFoundScreen() {
          </ThemedView>
       </>
    );
-}
+};
 
 const styles = StyleSheet.create({
    container: {
@@ -30,3 +30,5 @@ const styles = StyleSheet.create({
       paddingVertical: 15,
    },
 });
+
+export default NotFoundScreen;

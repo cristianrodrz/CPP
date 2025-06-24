@@ -1,3 +1,4 @@
+import React, { useEffect, useState } from "react";
 import {
    View,
    Text,
@@ -7,18 +8,16 @@ import {
    Pressable,
    TextInput,
 } from "react-native";
-import React, { useEffect, useState } from "react";
 
-import { useColorScheme } from "@/hooks/useColorScheme";
-import { Colors } from "@/constants/colors";
 import { spacing } from "@/constants/spacing";
-import { getStyles as getCommonStyles } from "@/constants/styles";
+import { getCommonStyles } from "@/constants/styles";
 import HorizontalRule from "@/components/ui/HorizontalRule";
 import { Checkbox } from "react-native-paper";
 import { apiService } from "@/service/api";
 import { useAuth } from "@/context/AuthContext";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { BackendUser } from "@/types/auth";
+import { ThemeColors, useTheme } from "@/context/ThemeContext";
 
 interface Reading {
    [key: string]: number | string | undefined;
@@ -48,12 +47,12 @@ const mockReading = {
 } as Reading;
 
 const ReadingScreen: React.FC = () => {
-   const colorScheme = useColorScheme() ?? "light";
-   const commonStyles = getCommonStyles(colorScheme);
-   const styles = getScreenStyles(colorScheme);
-
+   const { colors } = useTheme();
    const { accessToken } = useAuth();
+   const commonStyles = getCommonStyles(colors);
+   const styles = getStyles(colors);
    const router = useRouter();
+
    const params = useLocalSearchParams<{ id?: string }>();
 
    const [readingData, setReadingData] = useState<Reading | null>(null);
@@ -190,7 +189,7 @@ const ReadingScreen: React.FC = () => {
                   <TextInput
                      style={styles.noteBox}
                      placeholder="Enter any other observations here"
-                     placeholderTextColor={Colors[colorScheme].textMuted}
+                     placeholderTextColor={colors.textMuted}
                      value={additionalNotes}
                      onChangeText={setAdditionalNotes}
                      multiline
@@ -220,16 +219,16 @@ const ReadingScreen: React.FC = () => {
    );
 };
 
-const getScreenStyles = (colorScheme: "light" | "dark") =>
+const getStyles = (colors: ThemeColors) =>
    StyleSheet.create({
       safeArea: {
          flex: 1,
-         backgroundColor: Colors[colorScheme].background,
+         backgroundColor: colors.background,
       },
       boxHeader: {
          fontSize: 20,
          fontWeight: "bold",
-         color: Colors[colorScheme].text,
+         color: colors.text,
          marginBottom: spacing.md,
       },
       itemGroup: {
@@ -238,18 +237,18 @@ const getScreenStyles = (colorScheme: "light" | "dark") =>
       },
       itemHeader: {
          fontSize: 16,
-         color: Colors[colorScheme].textMuted,
+         color: colors.textMuted,
          marginBottom: spacing.xs,
       },
       itemDetail: {
          fontSize: 28,
          fontWeight: "600",
-         color: Colors[colorScheme].text,
+         color: colors.text,
       },
       itemDetailTimestamp: {
          fontSize: 18,
          fontWeight: "500",
-         color: Colors[colorScheme].text,
+         color: colors.text,
          marginTop: spacing.xs,
       },
       symptom: {
@@ -260,26 +259,26 @@ const getScreenStyles = (colorScheme: "light" | "dark") =>
          paddingVertical: spacing.sm,
       },
       box: {
-         backgroundColor: Colors[colorScheme].card,
+         backgroundColor: colors.card,
          borderRadius: 16,
          padding: spacing.lg,
          shadowColor: "#000",
          shadowOffset: { width: 0, height: 2 },
-         shadowOpacity: colorScheme === "dark" ? 0.25 : 0.1,
+         shadowOpacity: 0.25,
          shadowRadius: 8,
          elevation: 5,
          marginBottom: spacing.xl,
       },
       noteBox: {
-         color: Colors[colorScheme].text,
+         color: colors.text,
          fontSize: 16,
          minHeight: 120,
          textAlignVertical: "top",
-         backgroundColor: Colors[colorScheme].inputBackground,
+         backgroundColor: colors.inputBackground,
          borderRadius: 8,
          padding: spacing.md,
          borderWidth: 1,
-         borderColor: Colors[colorScheme].border,
+         borderColor: colors.border,
       },
       scrollContainer: {
          flexGrow: 1,
@@ -287,14 +286,14 @@ const getScreenStyles = (colorScheme: "light" | "dark") =>
       },
       container: {
          flex: 1,
-         backgroundColor: Colors[colorScheme].background,
+         backgroundColor: colors.background,
          paddingHorizontal: spacing.lg,
          paddingTop: spacing.lg,
       },
       title: {
          fontSize: 32,
          fontWeight: "bold",
-         color: Colors[colorScheme].text,
+         color: colors.text,
          textAlign: "left",
          marginBottom: spacing.xl,
       },

@@ -5,7 +5,7 @@ import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 interface ToastProps {
    visible: boolean;
    message: string;
-   onHide: () => void;
+   onHide?: () => void;
    type?: "success" | "error";
 }
 
@@ -27,11 +27,13 @@ const ToastMessage: React.FC<ToastProps> = ({
             }),
             Animated.delay(2500),
             Animated.timing(slideAnim, {
-               toValue: -100,
+               toValue: -150,
                duration: 300,
                useNativeDriver: true,
             }),
-         ]).start(() => onHide());
+         ]).start(() => {
+            if (onHide) onHide();
+         });
       }
    }, [visible]);
 
