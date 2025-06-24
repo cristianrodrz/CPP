@@ -19,14 +19,14 @@ import { apiService } from "@/service/api";
 import { LoginResponse } from "@/types/auth";
 import { useAuth } from "@/context/AuthContext";
 import { Colors } from "@/constants/colors";
-import { getStyles } from "@/constants/styles";
+import { getCommonStyles } from "@/constants/styles";
 import { useTheme } from "@/context/ThemeContext";
 
 const LoginScreen: React.FC = () => {
-   const { theme } = useTheme();
-   const styles = getStyles(theme);
+   const { theme, colors } = useTheme();
    const { signIn } = useAuth();
    const router = useRouter();
+   const styles = getCommonStyles(colors);
 
    const [form, setForm] = useState({
       email: "",

@@ -15,7 +15,7 @@ import { useRouter } from "expo-router";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 
 import { apiService } from "@/service/api";
-import { getStyles } from "@/constants/styles";
+import { getCommonStyles } from "@/constants/styles";
 import { getTypography } from "@/constants/typography";
 import { useTheme } from "@/context/ThemeContext";
 import ToastMessage from "@/components/ui/ToastMessage";
@@ -79,7 +79,7 @@ const ForgotPasswordScreen: React.FC = () => {
       router.navigate("/(auth)/login");
    };
 
-   const styles = getStyles(theme);
+   const styles = getCommonStyles(colors);
    const typography = getTypography(theme);
 
    return (

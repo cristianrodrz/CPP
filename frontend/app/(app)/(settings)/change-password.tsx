@@ -12,19 +12,19 @@ import {
    Alert,
 } from "react-native";
 
-import { useColorScheme } from "@/hooks/useColorScheme";
 import { useAuth } from "@/context/AuthContext";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { apiService } from "@/service/api";
 import ToastMessage from "@/components/ui/ToastMessage";
 import { Colors } from "@/constants/colors";
-import { getStyles } from "@/constants/styles";
+import { getCommonStyles } from "@/constants/styles";
 import { useRouter } from "expo-router";
+import { useTheme } from "@/context/ThemeContext";
 
 const ChangePasswordScreen: React.FC = () => {
    const { signOut, accessToken } = useAuth();
-   const colorScheme = useColorScheme() ?? "light";
-   const styles = getStyles(colorScheme);
+   const { colors } = useTheme();
+   const styles = getCommonStyles(colors);
    const router = useRouter();
 
    const [currentPassword, setCurrentPassword] = useState("");
@@ -140,13 +140,13 @@ const ChangePasswordScreen: React.FC = () => {
                      <MaterialIcons
                         name="lock"
                         size={20}
-                        color={Colors[colorScheme].icon}
+                        color={colors.icon}
                         style={styles.inputIcon}
                      />
                      <TextInput
                         style={styles.input}
                         placeholder="Current Password"
-                        placeholderTextColor={Colors[colorScheme].icon}
+                        placeholderTextColor={colors.icon}
                         secureTextEntry={!showCurrentPassword}
                         value={currentPassword}
                         onChangeText={setCurrentPassword}
@@ -166,7 +166,7 @@ const ChangePasswordScreen: React.FC = () => {
                                  : "visibility"
                            }
                            size={20}
-                           color={Colors[colorScheme].icon}
+                           color={colors.icon}
                         />
                      </Pressable>
                   </View>
@@ -178,13 +178,13 @@ const ChangePasswordScreen: React.FC = () => {
                      <MaterialIcons
                         name="lock-outline"
                         size={20}
-                        color={Colors[colorScheme].icon}
+                        color={colors.icon}
                         style={styles.inputIcon}
                      />
                      <TextInput
                         style={styles.input}
                         placeholder="New Password"
-                        placeholderTextColor={Colors[colorScheme].icon}
+                        placeholderTextColor={colors.icon}
                         secureTextEntry={!showNewPassword}
                         value={newPassword}
                         onChangeText={setNewPassword}
@@ -200,7 +200,7 @@ const ChangePasswordScreen: React.FC = () => {
                               showNewPassword ? "visibility-off" : "visibility"
                            }
                            size={20}
-                           color={Colors[colorScheme].icon}
+                           color={colors.icon}
                         />
                      </Pressable>
                   </View>

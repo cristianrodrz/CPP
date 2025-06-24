@@ -1,8 +1,10 @@
 import { Dimensions, Platform, StyleSheet } from "react-native";
-import { Colors } from "./colors";
-import { spacing } from "./spacing";
 
-export const getStyles = (colorScheme: "light" | "dark") => {
+import { ThemeColors } from "@/context/ThemeContext";
+import { spacing } from "./spacing";
+import { Colors } from "./colors";
+
+export const getCommonStyles = (colors: ThemeColors) => {
    const { height } = Dimensions.get("window");
 
    return StyleSheet.create({
@@ -12,7 +14,7 @@ export const getStyles = (colorScheme: "light" | "dark") => {
          alignItems: "center",
          paddingVertical: 15,
          paddingHorizontal: 20,
-         backgroundColor: Colors[colorScheme].background,
+         backgroundColor: colors.background,
       },
       shadow: {
          shadowColor: "#000",
@@ -50,7 +52,7 @@ export const getStyles = (colorScheme: "light" | "dark") => {
       menuContainer: {
          height: height,
          width: 280,
-         backgroundColor: Colors[colorScheme].background,
+         backgroundColor: colors.background,
          padding: 20,
          paddingTop: 90,
          borderTopRightRadius: 20,
@@ -102,14 +104,14 @@ export const getStyles = (colorScheme: "light" | "dark") => {
          fontWeight: "600",
          fontSize: 15,
          marginTop: 10,
-         color: Colors[colorScheme].text,
+         color: colors.text,
       },
       profileEmail: {
          fontSize: 12,
       },
       safeArea: {
          flex: 1,
-         backgroundColor: Colors[colorScheme].background,
+         backgroundColor: colors.background,
       },
       keyboardAvoidingView: {
          flex: 1,
@@ -130,20 +132,20 @@ export const getStyles = (colorScheme: "light" | "dark") => {
       },
       title: {
          fontSize: 26,
-         color: Colors[colorScheme].text,
+         color: colors.text,
          textAlign: "center",
          marginBottom: spacing.xl,
       },
       subtitle: {
          fontSize: 16,
-         color: Colors[colorScheme].icon,
+         color: colors.icon,
          textAlign: "center",
          marginBottom: 40,
       },
       inputGroup: {
          flexDirection: "row",
          alignItems: "center",
-         backgroundColor: colorScheme === "light" ? "#F0F0F0" : "#2C2C2E",
+         backgroundColor: colors.inputBackground,
          borderRadius: 12,
          marginBottom: 18,
          paddingHorizontal: 12,
@@ -156,7 +158,7 @@ export const getStyles = (colorScheme: "light" | "dark") => {
          flex: 1,
          height: "100%",
          fontSize: 16,
-         color: Colors[colorScheme].text,
+         color: colors.text,
          paddingHorizontal: 10,
       },
       eyeButton: {
@@ -191,7 +193,7 @@ export const getStyles = (colorScheme: "light" | "dark") => {
       },
       buttonDisabled: {
          opacity: 0.6,
-         backgroundColor: Colors[colorScheme].icon,
+         backgroundColor: colors.icon,
          shadowColor: "transparent",
          elevation: 0,
       },
@@ -207,7 +209,7 @@ export const getStyles = (colorScheme: "light" | "dark") => {
          paddingBottom: 10,
       },
       footerText: {
-         color: Colors[colorScheme].icon,
+         color: colors.icon,
          fontSize: 14,
       },
       linkText: {
@@ -279,11 +281,11 @@ export const getStyles = (colorScheme: "light" | "dark") => {
       userInfo: {
          fontSize: 16,
          marginBottom: 10,
-         color: Colors[colorScheme].text,
+         color: colors.text,
       },
       tokenInfo: {
          fontSize: 12,
-         color: Colors[colorScheme].icon,
+         color: colors.icon,
          marginVertical: 10,
       },
       buttonContainer: {
@@ -315,7 +317,7 @@ export const getStyles = (colorScheme: "light" | "dark") => {
       },
       card: {
          marginHorizontal: 24,
-         backgroundColor: Colors[colorScheme].card,
+         backgroundColor: colors.card,
          borderRadius: 14,
          shadowOpacity: Platform.OS === "android" ? 0.13 : 0.06,
          shadowRadius: 8,
@@ -335,7 +337,7 @@ export const getStyles = (colorScheme: "light" | "dark") => {
       rowTitle: {
          fontSize: 17,
          fontWeight: "500",
-         color: Colors[colorScheme].text,
+         color: colors.text,
          flex: 1,
       },
       arrowRight: {
@@ -346,7 +348,7 @@ export const getStyles = (colorScheme: "light" | "dark") => {
       },
       divider: {
          height: 1,
-         backgroundColor: Colors[colorScheme].icon + "14",
+         backgroundColor: colors.icon + "14",
          marginHorizontal: 10,
       },
       logoutRow: {
@@ -358,7 +360,7 @@ export const getStyles = (colorScheme: "light" | "dark") => {
       logoutText: {
          fontSize: 17,
          fontWeight: "500",
-         color: Colors[colorScheme].error,
+         color: colors.error,
          flex: 1,
       },
    });

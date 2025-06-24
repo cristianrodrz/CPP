@@ -1,14 +1,13 @@
-import { Colors } from "@/constants/colors";
 import React, { createContext, ReactNode, useContext } from "react";
 import { useColorScheme } from "react-native";
 
-interface Colors {
-   [key: string]: string;
-}
+import { Colors } from "@/constants/colors";
+
+export type ThemeColors = (typeof Colors)[keyof typeof Colors];
 
 interface ThemeContextType {
    theme: "light" | "dark";
-   colors: Colors;
+   colors: ThemeColors;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);

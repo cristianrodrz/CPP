@@ -3,6 +3,7 @@ import { Image } from "expo-image";
 
 import { Colors } from "@/constants/colors";
 import { spacing } from "@/constants/spacing";
+import { ThemeColors, useTheme } from "@/context/ThemeContext";
 
 interface Device {
    id: string;
@@ -16,9 +17,9 @@ interface Device {
 
 const DeviceCard: React.FC<{
    device: Device;
-   colorScheme: "light" | "dark";
-}> = ({ device, colorScheme }) => {
-   const styles = getScreenStyles(colorScheme);
+}> = ({ device }) => {
+   const { colors } = useTheme();
+   const styles = getStyles(colors);
 
    return (
       <View style={styles.deviceCard}>
@@ -37,7 +38,7 @@ const DeviceCard: React.FC<{
    );
 };
 
-const getScreenStyles = (colorScheme: "light" | "dark") =>
+const getStyles = (colors: ThemeColors) =>
    StyleSheet.create({
       deviceImage: {
          flex: 1,
@@ -45,14 +46,14 @@ const getScreenStyles = (colorScheme: "light" | "dark") =>
       },
       container: {
          flex: 1,
-         backgroundColor: Colors[colorScheme].background,
+         backgroundColor: colors.background,
          paddingHorizontal: spacing.lg,
          paddingTop: spacing.md,
       },
       deviceCard: {
          flexDirection: "row",
          alignItems: "center",
-         backgroundColor: colorScheme === "light" ? "#FFFFFF" : "#2C2C2E",
+         backgroundColor: colors.inputBackground,
          borderRadius: 16,
          padding: spacing.md,
          shadowColor: "#000",
@@ -78,7 +79,7 @@ const getScreenStyles = (colorScheme: "light" | "dark") =>
       deviceName: {
          fontSize: 18,
          fontWeight: "bold",
-         color: Colors[colorScheme].text,
+         color: colors.text,
          marginBottom: 2,
       },
       deviceBrand: {
@@ -88,14 +89,14 @@ const getScreenStyles = (colorScheme: "light" | "dark") =>
       },
       deviceType: {
          fontSize: 14,
-         color: Colors[colorScheme].icon,
+         color: colors.icon,
       },
       readingsContainer: {
          alignItems: "flex-end",
       },
       readingsCount: {
          fontSize: 14,
-         color: Colors[colorScheme].text,
+         color: colors.text,
          fontWeight: "500",
       },
    });

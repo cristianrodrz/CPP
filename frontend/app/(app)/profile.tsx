@@ -1,18 +1,19 @@
 import React from "react";
 import { View, Text, Pressable, SafeAreaView } from "react-native";
-import { useColorScheme } from "@/hooks/useColorScheme";
-import { Colors } from "@/constants/colors";
-import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "expo-router";
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { getStyles } from "@/constants/styles";
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+
+import { useAuth } from "@/context/AuthContext";
+import { useTheme } from "@/context/ThemeContext";
+import { getCommonStyles } from "@/constants/styles";
 
 const Profile: React.FC = () => {
-   const colorScheme = useColorScheme() ?? "light";
-   const styles = getStyles(colorScheme);
-   const router = useRouter();
+   const { colors } = useTheme();
    const { user, signOut } = useAuth();
+   const router = useRouter();
+
+   const styles = getCommonStyles(colors);
 
    return (
       <SafeAreaView style={styles.safeArea}>
@@ -42,14 +43,14 @@ const Profile: React.FC = () => {
                   <Ionicons
                      name="person-circle-outline"
                      size={28}
-                     color={Colors[colorScheme].tint}
+                     color={colors.tint}
                   />
                </View>
                <Text style={styles.rowTitle}>User Details</Text>
                <MaterialIcons
                   name="keyboard-arrow-right"
                   size={28}
-                  color={Colors[colorScheme].icon}
+                  color={colors.icon}
                   style={styles.arrowRight}
                />
             </Pressable>
@@ -61,17 +62,13 @@ const Profile: React.FC = () => {
                onPress={() => router.push("/change-password")}
             >
                <View style={styles.iconLeft}>
-                  <Ionicons
-                     name="key"
-                     size={26}
-                     color={Colors[colorScheme].tint}
-                  />
+                  <Ionicons name="key" size={26} color={colors.tint} />
                </View>
                <Text style={styles.rowTitle}>Change Password</Text>
                <MaterialIcons
                   name="keyboard-arrow-right"
                   size={28}
-                  color={Colors[colorScheme].icon}
+                  color={colors.icon}
                   style={styles.arrowRightFar}
                />
             </Pressable>

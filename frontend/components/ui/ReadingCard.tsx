@@ -1,8 +1,8 @@
-import { View, Text, StyleSheet } from "react-native";
 import React from "react";
-import { Colors } from "@/constants/colors";
+import { View, Text, StyleSheet } from "react-native";
+
 import { spacing } from "@/constants/spacing";
-import { getStyles } from "@/constants/styles";
+import { ThemeColors, useTheme } from "@/context/ThemeContext";
 
 interface Reading {
    id: string;
@@ -14,12 +14,11 @@ interface Reading {
 
 interface ReadingCardProps {
    reading: Reading;
-   colorScheme: "light" | "dark";
 }
 
-const ReadingCard: React.FC<ReadingCardProps> = ({ reading, colorScheme }) => {
-   const styles = getCardStyles(colorScheme);
-   const commonStyles = getStyles(colorScheme);
+const ReadingCard: React.FC<ReadingCardProps> = ({ reading }) => {
+   const { colors } = useTheme();
+   const styles = getStyles(colors);
 
    const readingDate = new Date(reading.timestamp);
    const formattedDate = `${readingDate.toLocaleDateString()} ${readingDate.toLocaleTimeString()}`;
@@ -48,13 +47,12 @@ const ReadingCard: React.FC<ReadingCardProps> = ({ reading, colorScheme }) => {
    );
 };
 
-const getCardStyles = (colorScheme: "light" | "dark") =>
+const getStyles = (colors: ThemeColors) =>
    StyleSheet.create({
       card: {
-         backgroundColor: Colors[colorScheme].card,
+         backgroundColor: colors.card,
          borderRadius: 12,
          padding: spacing.md,
-         ...getStyles(colorScheme).shadow,
       },
       header: {
          flexDirection: "row",
@@ -65,11 +63,11 @@ const getCardStyles = (colorScheme: "light" | "dark") =>
       headerText: {
          fontSize: 18,
          fontWeight: "bold",
-         color: Colors[colorScheme].text,
+         color: colors.text,
       },
       dateText: {
          fontSize: 14,
-         color: Colors[colorScheme].textMuted,
+         color: colors.textMuted,
       },
       readings: {
          flexDirection: "row",
@@ -82,11 +80,11 @@ const getCardStyles = (colorScheme: "light" | "dark") =>
       readingValue: {
          fontSize: 24,
          fontWeight: "bold",
-         color: Colors[colorScheme].text,
+         color: colors.text,
       },
       readingUnit: {
          fontSize: 14,
-         color: Colors[colorScheme].textMuted,
+         color: colors.textMuted,
          textTransform: "uppercase",
       },
    });
