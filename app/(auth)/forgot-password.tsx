@@ -10,41 +10,37 @@ import {
    ActivityIndicator,
    ScrollView,
    Image,
-   Alert,
 } from "react-native";
 import { useRouter } from "expo-router";
-
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
-import { useColorScheme } from "@/hooks/useColorScheme";
+
 import { apiService } from "@/service/api";
-import { Colors } from "@/constants/colors";
-import { getStyles } from "@/constants/styles";
+import { getCommonStyles } from "@/constants/styles";
 import { getTypography } from "@/constants/typography";
+import { useTheme } from "@/context/ThemeContext";
+import ToastMessage from "@/components/ui/ToastMessage";
 
 const ForgotPasswordScreen: React.FC = () => {
-   const colorScheme = useColorScheme() ?? "light";
+   const { theme, colors } = useTheme();
    const router = useRouter();
 
    const [email, setEmail] = useState("");
    const [isResetSuccess, setIsResetSuccess] = useState(false);
    const [isLoading, setIsLoading] = useState(false);
-
-   const [emailError, setEmailError] = useState<string | null>(null);
-   const [apiError, setApiError] = useState<string | null>(null);
+   const [error, setError] = useState<string | null>(null);
+   const [toast, setToast] = useState({ message: "", visible: false });
 
    const validateForm = () => {
-      let isValid = true;
-      setApiError(null);
-
-      if (!email.trim) {
-         setEmailError("Email is required");
-         isValid = false;
+      if (!email.trim()) {
+         setError("Email is required");
+         return false;
       } else if (!/\S+@\S+\.\S+/.test(email)) {
-         setEmailError("Email is invalid");
-         isValid = false;
+         setError("Email is invalid");
+         return false;
       }
 
-      return isValid;
+      setError(null);
+      return true;
    };
 
    const handleSubmit = async () => {
@@ -53,30 +49,38 @@ const ForgotPasswordScreen: React.FC = () => {
       }
 
       setIsLoading(true);
-      setApiError(null);
+      setError(null);
+
+      const newToast = {
+         message: "",
+         visible: false,
+      };
 
       try {
-         const response = await apiService.post<string>("/forgot-password", {
-            email,
-         });
+         await apiService.post<string>("/forgot-password", { email });
 
          console.log("A request to reset the password was sent successfully.");
          setIsResetSuccess(true);
       } catch (error) {
-         if (error instanceof Error) {
-            setApiError(error.message);
-            Alert.alert("Server Error", error.message);
-         } else {
-            setApiError("An unexpected error occurred.");
-            Alert.alert("Server Error", "An unexpected error occurred.");
-         }
+         newToast.visible = true;
+
+         if (error instanceof Error) newToast.message = error.message;
+         else newToast.message = "An unexpected error occurred.";
+
+         setToast(newToast);
       } finally {
          setIsLoading(false);
       }
    };
 
-   const styles = getStyles(colorScheme);
-   const typography = getTypography(colorScheme);
+   const handleReturn = () => {
+      setIsResetSuccess(false);
+      setError(null);
+      router.navigate("/(auth)/login");
+   };
+
+   const styles = getCommonStyles(colors);
+   const typography = getTypography(theme);
 
    return (
       <SafeAreaView style={styles.safeArea}>
@@ -84,6 +88,11 @@ const ForgotPasswordScreen: React.FC = () => {
             behavior={Platform.OS === "ios" ? "padding" : "height"}
             style={styles.keyboardAvoidingView}
          >
+            <ToastMessage
+               message={toast.message || ""}
+               visible={toast.visible}
+               onHide={() => setToast({ message: "", visible: false })}
+            />
             <ScrollView
                contentContainerStyle={styles.scrollViewContent}
                keyboardShouldPersistTaps="handled"
@@ -92,7 +101,7 @@ const ForgotPasswordScreen: React.FC = () => {
                   <View style={styles.logoContainer}>
                      <Image
                         source={
-                           colorScheme === "light"
+                           theme === "light"
                               ? require("@/assets/images/adaptit_logo_dark.png")
                               : require("@/assets/images/adaptit_logo_light.png")
                         }
@@ -100,28 +109,30 @@ const ForgotPasswordScreen: React.FC = () => {
                      />
                   </View>
 
-                  {/* --- Header Text --- */}
                   <Text style={styles.title}>Reset your password</Text>
-                  {apiError && (
-                     <Text style={[styles.errorText, styles.apiErrorText]}>
-                        {apiError}
-                     </Text>
-                  )}
 
-                  {isResetSuccess ? (
+                  {!isResetSuccess ? (
                      <Fragment>
-                        <View style={styles.inputGroup}>
+                        <View
+                           style={[
+                              styles.inputGroup,
+                              error && {
+                                 borderColor: colors.error,
+                                 borderWidth: 1.2,
+                              },
+                           ]}
+                        >
                            <MaterialIcons
                               name="email"
                               size={20}
-                              color={Colors[colorScheme].icon}
+                              color={colors.icon}
                               style={styles.inputIcon}
                            />
 
                            <TextInput
                               style={styles.input}
                               placeholder="Email"
-                              placeholderTextColor={Colors[colorScheme].icon}
+                              placeholderTextColor={colors.icon}
                               value={email}
                               onChangeText={setEmail}
                               keyboardType="email-address"
@@ -130,9 +141,7 @@ const ForgotPasswordScreen: React.FC = () => {
                               textContentType="emailAddress"
                            />
                         </View>
-                        {emailError && (
-                           <Text style={styles.errorText}>{emailError}</Text>
-                        )}
+                        {error && <Text style={styles.errorText}>{error}</Text>}
 
                         <Pressable
                            style={({ pressed }) => [
@@ -144,7 +153,7 @@ const ForgotPasswordScreen: React.FC = () => {
                            disabled={isLoading}
                         >
                            {isLoading ? (
-                              <ActivityIndicator color={Colors.dark.text} />
+                              <ActivityIndicator color={colors.text} />
                            ) : (
                               <Text style={styles.buttonText}>Next</Text>
                            )}
@@ -162,7 +171,7 @@ const ForgotPasswordScreen: React.FC = () => {
                               pressed && styles.buttonPressed,
                               isLoading && styles.buttonDisabled,
                            ]}
-                           onPress={() => router.navigate("/(auth)/login")}
+                           onPress={handleReturn}
                            disabled={isLoading}
                         >
                            <Text style={styles.buttonText}>Back to login</Text>

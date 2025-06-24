@@ -14,15 +14,15 @@ import {
    Alert,
 } from "react-native";
 
-import { useColorScheme } from "@/hooks/useColorScheme";
 import { apiService } from "@/service/api";
 import { Colors } from "@/constants/colors";
-import { getStyles } from "@/constants/styles";
+import { getCommonStyles } from "@/constants/styles";
+import { useTheme } from "@/context/ThemeContext";
 
 const ResetPasswordScreen: React.FC = () => {
    const { token } = useLocalSearchParams<{ token?: string }>();
-   const colorScheme = useColorScheme() ?? "light";
-   const styles = getStyles(colorScheme);
+   const { theme, colors } = useTheme();
+   const styles = getCommonStyles(colors);
    const router = useRouter();
 
    const [newPassword, setNewPassword] = useState("");
@@ -93,7 +93,7 @@ const ResetPasswordScreen: React.FC = () => {
                   <View style={styles.logoContainer}>
                      <Image
                         source={
-                           colorScheme === "light"
+                           theme === "light"
                               ? require("@/assets/images/adaptit_logo_dark.png")
                               : require("@/assets/images/adaptit_logo_light.png")
                         }
@@ -117,7 +117,7 @@ const ResetPasswordScreen: React.FC = () => {
                            <TextInput
                               style={styles.input}
                               placeholder="New password"
-                              placeholderTextColor={Colors[colorScheme].icon}
+                              placeholderTextColor={colors.icon}
                               value={newPassword}
                               onChangeText={setNewPassword}
                               keyboardType="default"

@@ -30,7 +30,7 @@ export const Colors = {
       error: "#FF453A",
       card: "#2C2C2E",
       textMuted: "#9BA1A6",
-      inputBackground: "#3A3A3C", // Added for dark mode
+      inputBackground: "#2C2C2E", // Added for dark mode
       border: "#4A4A4C", // Added for dark mode
    },
 };

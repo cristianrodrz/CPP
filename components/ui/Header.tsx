@@ -1,17 +1,18 @@
 import React from "react";
 import { View, Image } from "react-native";
-import { useColorScheme } from "@/hooks/useColorScheme";
-import { getStyles } from "@/constants/styles";
+
+import { getCommonStyles } from "@/constants/styles";
+import { useTheme } from "@/context/ThemeContext";
 
 const Header: React.FC = () => {
-   const colorScheme = useColorScheme() ?? "light";
-   const styles = getStyles(colorScheme);
+   const { theme, colors } = useTheme();
+   const styles = getCommonStyles(colors);
 
    return (
       <View style={styles.header}>
          <Image
             source={
-               colorScheme === "light"
+               theme === "light"
                   ? require("@/assets/images/adaptit_logo_dark.png")
                   : require("@/assets/images/adaptit_logo_light.png")
             }

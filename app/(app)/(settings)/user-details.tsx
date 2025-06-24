@@ -12,16 +12,16 @@ import {
    TouchableOpacity,
    StyleSheet,
 } from "react-native";
-import { useColorScheme } from "@/hooks/useColorScheme";
-import { Colors } from "@/constants/colors";
-import { useAuth } from "@/context/AuthContext";
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useRouter } from "expo-router";
-import { getStyles } from "@/constants/styles";
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import * as SecureStore from "expo-secure-store";
+
+import { useAuth } from "@/context/AuthContext";
+import { getCommonStyles } from "@/constants/styles";
 import { apiService } from "@/service/api";
 import { BackendUser } from "@/types/auth";
-import * as SecureStore from "expo-secure-store";
 import ToastMessage from "@/components/ui/ToastMessage";
+import { useTheme } from "@/context/ThemeContext";
 
 type Gender = "MALE" | "FEMALE" | "OTHER";
 const genderOptions = [
@@ -31,8 +31,8 @@ const genderOptions = [
 ];
 
 const UserDetails: React.FC = () => {
-   const colorScheme = useColorScheme() ?? "light";
-   const styles = getStyles(colorScheme);
+   const { colors } = useTheme();
+   const styles = getCommonStyles(colors);
    const router = useRouter();
    const { user, getAccessToken, updateUser, signOut } = useAuth();
    const [toastVisible, setToastVisible] = useState(false);
@@ -129,7 +129,7 @@ const UserDetails: React.FC = () => {
          alignItems: "center",
       },
       modalContainer: {
-         backgroundColor: Colors[colorScheme].background,
+         backgroundColor: colors.background,
          borderRadius: 12,
          padding: 20,
          width: "85%",
@@ -144,7 +144,7 @@ const UserDetails: React.FC = () => {
       modalTitle: {
          fontSize: 18,
          fontWeight: "600",
-         color: Colors[colorScheme].text,
+         color: colors.text,
          marginBottom: 15,
       },
       option: {
@@ -183,13 +183,13 @@ const UserDetails: React.FC = () => {
                      <MaterialIcons
                         name="person"
                         size={20}
-                        color={Colors[colorScheme].icon}
+                        color={colors.icon}
                         style={styles.inputIcon}
                      />
                      <TextInput
                         style={styles.input}
                         placeholder="First Name"
-                        placeholderTextColor={Colors[colorScheme].icon}
+                        placeholderTextColor={colors.icon}
                         value={firstName}
                         editable={true}
                         onChangeText={setFirstName}
@@ -199,13 +199,13 @@ const UserDetails: React.FC = () => {
                      <MaterialIcons
                         name="person-outline"
                         size={20}
-                        color={Colors[colorScheme].icon}
+                        color={colors.icon}
                         style={styles.inputIcon}
                      />
                      <TextInput
                         style={styles.input}
                         placeholder="Last Name"
-                        placeholderTextColor={Colors[colorScheme].icon}
+                        placeholderTextColor={colors.icon}
                         value={lastName}
                         editable={true}
                         onChangeText={setLastName}
@@ -215,13 +215,13 @@ const UserDetails: React.FC = () => {
                      <MaterialIcons
                         name="email"
                         size={20}
-                        color={Colors[colorScheme].icon}
+                        color={colors.icon}
                         style={styles.inputIcon}
                      />
                      <TextInput
                         style={styles.input}
                         placeholder="Email"
-                        placeholderTextColor={Colors[colorScheme].icon}
+                        placeholderTextColor={colors.icon}
                         value={email}
                         editable={true}
                         onChangeText={setEmail}
@@ -232,13 +232,13 @@ const UserDetails: React.FC = () => {
                      <MaterialIcons
                         name="cake"
                         size={20}
-                        color={Colors[colorScheme].icon}
+                        color={colors.icon}
                         style={styles.inputIcon}
                      />
                      <TextInput
                         style={styles.input}
                         placeholder="Date of Birth (YYYY-MM-DD)"
-                        placeholderTextColor={Colors[colorScheme].icon}
+                        placeholderTextColor={colors.icon}
                         value={dob}
                         editable={true}
                         onChangeText={setDob}
@@ -248,7 +248,7 @@ const UserDetails: React.FC = () => {
                      <MaterialIcons
                         name="wc"
                         size={20}
-                        color={Colors[colorScheme].icon}
+                        color={colors.icon}
                         style={styles.inputIcon}
                      />
                      <Pressable
@@ -257,9 +257,7 @@ const UserDetails: React.FC = () => {
                      >
                         <Text
                            style={{
-                              color: gender
-                                 ? Colors[colorScheme].text
-                                 : Colors[colorScheme].icon,
+                              color: gender ? colors.text : colors.icon,
                               fontSize: 16,
                            }}
                         >
@@ -277,7 +275,7 @@ const UserDetails: React.FC = () => {
                         <MaterialIcons
                            name="arrow-drop-down"
                            size={24}
-                           color={Colors[colorScheme].icon}
+                           color={colors.icon}
                         />
                      </Pressable>
                   </View>
@@ -310,8 +308,8 @@ const UserDetails: React.FC = () => {
                                        {
                                           color:
                                              gender === opt.value
-                                                ? Colors[colorScheme].tint
-                                                : Colors[colorScheme].text,
+                                                ? colors.tint
+                                                : colors.text,
                                           fontWeight:
                                              gender === opt.value
                                                 ? "bold"
@@ -325,7 +323,7 @@ const UserDetails: React.FC = () => {
                                     <MaterialIcons
                                        name="check"
                                        size={20}
-                                       color={Colors[colorScheme].tint}
+                                       color={colors.tint}
                                        style={{ marginLeft: 10 }}
                                     />
                                  )}

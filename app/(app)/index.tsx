@@ -1,15 +1,13 @@
-import { StyleSheet, View, Text, DeviceEventEmitter } from "react-native";
+import { StyleSheet, View, Text } from "react-native";
 
-import { Colors } from "@/constants/colors";
-import { useColorScheme } from "@/hooks/useColorScheme";
 import { useAuth } from "@/context/AuthContext";
+import { ThemeColors, useTheme } from "@/context/ThemeContext";
 // import { ECGModule } from "@ihealth/ihealthlibrary-react-native";
 
 export default function AppIndexScreen() {
-   const colorScheme = useColorScheme() ?? "light";
-   const styles = getStyles(colorScheme);
-
-   const { signOut, user, accessToken } = useAuth();
+   const { user, accessToken } = useAuth();
+   const { colors } = useTheme();
+   const styles = getStyles(colors);
 
    // console.log(ECGModule);
 
@@ -32,29 +30,29 @@ export default function AppIndexScreen() {
    );
 }
 
-const getStyles = (colorScheme: "light" | "dark") =>
+const getStyles = (colors: ThemeColors) =>
    StyleSheet.create({
       container: {
          flex: 1,
          justifyContent: "center",
          alignItems: "center",
          padding: 20,
-         backgroundColor: Colors[colorScheme].background,
+         backgroundColor: colors.background,
       },
       title: {
          fontSize: 24,
          fontWeight: "bold",
          marginBottom: 20,
-         color: Colors[colorScheme].text,
+         color: colors.text,
       },
       userInfo: {
          fontSize: 16,
          marginBottom: 10,
-         color: Colors[colorScheme].text,
+         color: colors.text,
       },
       tokenInfo: {
          fontSize: 12,
-         color: Colors[colorScheme].icon,
+         color: colors.icon,
          marginVertical: 10,
       },
       buttonContainer: {

@@ -16,14 +16,14 @@ import {
 } from "react-native";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { Feather } from "@expo/vector-icons";
+
 import { apiService } from "@/service/api";
 import { SignUpRequest, BackendUser } from "@/types/auth";
 import { useAuth } from "@/context/AuthContext";
 import ToastMessage from "@/components/ui/ToastMessage";
-import { useColorScheme } from "@/hooks/useColorScheme";
-import { Colors } from "@/constants/colors";
-import { getStyles } from "@/constants/styles";
+import { getCommonStyles } from "@/constants/styles";
 import AppModal from "@/components/ui/AppModal";
+import { ThemeColors, useTheme } from "@/context/ThemeContext";
 
 type Strength = "weak" | "medium" | "strong" | "";
 type Gender = "MALE" | "FEMALE" | "OTHER";
@@ -87,9 +87,9 @@ const genderOptions = [
 
 const SignUpScreen: React.FC = () => {
    const { processSignupSuccess } = useAuth();
-   const colorScheme = useColorScheme() ?? "light";
-   const passwordStyles = getPasswordStyles(colorScheme);
-   const styles = getStyles(colorScheme);
+   const { theme, colors } = useTheme();
+   const styles = getStyles(colors);
+   const commonStyles = getCommonStyles(colors);
    const router = useRouter();
 
    const [form, setForm] = useState({
@@ -235,7 +235,7 @@ const SignUpScreen: React.FC = () => {
    };
 
    const strengthColors = {
-      weak: Colors.light.error,
+      weak: colors.error,
       medium: "#f0ad4e",
       strong: "#5cb85c",
    } as const;
@@ -246,10 +246,10 @@ const SignUpScreen: React.FC = () => {
    } as const;
 
    return (
-      <SafeAreaView style={styles.safeArea}>
+      <SafeAreaView style={commonStyles.safeArea}>
          <KeyboardAvoidingView
             behavior={Platform.OS === "ios" ? "padding" : "height"}
-            style={styles.keyboardAvoidingView}
+            style={commonStyles.keyboardAvoidingView}
          >
             <ToastMessage
                visible={toastVisible}
@@ -258,17 +258,17 @@ const SignUpScreen: React.FC = () => {
                onHide={() => setToastVisible(false)}
             />
             <ScrollView
-               contentContainerStyle={styles.scrollViewContent}
+               contentContainerStyle={commonStyles.scrollViewContent}
                keyboardShouldPersistTaps="handled"
             >
-               <View style={styles.formContainer}>
-                  <View style={styles.logoContainer}>
+               <View style={commonStyles.formContainer}>
+                  <View style={commonStyles.logoContainer}>
                      <Image
                         source={require("@/assets/images/adaptit_logo_dark.png")}
-                        style={styles.logo}
+                        style={commonStyles.logo}
                      />
                   </View>
-                  <Text style={styles.title}>Create an account</Text>
+                  <Text style={commonStyles.title}>Create an account</Text>
 
                   <FormInput
                      icon="email"
@@ -278,7 +278,7 @@ const SignUpScreen: React.FC = () => {
                      error={errors.email}
                      keyboardType="email-address"
                      onChange={onFormChanged}
-                     colorScheme={colorScheme}
+                     colorScheme={theme}
                      autoCapitalize="none"
                      autoComplete="email"
                      textContentType="emailAddress"
@@ -291,7 +291,7 @@ const SignUpScreen: React.FC = () => {
                      name="firstName"
                      error={errors.firstName}
                      onChange={onFormChanged}
-                     colorScheme={colorScheme}
+                     colorScheme={theme}
                      autoComplete="given-name"
                   />
 
@@ -302,7 +302,7 @@ const SignUpScreen: React.FC = () => {
                      name="lastName"
                      error={errors.lastName}
                      onChange={onFormChanged}
-                     colorScheme={colorScheme}
+                     colorScheme={theme}
                      autoComplete="family-name"
                   />
 
@@ -313,7 +313,7 @@ const SignUpScreen: React.FC = () => {
                      name="password"
                      error={errors.password}
                      onChange={onFormChanged}
-                     colorScheme={colorScheme}
+                     colorScheme={theme}
                      autoComplete="new-password"
                      textContentType="newPassword"
                      secureTextEntry={!showPassword}
@@ -366,11 +366,11 @@ const SignUpScreen: React.FC = () => {
                   )}
 
                   {passwordStrength !== "" && (
-                     <View style={passwordStyles.strengthWrapper}>
-                        <View style={passwordStyles.strengthTrack}>
+                     <View style={styles.strengthWrapper}>
+                        <View style={styles.strengthTrack}>
                            <View
                               style={[
-                                 passwordStyles.strengthFill,
+                                 styles.strengthFill,
                                  {
                                     backgroundColor:
                                        strengthColors[passwordStrength],
@@ -379,7 +379,7 @@ const SignUpScreen: React.FC = () => {
                               ]}
                            />
                         </View>
-                        <Text style={passwordStyles.strengthLabel}>
+                        <Text style={styles.strengthLabel}>
                            {passwordStrength.charAt(0).toUpperCase() +
                               passwordStrength.slice(1)}
                         </Text>
@@ -393,7 +393,7 @@ const SignUpScreen: React.FC = () => {
                      name="confirmPassword"
                      error={errors.confirmPassword}
                      onChange={onFormChanged}
-                     colorScheme={colorScheme}
+                     colorScheme={theme}
                      autoComplete="new-password"
                      textContentType="newPassword"
                      secureTextEntry={!showConfirmPassword}
@@ -412,7 +412,7 @@ const SignUpScreen: React.FC = () => {
                      name="dob"
                      error={errors.dob}
                      onChange={onFormChanged}
-                     colorScheme={colorScheme}
+                     colorScheme={theme}
                      keyboardType="numbers-and-punctuation"
                      autoCapitalize="none"
                      autoCorrect={false}
@@ -421,9 +421,9 @@ const SignUpScreen: React.FC = () => {
 
                   <View
                      style={[
-                        styles.inputGroup,
+                        commonStyles.inputGroup,
                         errors.gender && {
-                           borderColor: Colors.light.error,
+                           borderColor: colors.error,
                            borderWidth: 1.2,
                         },
                      ]}
@@ -431,18 +431,19 @@ const SignUpScreen: React.FC = () => {
                      <MaterialIcons
                         name="wc"
                         size={20}
-                        color={Colors[colorScheme].icon}
-                        style={styles.inputIcon}
+                        color={colors.icon}
+                        style={commonStyles.inputIcon}
                      />
                      <Pressable
-                        style={[styles.input, { justifyContent: "center" }]}
+                        style={[
+                           commonStyles.input,
+                           { justifyContent: "center" },
+                        ]}
                         onPress={() => setShowGenderModal(true)}
                      >
                         <Text
                            style={{
-                              color: form.gender
-                                 ? Colors[colorScheme].text
-                                 : Colors[colorScheme].icon,
+                              color: form.gender ? colors.text : colors.icon,
                               fontSize: 16,
                            }}
                         >
@@ -460,19 +461,19 @@ const SignUpScreen: React.FC = () => {
                         <MaterialIcons
                            name="arrow-drop-down"
                            size={24}
-                           color={Colors[colorScheme].icon}
+                           color={colors.icon}
                         />
                      </Pressable>
                   </View>
                   {errors.gender && (
-                     <Text style={styles.errorText}>{errors.gender}</Text>
+                     <Text style={commonStyles.errorText}>{errors.gender}</Text>
                   )}
 
                   <AppModal
                      visible={showGenderModal}
                      onRequestClose={() => setShowGenderModal(false)}
                      title="Select Gender"
-                     colorScheme={colorScheme}
+                     colorScheme={theme}
                   >
                      {genderOptions.map((opt) => (
                         <TouchableOpacity
@@ -493,8 +494,8 @@ const SignUpScreen: React.FC = () => {
                                  fontSize: 16,
                                  color:
                                     form.gender === opt.value
-                                       ? Colors[colorScheme].tint
-                                       : Colors[colorScheme].text,
+                                       ? colors.tint
+                                       : colors.text,
                                  fontWeight:
                                     form.gender === opt.value
                                        ? "bold"
@@ -507,7 +508,7 @@ const SignUpScreen: React.FC = () => {
                               <MaterialIcons
                                  name="check"
                                  size={20}
-                                 color={Colors[colorScheme].tint}
+                                 color={colors.tint}
                                  style={{ marginLeft: 10 }}
                               />
                            )}
@@ -517,27 +518,29 @@ const SignUpScreen: React.FC = () => {
 
                   <Pressable
                      style={({ pressed }) => [
-                        styles.button,
-                        pressed && styles.buttonPressed,
-                        isLoading && styles.buttonDisabled,
+                        commonStyles.button,
+                        pressed && commonStyles.buttonPressed,
+                        isLoading && commonStyles.buttonDisabled,
                      ]}
                      onPress={handleSignup}
                      disabled={isLoading}
                   >
                      {isLoading ? (
-                        <ActivityIndicator color={Colors.dark.text} />
+                        <ActivityIndicator color={colors.text} />
                      ) : (
-                        <Text style={styles.buttonText}>Create Account</Text>
+                        <Text style={commonStyles.buttonText}>
+                           Create Account
+                        </Text>
                      )}
                   </Pressable>
 
-                  <View style={styles.footer}>
-                     <Text style={styles.footerText}>
+                  <View style={commonStyles.footer}>
+                     <Text style={commonStyles.footerText}>
                         Already have an account?{" "}
                      </Text>
                      <Link href="/(auth)/login" replace asChild>
                         <Pressable>
-                           <Text style={styles.linkText}>Log In</Text>
+                           <Text style={commonStyles.linkText}>Log In</Text>
                         </Pressable>
                      </Link>
                   </View>
@@ -555,7 +558,6 @@ const FormInput = ({
    name,
    error,
    onChange,
-   colorScheme,
    secureTextEntry,
    keyboardType,
    autoCapitalize,
@@ -587,25 +589,27 @@ const FormInput = ({
    onFocus?: () => void;
    onBlur?: () => void;
 }) => {
-   const styles = getStyles(colorScheme);
+   const { colors } = useTheme();
+   const commonStyles = getCommonStyles(colors);
+
    return (
       <>
          <View
             style={[
-               styles.inputGroup,
-               error && { borderColor: Colors.light.error, borderWidth: 1.2 },
+               commonStyles.inputGroup,
+               error && { borderColor: colors.error, borderWidth: 1.2 },
             ]}
          >
             <MaterialIcons
                name={icon as any}
                size={20}
-               color={Colors[colorScheme].icon}
-               style={styles.inputIcon}
+               color={colors.icon}
+               style={commonStyles.inputIcon}
             />
             <TextInput
-               style={styles.input}
+               style={commonStyles.input}
                placeholder={placeholder}
-               placeholderTextColor={Colors[colorScheme].icon}
+               placeholderTextColor={colors.icon}
                value={value}
                onChangeText={(text) => onChange(name, text)}
                secureTextEntry={secureTextEntry}
@@ -619,21 +623,24 @@ const FormInput = ({
                onBlur={onBlur}
             />
             {rightIcon && (
-               <Pressable onPress={onRightIconPress} style={styles.eyeButton}>
+               <Pressable
+                  onPress={onRightIconPress}
+                  style={commonStyles.eyeButton}
+               >
                   <MaterialIcons
                      name={rightIcon as any}
                      size={20}
-                     color={Colors[colorScheme].icon}
+                     color={colors.icon}
                   />
                </Pressable>
             )}
          </View>
-         {error && <Text style={styles.errorText}>{error}</Text>}
+         {error && <Text style={commonStyles.errorText}>{error}</Text>}
       </>
    );
 };
 
-const getPasswordStyles = (colorScheme: "light" | "dark") =>
+const getStyles = (colors: ThemeColors) =>
    StyleSheet.create({
       strengthWrapper: {
          marginTop: 4,
