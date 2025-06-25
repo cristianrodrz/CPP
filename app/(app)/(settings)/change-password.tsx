@@ -14,16 +14,15 @@ import {
 
 import { useAuth } from "@/context/AuthContext";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import { apiService } from "@/service/api";
 import ToastMessage from "@/components/ui/ToastMessage";
 import { Colors } from "@/constants/colors";
 import { getCommonStyles } from "@/constants/styles";
 import { useRouter } from "expo-router";
 import { useTheme } from "@/context/ThemeContext";
-import useApi from "@/hooks/useApi";
 
 const ChangePasswordScreen: React.FC = () => {
    const { signOut, accessToken } = useAuth();
-   const { post } = useApi();
    const { colors } = useTheme();
    const styles = getCommonStyles(colors);
    const router = useRouter();
@@ -75,14 +74,14 @@ const ChangePasswordScreen: React.FC = () => {
             setToastVisible(true);
             return;
          }
-
-         await post("/change-password", {
-            data: {
+         await apiService.post(
+            "/change-password",
+            {
                current_password: currentPassword,
                new_password: newPassword,
             },
-            token: accessToken,
-         });
+            accessToken,
+         );
          setToastMessage("Password changed successfully");
          setToastType("success");
          setToastVisible(true);

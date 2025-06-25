@@ -19,18 +19,17 @@ type LoginFormErrors = {
 
 import ToastMessage from "@/components/ui/ToastMessage";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import { apiService } from "@/service/api";
 import { LoginResponse } from "@/types/auth";
 import { useAuth } from "@/context/AuthContext";
 import { getCommonStyles } from "@/constants/styles";
 import { useTheme } from "@/context/ThemeContext";
-import useApi from "@/hooks/useApi";
 
 const LoginScreen: React.FC = () => {
    const { theme, colors } = useTheme();
    const { signIn } = useAuth();
    const router = useRouter();
    const styles = getCommonStyles(colors);
-   const { post } = useApi();
 
    const [form, setForm] = useState({
       email: "",
@@ -68,15 +67,12 @@ const LoginScreen: React.FC = () => {
       setApiError("");
 
       try {
-         const response = await post<
+         const response = await apiService.post<
             LoginResponse,
             { email: string; password: string }
          >("/users/login", {
-            data: {
-               email: form.email,
-               password: form.password,
-            },
-            retry: false,
+            email: form.email,
+            password: form.password,
          });
 
          console.log("Login successful:", response);

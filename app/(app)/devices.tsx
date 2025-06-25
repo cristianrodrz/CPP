@@ -9,6 +9,7 @@ import {
    View,
    Text,
    ScrollView,
+   SafeAreaView,
    StyleSheet,
    Pressable,
    TouchableOpacity,
@@ -20,10 +21,10 @@ import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 
 import { spacing } from "@/constants/spacing";
+import { apiService } from "@/service/api";
 import DeviceCard from "@/components/ui/DeviceCard";
 import { ThemeColors, useTheme } from "@/context/ThemeContext";
 import { getCommonStyles } from "@/constants/styles";
-import useApi from "@/hooks/useApi";
 
 interface Device {
    id: string;
@@ -42,7 +43,6 @@ const DevicesScreen: React.FC = () => {
    const commonStyles = getCommonStyles(colors);
    const styles = useMemo(() => getStyles(colors), [colors]);
    const router = useRouter();
-   const { get } = useApi();
 
    const [devices, setDevices] = useState<Device[]>([]);
    const [pairingStatus, setPairingStatus] = useState<PairingStatus>("READY");
@@ -59,7 +59,7 @@ const DevicesScreen: React.FC = () => {
 
    useEffect(() => {
       const fetchData = async () => {
-         const response = await get<Device[]>("/devices");
+         const response = await apiService.get<Device[]>("/devices");
          setDevices(response);
       };
 

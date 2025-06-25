@@ -1,15 +1,14 @@
 import { getItemAsync, setItemAsync } from "expo-secure-store";
-import { SessionExpiredError } from "@/utils/SessionExpiredError";
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL;
 
 export const refreshToken = async () => {
-   console.log("Attempting to refresh token");
+   console.log("Attempting to refresh token…");
 
    const storedRefreshToken = await getItemAsync("refreshToken");
    if (!storedRefreshToken) {
-      console.warn("No refresh token found");
-      throw new SessionExpiredError("No refresh token found");
+      console.error("No refresh token found");
+      throw new Error("No refresh token found");
    }
 
    const response = await fetch(`${API_BASE_URL}/users/refresh`, {
@@ -18,8 +17,8 @@ export const refreshToken = async () => {
    });
 
    if (!response.ok) {
-      console.warn("Refresh call failed:", await response.text());
-      throw new SessionExpiredError("Failed to refresh token");
+      console.error("Refresh call failed:", await response.text());
+      throw new Error("Failed to refresh token");
    }
 
    const data = await response.json();
@@ -28,8 +27,8 @@ export const refreshToken = async () => {
    const accessToken = data.accessToken || data.access_token;
 
    if (!accessToken) {
-      console.warn("Backend did not return accessToken");
-      throw new SessionExpiredError("No accessToken in refresh response");
+      console.error("Backend did not return accessToken");
+      throw new Error("No accessToken in refresh response");
    }
 
    await setItemAsync("accessToken", String(accessToken));

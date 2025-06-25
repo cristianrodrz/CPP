@@ -13,15 +13,14 @@ import { spacing } from "@/constants/spacing";
 import ReadingCard from "@/components/ui/ReadingCard";
 import { getCommonStyles } from "@/constants/styles";
 import { useRouter } from "expo-router";
+import { apiService } from "@/service/api";
 import { useAuth } from "@/context/AuthContext";
 import { ThemeColors, useTheme } from "@/context/ThemeContext";
-import useApi from "@/hooks/useApi";
 
 const ReadingsScreen: React.FC = () => {
    const { colors } = useTheme();
    const commonStyles = getCommonStyles(colors);
    const styles = getStyles(colors);
-   const { get } = useApi();
 
    const { accessToken } = useAuth();
    const router = useRouter();
@@ -30,11 +29,9 @@ const ReadingsScreen: React.FC = () => {
    useEffect(() => {
       const fetchData = async () => {
          if (accessToken) {
-            const readings = await get<any[]>(
+            const readings = await apiService.get<any[]>(
                "/readings?page=all", // TODO: Paginate this
-               {
-                  token: accessToken,
-               },
+               accessToken,
             );
             setReadings(readings);
          }
