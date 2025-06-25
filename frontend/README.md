@@ -1,41 +1,138 @@
-# front-test
+# FHIR Mobile MVP
 
-This template should help get you started developing with Vue 3 in Vite.
+A mobile application built with React Native and Expo, focused on implementing FHIR (Fast Healthcare Interoperability Resources) standards for healthcare data exchange.
 
-## Recommended IDE Setup
+## Project Overview
 
-[VSCode](https://code.visualstudio.com/) + [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+This application serves as a mobile MVP (Minimum Viable Product) for interacting with FHIR-based healthcare APIs. It provides a foundation for building healthcare applications that can securely access and display patient data in compliance with healthcare interoperability standards.
 
-## Customize configuration
+## Features
 
-See [Vite Configuration Reference](https://vite.dev/config/).
+- React Native with Expo framework
+- Navigation using Expo Router with file-based routing
+- Cross-platform support (iOS and Android)
+- Theming capabilities with light/dark mode support
+- UI components optimized for healthcare data display
 
-## Project Setup
+## Development Setup
 
-```sh
+### Prerequisites
+
+- [Node.js](https://nodejs.org/) (LTS version recommended)
+- [npm](https://www.npmjs.com/) or [yarn](https://yarnpkg.com/)
+- [Expo CLI](https://docs.expo.dev/workflow/expo-cli/)
+- iOS development requires macOS with Xcode installed
+- Android development requires Android Studio with an emulator configured
+
+### Team Setup Guide
+
+After cloning the repository, follow these steps to properly set up the development environment:
+
+#### 1. Install dependencies
+
+```bash
 npm install
 ```
 
-### Compile and Hot-Reload for Development
+#### 2. iOS Setup (macOS only)
 
-```sh
-npm run dev
+```bash
+cd ios
+pod install
+cd ..
 ```
 
-### Compile and Minify for Production
+> **Note**: iOS development requires a Mac. If you don't have a Mac, you can still work on Android development.
 
-```sh
-npm run build
+#### 3. Android Setup
+
+- Create a `local.properties` file in the `android` directory
+- Add the path to your Android SDK:
+   - For macOS: `sdk.dir=/Users/USERNAME/Library/Android/sdk`
+   - For Windows: `sdk.dir=C:\\Users\\USERNAME\\AppData\\Local\\Android\\Sdk`
+   - For Linux: `sdk.dir=/home/USERNAME/Android/Sdk`
+
+> **Note**: Replace USERNAME with your actual username.
+
+#### 4. Environment Configuration
+
+No additional environment variables are required to start development.
+
+### Installation
+
+1. Clone the repository
+
+   ```bash
+   git clone <repository-url>
+   cd fhir-mobile-mvp
+   ```
+
+2. Install dependencies
+
+   ```bash
+   npm install
+   ```
+
+3. Start the development server
+   ```bash
+   npx expo start
+   ```
+
+### Running on Devices
+
+- **iOS Simulator**: Press `i` in the terminal or click on "Run on iOS simulator" in the Expo Developer Tools
+- **Android Emulator**: Press `a` in the terminal or click on "Run on Android device/emulator" in the Expo Developer Tools
+- **Physical Device**: Scan the QR code with the Expo Go app (limited functionality) or create a development build
+
+### Troubleshooting
+
+#### Android Build Issues
+
+- Make sure your `local.properties` file contains the correct Android SDK path
+- Run `cd android && ./gradlew clean` to clean the Android build
+
+#### iOS Build Issues
+
+- Make sure you've run `pod install` in the iOS directory
+- Check that Xcode is properly installed and updated
+- Run `cd ios && pod update` if you encounter CocoaPods dependency issues
+
+## Building for Production
+
+### Android
+
+```bash
+eas build -p android
 ```
 
-### Run Unit Tests with [Vitest](https://vitest.dev/)
+### iOS
 
-```sh
-npm run test:unit
+```bash
+eas build -p ios
 ```
 
-### Lint with [ESLint](https://eslint.org/)
+## Project Structure
 
-```sh
-npm run lint
-```
+- `/app` - Main application code with file-based routing
+- `/components` - Reusable UI components
+- `/constants` - Application constants and configuration
+- `/hooks` - Custom React hooks
+- `/assets` - Static assets like images and fonts
+
+## Contributing
+
+Please read our contribution guidelines before submitting pull requests.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
+
+---
+
+## Additional Resources
+
+To learn more about the technologies used in this project:
+
+- [FHIR Documentation](https://hl7.org/fhir/): Learn about the FHIR standard
+- [Expo documentation](https://docs.expo.dev/): Learn about Expo framework
+- [React Native documentation](https://reactnative.dev/): Learn about React Native

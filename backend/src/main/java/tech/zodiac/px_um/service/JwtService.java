@@ -25,9 +25,11 @@ import java.util.Optional;
 public class JwtService {
 
     private final long ACCESS_TOKEN_EXPIRATION_TIME = 1000 * 60 * 15; // 15 minutes
-    // private final long ACCESS_TOKEN_EXPIRATION_TIME = 1000 * 5; // 5 seconds for
-    // debugging
     private final long REFRESH_TOKEN_EXPIRATION_TIME = 1000 * 60 * 60 * 24 * 7; // 7 days
+
+    // Debugging
+    // private final long ACCESS_TOKEN_EXPIRATION_TIME = 1000 * 5; // 5 seconds
+    // private final long REFRESH_TOKEN_EXPIRATION_TIME = 1000 * 15; // 15 seconds
 
     private final RefreshTokenRepository refreshTokenRepository;
     private final UserRepository userRepository;
