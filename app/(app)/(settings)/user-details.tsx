@@ -18,10 +18,10 @@ import * as SecureStore from "expo-secure-store";
 
 import { useAuth } from "@/context/AuthContext";
 import { getCommonStyles } from "@/constants/styles";
-import { apiService } from "@/service/api";
 import { BackendUser } from "@/types/auth";
 import ToastMessage from "@/components/ui/ToastMessage";
 import { useTheme } from "@/context/ThemeContext";
+import useApi from "@/hooks/useApi";
 
 type Gender = "MALE" | "FEMALE" | "OTHER";
 const genderOptions = [
@@ -35,6 +35,8 @@ const UserDetails: React.FC = () => {
    const styles = getCommonStyles(colors);
    const router = useRouter();
    const { user, getAccessToken, updateUser, signOut } = useAuth();
+   const { patch } = useApi();
+
    const [toastVisible, setToastVisible] = useState(false);
    const [toastMessage, setToastMessage] = useState("");
    const [toastType, setToastType] = useState<"success" | "error">("error");
@@ -69,11 +71,10 @@ const UserDetails: React.FC = () => {
             return;
          }
 
-         const updatedUser = await apiService.patch<BackendUser>(
-            `/users/${user.id}`,
-            { firstName, lastName, email, dob, gender },
-            accessToken,
-         );
+         const updatedUser = await patch<BackendUser>(`/users/${user.id}`, {
+            data: { firstName, lastName, email, dob, gender },
+            token: accessToken,
+         });
 
          await SecureStore.setItemAsync(
             "userInfo",

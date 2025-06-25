@@ -14,15 +14,16 @@ import {
 import { useRouter } from "expo-router";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 
-import { apiService } from "@/service/api";
 import { getCommonStyles } from "@/constants/styles";
 import { getTypography } from "@/constants/typography";
 import { useTheme } from "@/context/ThemeContext";
 import ToastMessage from "@/components/ui/ToastMessage";
+import useApi from "@/hooks/useApi";
 
 const ForgotPasswordScreen: React.FC = () => {
    const { theme, colors } = useTheme();
    const router = useRouter();
+   const { post } = useApi();
 
    const [email, setEmail] = useState("");
    const [isResetSuccess, setIsResetSuccess] = useState(false);
@@ -57,7 +58,7 @@ const ForgotPasswordScreen: React.FC = () => {
       };
 
       try {
-         await apiService.post<string>("/forgot-password", { email });
+         await post<string>("/forgot-password", { data: { email } });
 
          console.log("A request to reset the password was sent successfully.");
          setIsResetSuccess(true);
