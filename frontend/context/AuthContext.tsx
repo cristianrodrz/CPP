@@ -93,6 +93,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
    const signIn = async (data: LoginResponse) => {
       try {
+         // TODO: Why is this written twice??? See line 116
          await storage.setItem(ACCESS_TOKEN_KEY, String(data.access_token));
          await storage.setItem(REFRESH_TOKEN_KEY, String(data.refresh_token));
 
@@ -111,6 +112,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
             isLoading: false,
          });
 
+         // TODO: Why is this written twice??? See line 97
          await storage.setItem(ACCESS_TOKEN_KEY, String(data.access_token));
          await storage.setItem(REFRESH_TOKEN_KEY, String(data.refresh_token));
 
@@ -120,6 +122,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       }
    };
 
+   // TODO: What is the point of this function??
    const processSignupSuccess = async (userData: BackendUser) => {
       try {
          console.log("User registered, basic info stored:", userData);

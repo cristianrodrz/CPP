@@ -17,6 +17,8 @@ export const Colors = {
       error: "#FF3B30",
       card: "#FAFAFA",
       textMuted: "#687076",
+      inputBackground: "#F0F0F0", // Added for light mode
+      border: "#D1D1D1", // Added for light mode
    },
    dark: {
       text: "#ECEDEE",
@@ -28,5 +30,7 @@ export const Colors = {
       error: "#FF453A",
       card: "#2C2C2E",
       textMuted: "#9BA1A6",
+      inputBackground: "#2C2C2E", // Added for dark mode
+      border: "#4A4A4C", // Added for dark mode
    },
 };
