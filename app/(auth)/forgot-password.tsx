@@ -57,7 +57,7 @@ const ForgotPasswordScreen: React.FC = () => {
       };
 
       try {
-         await apiService.post<string>("/forgot-password", { email });
+         await apiService.post<string>("/forgot-password", { data: { email } });
 
          console.log("A request to reset the password was sent successfully.");
          setIsResetSuccess(true);

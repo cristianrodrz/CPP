@@ -71,8 +71,10 @@ const UserDetails: React.FC = () => {
 
          const updatedUser = await apiService.patch<BackendUser>(
             `/users/${user.id}`,
-            { firstName, lastName, email, dob, gender },
-            accessToken,
+            {
+               data: { firstName, lastName, email, dob, gender },
+               token: accessToken,
+            },
          );
 
          await SecureStore.setItemAsync(

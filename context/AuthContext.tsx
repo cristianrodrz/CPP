@@ -9,8 +9,6 @@ import React, {
 import { storage } from "@/utils/storage";
 import { apiService } from "@/service/api";
 import { LoginResponse, BackendUser } from "@/types/auth";
-import { setTokenExpiryHandler } from "@/service/api";
-import { refreshToken } from "@/service/auth/refreshToken";
 
 interface AuthState {
    accessToken: string | null;
@@ -87,19 +85,16 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       };
 
       loadAuthData();
-      setTokenExpiryHandler(refreshToken);
-      console.log("Token-expiry handler registered");
    }, []);
 
    const signIn = async (data: LoginResponse) => {
       try {
-         // TODO: Why is this written twice??? See line 116
          await storage.setItem(ACCESS_TOKEN_KEY, String(data.access_token));
          await storage.setItem(REFRESH_TOKEN_KEY, String(data.refresh_token));
 
          const user: BackendUser = await apiService.get<BackendUser>(
             "/users/me",
-            data.access_token,
+            { token: data.access_token },
          );
 
          await storage.setItem(USER_INFO_KEY, JSON.stringify(user));
@@ -111,10 +106,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
             isAuthenticated: true,
             isLoading: false,
          });
-
-         // TODO: Why is this written twice??? See line 97
-         await storage.setItem(ACCESS_TOKEN_KEY, String(data.access_token));
-         await storage.setItem(REFRESH_TOKEN_KEY, String(data.refresh_token));
 
          console.log("Access, refresh tokens, and user info saved to storage.");
       } catch (e) {
@@ -150,14 +141,14 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
          if (currentRefreshToken) {
             try {
-               await apiService.post<string>(
-                  "/users/logout",
-                  {},
-                  currentRefreshToken,
-               );
+               await apiService.post<string>("/users/logout", {
+                  data: {},
+                  token: currentRefreshToken,
+                  retry: false,
+               });
                console.log("Successfully logged out from backend.");
             } catch (e) {
-               console.error(
+               console.warn(
                   "Failed to logout from backend, but cleared local session.",
                   e,
                );

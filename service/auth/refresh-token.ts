@@ -3,7 +3,7 @@ import { getItemAsync, setItemAsync } from "expo-secure-store";
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL;
 
 export const refreshToken = async () => {
-   console.log("Attempting to refresh token…");
+   console.log("Attempting to refresh token");
 
    const storedRefreshToken = await getItemAsync("refreshToken");
    if (!storedRefreshToken) {

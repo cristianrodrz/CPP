@@ -31,7 +31,9 @@ const ReadingsScreen: React.FC = () => {
          if (accessToken) {
             const readings = await apiService.get<any[]>(
                "/readings?page=all", // TODO: Paginate this
-               accessToken,
+               {
+                  token: accessToken,
+               },
             );
             setReadings(readings);
          }

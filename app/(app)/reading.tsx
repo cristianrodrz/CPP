@@ -69,7 +69,7 @@ const ReadingScreen: React.FC = () => {
             try {
                const response = await apiService.get<ReadingResponse>(
                   `/readings/${params.id}`,
-                  accessToken,
+                  { token: accessToken },
                );
                setReadingData(response.details.deviceReading as Reading);
                setTags(response.details.tags);
@@ -98,7 +98,10 @@ const ReadingScreen: React.FC = () => {
             },
          };
 
-         await apiService.post("/readings", reading, accessToken);
+         await apiService.post("/readings", {
+            data: reading,
+            token: accessToken,
+         });
          router.push("/(app)/reading-list");
       }
 

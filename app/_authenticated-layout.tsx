@@ -1,5 +1,5 @@
 import React from "react";
-import { Stack } from "expo-router";
+import { ErrorBoundary, Stack } from "expo-router";
 import { View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -12,6 +12,8 @@ const AuthenticatedLayout: React.FC = () => {
    const { isAuthenticated, isLoading } = useAuth();
    const { colors } = useTheme();
    const commonStyles = getCommonStyles(colors);
+
+   const handleError = () => {};
 
    return (
       <SafeAreaView style={commonStyles.safeArea}>

@@ -197,12 +197,14 @@ const SignUpScreen: React.FC = () => {
          const userData = await apiService.post<BackendUser, SignUpRequest>(
             "/users/registration",
             {
-               firstName: form.firstName,
-               lastName: form.lastName,
-               email: form.email,
-               password: form.password,
-               dob: form.dob,
-               gender: form.gender as Gender,
+               data: {
+                  firstName: form.firstName,
+                  lastName: form.lastName,
+                  email: form.email,
+                  password: form.password,
+                  dob: form.dob,
+                  gender: form.gender as Gender,
+               },
             },
          );
          processSignupSuccess(userData);

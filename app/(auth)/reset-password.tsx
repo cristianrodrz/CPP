@@ -56,13 +56,10 @@ const ResetPasswordScreen: React.FC = () => {
 
       try {
          console.log(token);
-         const response = await apiService.post<string>(
-            "/reset-password",
-            {
-               newPassword,
-            },
+         const response = await apiService.post<string>("/reset-password", {
+            data: { newPassword },
             token,
-         );
+         });
 
          console.log(response);
          setIsPasswordReset(true);

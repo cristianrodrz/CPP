@@ -74,14 +74,13 @@ const ChangePasswordScreen: React.FC = () => {
             setToastVisible(true);
             return;
          }
-         await apiService.post(
-            "/change-password",
-            {
+         await apiService.post("/change-password", {
+            data: {
                current_password: currentPassword,
                new_password: newPassword,
             },
-            accessToken,
-         );
+            token: accessToken,
+         });
          setToastMessage("Password changed successfully");
          setToastType("success");
          setToastVisible(true);

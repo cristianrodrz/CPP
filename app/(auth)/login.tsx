@@ -71,8 +71,11 @@ const LoginScreen: React.FC = () => {
             LoginResponse,
             { email: string; password: string }
          >("/users/login", {
-            email: form.email,
-            password: form.password,
+            data: {
+               email: form.email,
+               password: form.password,
+            },
+            retry: false,
          });
 
          console.log("Login successful:", response);
