@@ -22,7 +22,6 @@ import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { apiService } from "@/service/api";
 import { LoginResponse } from "@/types/auth";
 import { useAuth } from "@/context/AuthContext";
-import { Colors } from "@/constants/colors";
 import { getCommonStyles } from "@/constants/styles";
 import { useTheme } from "@/context/ThemeContext";
 
@@ -128,7 +127,7 @@ const LoginScreen: React.FC = () => {
                   style={[
                      styles.inputGroup,
                      errors.email && {
-                        borderColor: Colors.light.error,
+                        borderColor: colors.error,
                         borderWidth: 1.2,
                      },
                   ]}
@@ -136,13 +135,13 @@ const LoginScreen: React.FC = () => {
                   <MaterialIcons
                      name="email"
                      size={20}
-                     color={Colors[theme].icon}
+                     color={colors.icon}
                      style={styles.inputIcon}
                   />
                   <TextInput
                      style={styles.input}
                      placeholder="Email"
-                     placeholderTextColor={Colors[theme].icon}
+                     placeholderTextColor={colors.icon}
                      value={form.email}
                      onChangeText={(email) => setForm({ ...form, email })}
                      keyboardType="email-address"
@@ -160,7 +159,7 @@ const LoginScreen: React.FC = () => {
                   style={[
                      styles.inputGroup,
                      errors.password && {
-                        borderColor: Colors.light.error,
+                        borderColor: colors.error,
                         borderWidth: 1.2,
                      },
                   ]}
@@ -168,13 +167,13 @@ const LoginScreen: React.FC = () => {
                   <MaterialIcons
                      name="lock"
                      size={20}
-                     color={Colors[theme].icon}
+                     color={colors.icon}
                      style={styles.inputIcon}
                   />
                   <TextInput
                      style={styles.input}
                      placeholder="Password"
-                     placeholderTextColor={Colors[theme].icon}
+                     placeholderTextColor={colors.icon}
                      value={form.password}
                      onChangeText={(password) => setForm({ ...form, password })}
                      secureTextEntry={!showPassword}
@@ -188,7 +187,7 @@ const LoginScreen: React.FC = () => {
                      <MaterialIcons
                         name={showPassword ? "visibility-off" : "visibility"}
                         size={20}
-                        color={Colors[theme].icon}
+                        color={colors.icon}
                      />
                   </Pressable>
                </View>
@@ -214,7 +213,7 @@ const LoginScreen: React.FC = () => {
                   disabled={isLoading}
                >
                   {isLoading ? (
-                     <ActivityIndicator color={Colors.dark.text} />
+                     <ActivityIndicator color={colors.text} />
                   ) : (
                      <Text style={styles.buttonText}>Login</Text>
                   )}
