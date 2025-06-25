@@ -17,13 +17,13 @@ import {
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { Feather } from "@expo/vector-icons";
 
-import { apiService } from "@/service/api";
 import { SignUpRequest, BackendUser } from "@/types/auth";
 import { useAuth } from "@/context/AuthContext";
 import ToastMessage from "@/components/ui/ToastMessage";
 import { getCommonStyles } from "@/constants/styles";
 import AppModal from "@/components/ui/AppModal";
 import { ThemeColors, useTheme } from "@/context/ThemeContext";
+import useApi from "@/hooks/useApi";
 
 type Strength = "weak" | "medium" | "strong" | "";
 type Gender = "MALE" | "FEMALE" | "OTHER";
@@ -91,6 +91,7 @@ const SignUpScreen: React.FC = () => {
    const styles = getStyles(colors);
    const commonStyles = getCommonStyles(colors);
    const router = useRouter();
+   const { post } = useApi();
 
    const [form, setForm] = useState({
       email: "",
@@ -194,15 +195,17 @@ const SignUpScreen: React.FC = () => {
       setIsLoading(true);
       setToastVisible(false);
       try {
-         const userData = await apiService.post<BackendUser, SignUpRequest>(
+         const userData = await post<BackendUser, SignUpRequest>(
             "/users/registration",
             {
-               firstName: form.firstName,
-               lastName: form.lastName,
-               email: form.email,
-               password: form.password,
-               dob: form.dob,
-               gender: form.gender as Gender,
+               data: {
+                  firstName: form.firstName,
+                  lastName: form.lastName,
+                  email: form.email,
+                  password: form.password,
+                  dob: form.dob,
+                  gender: form.gender as Gender,
+               },
             },
          );
          processSignupSuccess(userData);
