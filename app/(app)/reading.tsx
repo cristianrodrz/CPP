@@ -13,11 +13,11 @@ import { spacing } from "@/constants/spacing";
 import { getCommonStyles } from "@/constants/styles";
 import HorizontalRule from "@/components/ui/HorizontalRule";
 import { Checkbox } from "react-native-paper";
-import { apiService } from "@/service/api";
 import { useAuth } from "@/context/AuthContext";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { BackendUser } from "@/types/auth";
 import { ThemeColors, useTheme } from "@/context/ThemeContext";
+import useApi from "@/hooks/useApi";
 
 interface Reading {
    [key: string]: number | string | undefined;
@@ -52,6 +52,7 @@ const ReadingScreen: React.FC = () => {
    const commonStyles = getCommonStyles(colors);
    const styles = getStyles(colors);
    const router = useRouter();
+   const { get, post } = useApi();
 
    const params = useLocalSearchParams<{ id?: string }>();
 
@@ -67,7 +68,7 @@ const ReadingScreen: React.FC = () => {
       const fetchData = async () => {
          if (params.id && accessToken) {
             try {
-               const response = await apiService.get<ReadingResponse>(
+               const response = await get<ReadingResponse>(
                   `/readings/${params.id}`,
                   { token: accessToken },
                );
@@ -98,7 +99,7 @@ const ReadingScreen: React.FC = () => {
             },
          };
 
-         await apiService.post("/readings", {
+         await post("/readings", {
             data: reading,
             token: accessToken,
          });

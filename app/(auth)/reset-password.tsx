@@ -14,16 +14,17 @@ import {
    Alert,
 } from "react-native";
 
-import { apiService } from "@/service/api";
 import { Colors } from "@/constants/colors";
 import { getCommonStyles } from "@/constants/styles";
 import { useTheme } from "@/context/ThemeContext";
+import useApi from "@/hooks/useApi";
 
 const ResetPasswordScreen: React.FC = () => {
    const { token } = useLocalSearchParams<{ token?: string }>();
    const { theme, colors } = useTheme();
    const styles = getCommonStyles(colors);
    const router = useRouter();
+   const { post } = useApi();
 
    const [newPassword, setNewPassword] = useState("");
    const [isLoading, setIsLoading] = useState(false);
@@ -56,7 +57,7 @@ const ResetPasswordScreen: React.FC = () => {
 
       try {
          console.log(token);
-         const response = await apiService.post<string>("/reset-password", {
+         const response = await post<string>("/reset-password", {
             data: { newPassword },
             token,
          });

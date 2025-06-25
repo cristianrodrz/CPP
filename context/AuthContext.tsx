@@ -7,8 +7,8 @@ import React, {
 } from "react";
 
 import { storage } from "@/utils/storage";
-import { apiService } from "@/service/api";
 import { LoginResponse, BackendUser } from "@/types/auth";
+import { request } from "@/service/api";
 
 interface AuthState {
    accessToken: string | null;
@@ -16,6 +16,7 @@ interface AuthState {
    user: BackendUser | null;
    isAuthenticated: boolean;
    isLoading: boolean;
+   isSessionExpiring: boolean;
 }
 
 interface AuthContextType extends AuthState {
@@ -24,6 +25,7 @@ interface AuthContextType extends AuthState {
    signOut: () => Promise<void>;
    getAccessToken: () => Promise<string | null>;
    updateUser: (user: BackendUser) => void;
+   acknowledgeSessionExpiry: () => void;
 }
 
 const ACCESS_TOKEN_KEY = "accessToken";
@@ -43,6 +45,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       user: null,
       isAuthenticated: false,
       isLoading: true,
+      isSessionExpiring: false,
    });
 
    useEffect(() => {
@@ -64,6 +67,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
             if (accessToken && refreshToken) {
                setAuthState({
+                  ...authState,
                   accessToken,
                   refreshToken,
                   user,
@@ -92,9 +96,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
          await storage.setItem(ACCESS_TOKEN_KEY, String(data.access_token));
          await storage.setItem(REFRESH_TOKEN_KEY, String(data.refresh_token));
 
-         const user: BackendUser = await apiService.get<BackendUser>(
+         // useApi hook cannot be used here because it is dependent on this context
+         const user: BackendUser = await request<BackendUser>(
+            "GET",
             "/users/me",
-            { token: data.access_token },
+            true,
+            undefined,
+            data.access_token,
          );
 
          await storage.setItem(USER_INFO_KEY, JSON.stringify(user));
@@ -105,6 +113,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
             user: user,
             isAuthenticated: true,
             isLoading: false,
+            isSessionExpiring: false,
          });
 
          console.log("Access, refresh tokens, and user info saved to storage.");
@@ -129,23 +138,27 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
          accessToken: null,
          refreshToken: null,
          user: null,
-         isAuthenticated: false,
+         isAuthenticated: true,
          isLoading: false,
+         isSessionExpiring: true,
       });
 
       try {
          await storage.removeItem(ACCESS_TOKEN_KEY);
          await storage.removeItem(REFRESH_TOKEN_KEY);
          await storage.removeItem(USER_INFO_KEY);
+
          console.log("Auth tokens deleted from storage.");
 
          if (currentRefreshToken) {
             try {
-               await apiService.post<string>("/users/logout", {
-                  data: {},
-                  token: currentRefreshToken,
-                  retry: false,
-               });
+               await request<string>(
+                  "POST",
+                  "/users/logout",
+                  false,
+                  {},
+                  currentRefreshToken,
+               );
                console.log("Successfully logged out from backend.");
             } catch (e) {
                console.warn(
@@ -173,6 +186,14 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       }));
    };
 
+   const acknowledgeSessionExpiry = (): void => {
+      setAuthState((prev) => ({
+         ...prev,
+         isAuthenticated: false,
+         isSessionExpiring: false,
+      }));
+   };
+
    const value = {
       ...authState,
       signIn,
@@ -180,6 +201,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       signOut,
       getAccessToken,
       updateUser,
+      acknowledgeSessionExpiry,
    };
 
    return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

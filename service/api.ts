@@ -5,7 +5,7 @@ const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL;
 
 type HTTPMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
-const _apiRequest = async <TResponse, TRequest = Record<string, any>>(
+const request = async <TResponse, TRequest = Record<string, any>>(
    method: HTTPMethod,
    endpoint: string,
    retry: boolean,
@@ -31,8 +31,7 @@ const _apiRequest = async <TResponse, TRequest = Record<string, any>>(
          await refreshToken();
          const newToken = await getItemAsync("accessToken");
 
-         if (newToken)
-            return _apiRequest(method, endpoint, false, data, newToken);
+         if (newToken) return request(method, endpoint, false, data, newToken);
       }
 
       if (!response.ok) {
@@ -45,6 +44,7 @@ const _apiRequest = async <TResponse, TRequest = Record<string, any>>(
             errorJson.detail ||
             errorText;
 
+         console.log(`Response was not OK: ${errorMessage}`);
          throw new Error(
             errorMessage ||
                `HTTP error ${response.status}: ${response.statusText}`,
@@ -60,66 +60,8 @@ const _apiRequest = async <TResponse, TRequest = Record<string, any>>(
       }
    } catch (error) {
       console.warn(`API ${method} Error (${endpoint}):`, error);
-      throw new Error(
-         error instanceof Error
-            ? error.message
-            : "An unknown network error occurred.",
-      );
+      throw error;
    }
 };
 
-export const apiService = {
-   post: async <TResponse, TRequest = Record<string, any>>(
-      endpoint: string,
-      options?: {
-         data?: TRequest;
-         token?: string;
-         retry?: boolean;
-      },
-   ): Promise<TResponse> => {
-      const { token, data, retry = true } = options || {};
-      return _apiRequest("POST", endpoint, retry, data, token);
-   },
-   patch: async <TResponse, TRequest = Record<string, any>>(
-      endpoint: string,
-      options?: {
-         data?: TRequest;
-         token?: string;
-         retry?: boolean;
-      },
-   ): Promise<TResponse> => {
-      const { token, data, retry = true } = options || {};
-      return _apiRequest("PATCH", endpoint, retry, data, token);
-   },
-   put: async <TResponse, TRequest = Record<string, any>>(
-      endpoint: string,
-      options?: {
-         data?: TRequest;
-         token?: string;
-         retry?: boolean;
-      },
-   ): Promise<TResponse> => {
-      const { token, data, retry = true } = options || {};
-      return _apiRequest("PUT", endpoint, retry, data, token);
-   },
-   delete: async <TResponse>(
-      endpoint: string,
-      options?: {
-         token?: string;
-         retry?: boolean;
-      },
-   ): Promise<TResponse> => {
-      const { token, retry = true } = options || {};
-      return _apiRequest("DELETE", endpoint, retry, undefined, token);
-   },
-   get: async <TResponse>(
-      endpoint: string,
-      options?: {
-         token?: string;
-         retry?: boolean;
-      },
-   ): Promise<TResponse> => {
-      const { token, retry = true } = options || {};
-      return _apiRequest("GET", endpoint, retry, undefined, token);
-   },
-};
+export { request, HTTPMethod };
