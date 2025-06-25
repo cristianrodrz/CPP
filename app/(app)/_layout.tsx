@@ -20,7 +20,7 @@ const tabs = [
       iconFocused: "phone-portrait",
       route: "/devices",
    },
-   { label: "Sharing", icon: "share", iconFocused: "share", route: "" },
+   { label: "Sharing", icon: "share-outline", iconFocused: "share", route: "" },
    {
       label: "Profile",
       icon: "person-circle-outline",
