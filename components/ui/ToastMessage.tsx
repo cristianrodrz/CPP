@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from "react";
-import { Animated, StyleSheet, Text, View } from "react-native";
+import { Animated, StyleSheet, Text } from "react-native";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 
 interface ToastProps {
@@ -19,23 +19,29 @@ const ToastMessage: React.FC<ToastProps> = ({
 
    useEffect(() => {
       if (visible) {
-         Animated.sequence([
+         slideAnim.setValue(-100); // Reset before animating
+
+         const animation = Animated.sequence([
             Animated.timing(slideAnim, {
                toValue: 0,
                duration: 300,
                useNativeDriver: true,
             }),
-            Animated.delay(2500),
+            Animated.delay(4500),
             Animated.timing(slideAnim, {
                toValue: -150,
                duration: 300,
                useNativeDriver: true,
             }),
-         ]).start(() => {
-            if (onHide) onHide();
+         ]);
+
+         animation.start(() => {
+            onHide?.();
          });
+
+         return () => animation.stop(); // Cancel on unmount or rerun
       }
-   }, [visible]);
+   }, [visible, message]);
 
    if (!visible) return null;
 
