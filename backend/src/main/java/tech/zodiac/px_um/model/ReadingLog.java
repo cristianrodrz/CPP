@@ -19,8 +19,9 @@ public class ReadingLog {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "action", nullable = false)
-    private String action;
+    private ReadingLogAction action;
 
     @Column(name = "timestamp", nullable = false)
     private LocalDateTime timestamp;
@@ -28,7 +29,7 @@ public class ReadingLog {
     public ReadingLog() {
     }
 
-    public ReadingLog(Reading reading, User user, String action, LocalDateTime timestamp) {
+    public ReadingLog(Reading reading, User user, ReadingLogAction action, LocalDateTime timestamp) {
         this.reading = reading;
         this.user = user;
         this.action = action;
@@ -59,11 +60,11 @@ public class ReadingLog {
         this.user = user;
     }
 
-    public String getAction() {
+    public ReadingLogAction getAction() {
         return action;
     }
 
-    public void setAction(String action) {
+    public void setAction(ReadingLogAction action) {
         this.action = action;
     }
 
