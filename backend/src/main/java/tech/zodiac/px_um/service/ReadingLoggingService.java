@@ -6,6 +6,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import tech.zodiac.px_um.model.Reading;
 import tech.zodiac.px_um.model.ReadingLog;
+import tech.zodiac.px_um.model.ReadingLogAction;
 import tech.zodiac.px_um.model.User;
 import tech.zodiac.px_um.repository.ReadingLogRepository;
 import java.time.LocalDateTime;
@@ -22,7 +23,7 @@ public class ReadingLoggingService {
         ReadingLog readingLog = new ReadingLog(
                 reading,
                 user,
-                "CREATED",
+                ReadingLogAction.CREATED,
                 LocalDateTime.now()
         );
 
