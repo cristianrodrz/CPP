@@ -25,8 +25,8 @@ import { getCommonStyles } from "@/constants/styles";
 import AppModal from "@/components/ui/AppModal";
 import { ThemeColors, useTheme } from "@/context/ThemeContext";
 import useApi from "@/hooks/useApi";
+import { usePasswordStrength } from "@/hooks/usePasswordStrength";
 
-type Strength = "weak" | "medium" | "strong" | "";
 type Gender = "MALE" | "FEMALE" | "OTHER";
 
 type Errors = {
@@ -38,47 +38,6 @@ type Errors = {
    dob: string | null;
    gender: string | null;
 };
-
-const calculatePasswordStrength = (passwordVerification: string): Strength => {
-   if (
-      passwordVerification.length >= 8 &&
-      /[A-Z]/.test(passwordVerification) &&
-      /\d/.test(passwordVerification) &&
-      /[!@#$%^&*]/.test(passwordVerification)
-   ) {
-      return "strong";
-   } else if (
-      passwordVerification.length >= 6 &&
-      /\d/.test(passwordVerification) &&
-      /[A-Za-z]/.test(passwordVerification)
-   ) {
-      return "medium";
-   } else if (passwordVerification.length > 0) {
-      return "weak";
-   }
-   return "";
-};
-
-const passwordRequirements = [
-   {
-      label: "At least 8 characters",
-      test: (passwordVerification: string) => passwordVerification.length >= 8,
-   },
-   {
-      label: "At least one uppercase letter",
-      test: (passwordVerification: string) =>
-         /[A-Z]/.test(passwordVerification),
-   },
-   {
-      label: "At least one number",
-      test: (passwordVerification: string) => /\d/.test(passwordVerification),
-   },
-   {
-      label: "At least one special character (!@#$%^&*)",
-      test: (passwordVerification: string) =>
-         /[!@#$%^&*]/.test(passwordVerification),
-   },
-];
 
 const genderOptions = [
    { label: "Male", value: "MALE" },
@@ -95,6 +54,19 @@ const SignUpScreen: React.FC = () => {
    const { post } = useApi();
    const { formData, setFormData } = useFormContext();
 
+   const {
+      password,
+      handlePasswordChange,
+      passwordStrength,
+      isPasswordFocused,
+      setIsPasswordFocused,
+      showPassword,
+      setShowPassword,
+      passwordRequirements,
+      strengthColors,
+      strengthWidths,
+   } = usePasswordStrength();
+
    const [currentStage, setCurrentStage] = useState(1);
    const [errors, setErrors] = useState<Errors>({
       email: null,
@@ -106,23 +78,19 @@ const SignUpScreen: React.FC = () => {
       gender: null,
    });
 
-   const [passwordStrength, setPasswordStrength] = useState<Strength>("");
    const [isLoading, setIsLoading] = useState(false);
    const [toastVisible, setToastVisible] = useState(false);
    const [toastMessage, setToastMessage] = useState("");
    const [toastType, setToastType] = useState<"success" | "error">("error");
-   const [showPassword, setShowPassword] = useState(false);
    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
    const [showGenderModal, setShowGenderModal] = useState(false);
-   const [passwordFocused, setPasswordFocused] = useState(false);
 
    const onFormChanged = (name: string, value: string) => {
+      if (name === "password") {
+         handlePasswordChange(value);
+      }
       setFormData((prev) => ({ ...prev, [name]: value }));
       setErrors((prev) => ({ ...prev, [name]: null }));
-
-      if (name === "password") {
-         setPasswordStrength(calculatePasswordStrength(value));
-      }
    };
 
    const validateStage1 = (): boolean => {
@@ -139,10 +107,10 @@ const SignUpScreen: React.FC = () => {
          valid = false;
       }
 
-      if (!formData.password?.trim()) {
+      if (!password.trim()) {
          newErrors.password = "Password is required";
          valid = false;
-      } else if (formData.password.length < 8) {
+      } else if (password.length < 8) {
          newErrors.password = "Password must have at least 8 characters";
          valid = false;
       }
@@ -150,7 +118,7 @@ const SignUpScreen: React.FC = () => {
       if (!formData.confirmPassword?.trim()) {
          newErrors.confirmPassword = "Please confirm your password";
          valid = false;
-      } else if (formData.password !== formData.confirmPassword) {
+      } else if (password !== formData.confirmPassword) {
          newErrors.confirmPassword = "Passwords do not match";
          valid = false;
       }
@@ -216,7 +184,7 @@ const SignUpScreen: React.FC = () => {
                   firstName: formData.firstName!,
                   lastName: formData.lastName!,
                   email: formData.email!,
-                  password: formData.password!,
+                  password: password,
                   dob: formData.dob!,
                   gender: formData.gender as Gender,
                },
@@ -235,11 +203,11 @@ const SignUpScreen: React.FC = () => {
             dob: null,
             gender: null,
          });
-         setPasswordStrength("");
+         handlePasswordChange("");
          setShowPassword(false);
          setShowConfirmPassword(false);
          setShowGenderModal(false);
-         setPasswordFocused(false);
+         setIsPasswordFocused(false);
 
          setToastMessage("Account created successfully! Please log in.");
          setToastType("success");
@@ -283,7 +251,7 @@ const SignUpScreen: React.FC = () => {
          <FormInput
             icon="lock"
             placeholder="Password"
-            value={formData.password || ""}
+            value={password}
             name="password"
             error={errors.password}
             onChange={onFormChanged}
@@ -293,16 +261,16 @@ const SignUpScreen: React.FC = () => {
             secureTextEntry={!showPassword}
             rightIcon={showPassword ? "visibility-off" : "visibility"}
             onRightIconPress={() => setShowPassword(!showPassword)}
-            onFocus={() => setPasswordFocused(true)}
-            onBlur={() => setPasswordFocused(false)}
+            onFocus={() => setIsPasswordFocused(true)}
+            onBlur={() => setIsPasswordFocused(false)}
          />
 
-         {passwordFocused && (
+         {isPasswordFocused && (
             <View
                style={{ marginTop: 2, marginBottom: 4, paddingHorizontal: 14 }}
             >
                {passwordRequirements.map((req, i) => {
-                  const passed = req.test(formData.password || "");
+                  const passed = req.test(password);
                   return (
                      <View
                         key={i}
@@ -505,18 +473,6 @@ const SignUpScreen: React.FC = () => {
          </View>
       </>
    );
-
-   const strengthColors = {
-      weak: colors.error,
-      medium: "#f0ad4e",
-      strong: "#5cb85c",
-   } as const;
-
-   const strengthWidths = {
-      weak: "33%",
-      medium: "66%",
-      strong: "100%",
-   } as const;
 
    return (
       <KeyboardAvoidingView
