@@ -4,6 +4,7 @@ import {
    Text,
    ScrollView,
    SafeAreaView,
+   Alert,
    StyleSheet,
    Pressable,
    TextInput,
@@ -92,6 +93,7 @@ const ReadingScreen: React.FC = () => {
 
       if (accessToken) {
          const reading = {
+            // deviceId: params.deviceId, // link to the selected device
             details: {
                deviceReading: { ...mockReading },
                tags: { ...tags },
@@ -103,10 +105,25 @@ const ReadingScreen: React.FC = () => {
             data: reading,
             token: accessToken,
          });
-         router.push("/(app)/reading-list");
+         router.push("/(app)/submitted"); // forwards to submission screen
       }
 
       setIsSaving(false);
+   };
+
+   // alert box for confirming submission
+   const handleSubmitWithConfirmation = () => {
+      Alert.alert(
+         "Submit Reading",
+         "Are you sure you want to submit this reading?",
+         [
+            { text: "Cancel", style: "cancel" },
+            {
+               text: "Confirm",
+               onPress: () => handleSave(),
+            },
+         ],
+      );
    };
 
    const formatTimestamp = (isoTimestamp: string) => {
@@ -200,25 +217,24 @@ const ReadingScreen: React.FC = () => {
                   />
                </View>
             </View>
+            {!params.id && (
+               <View style={styles.footer}>
+                  <Pressable
+                     style={({ pressed }) => [
+                        commonStyles.button,
+                        pressed && commonStyles.buttonPressed,
+                        isSaving && commonStyles.buttonDisabled,
+                     ]}
+                     onPress={handleSubmitWithConfirmation} // for the submission screen to appear and the alert box
+                     disabled={isSaving}
+                  >
+                     <Text style={commonStyles.buttonText}>
+                        {isSaving ? "Saving..." : "Save"}
+                     </Text>
+                  </Pressable>
+               </View>
+            )}
          </ScrollView>
-
-         {!params.id && (
-            <View style={styles.footer}>
-               <Pressable
-                  style={({ pressed }) => [
-                     commonStyles.button,
-                     pressed && commonStyles.buttonPressed,
-                     isSaving && commonStyles.buttonDisabled,
-                  ]}
-                  onPress={handleSave}
-                  disabled={isSaving}
-               >
-                  <Text style={commonStyles.buttonText}>
-                     {isSaving ? "Saving..." : "Save"}
-                  </Text>
-               </Pressable>
-            </View>
-         )}
       </View>
    );
 };
