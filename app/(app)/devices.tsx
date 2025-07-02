@@ -114,7 +114,12 @@ const DevicesScreen: React.FC = () => {
                   {devices.map((device) => (
                      <TouchableOpacity
                         key={device.id}
-                        onPress={() => router.push("/(app)/reading-list")}
+                        onPress={() =>
+                           router.push({
+                              pathname: "/(app)/reading",
+                              // params: { deviceId: device.id }, // passes the device ID as a param to reading screen
+                           })
+                        }
                      >
                         <DeviceCard device={device} />
                      </TouchableOpacity>
