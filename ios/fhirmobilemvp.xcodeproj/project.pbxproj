@@ -10,26 +10,32 @@
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		3E461D99554A48A4959DE609 /* SplashScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */; };
 		99C5FB50F9F07E1DE26102B4 /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20744E20F865D58C95EBE907 /* ExpoModulesProvider.swift */; };
+		9A0031A2CCFF23BB3399FA71 /* libPods-fhirmobilemvp.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 08012D684FB6A3F8EBFB0D86 /* libPods-fhirmobilemvp.a */; };
 		BB2F792D24A3F905000567C9 /* Expo.plist in Resources */ = {isa = PBXBuildFile; fileRef = BB2F792C24A3F905000567C9 /* Expo.plist */; };
 		DDC8BA69A5C24AD22B179E32 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C2D44D20A147B7C5940086C6 /* PrivacyInfo.xcprivacy */; };
-		EA85F959CBEE63B549E103BA /* libPods-fhirmobilemvp.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 587BDEDDAC32801393513BA6 /* libPods-fhirmobilemvp.a */; };
 		F11748422D0307B40044C1D9 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F11748412D0307B40044C1D9 /* AppDelegate.swift */; };
+		IHEALTH001 /* license.pem in Resources */ = {isa = PBXBuildFile; fileRef = IHEALTH002 /* license.pem */; };
+		IHEALTH003 /* com_anonymous_fhir-mobile-mvp_ios.pem in Resources */ = {isa = PBXBuildFile; fileRef = IHEALTH004 /* com_anonymous_fhir-mobile-mvp_ios.pem */; };
+		IHEALTH005 /* com_anonymous_fhirmobilemvp_ios.pem in Resources */ = {isa = PBXBuildFile; fileRef = IHEALTH006 /* com_anonymous_fhirmobilemvp_ios.pem */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		01DFB65D564507CD21EE12ED /* Pods-fhirmobilemvp.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-fhirmobilemvp.debug.xcconfig"; path = "Target Support Files/Pods-fhirmobilemvp/Pods-fhirmobilemvp.debug.xcconfig"; sourceTree = "<group>"; };
+		08012D684FB6A3F8EBFB0D86 /* libPods-fhirmobilemvp.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-fhirmobilemvp.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07F961A680F5B00A75B9A /* fhirmobilemvp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = fhirmobilemvp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = fhirmobilemvp/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = fhirmobilemvp/Info.plist; sourceTree = "<group>"; };
 		20744E20F865D58C95EBE907 /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-fhirmobilemvp/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
-		587BDEDDAC32801393513BA6 /* libPods-fhirmobilemvp.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-fhirmobilemvp.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = SplashScreen.storyboard; path = fhirmobilemvp/SplashScreen.storyboard; sourceTree = "<group>"; };
+		B36CEFF5A47862A6DE39CCDC /* Pods-fhirmobilemvp.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-fhirmobilemvp.release.xcconfig"; path = "Target Support Files/Pods-fhirmobilemvp/Pods-fhirmobilemvp.release.xcconfig"; sourceTree = "<group>"; };
 		BB2F792C24A3F905000567C9 /* Expo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Expo.plist; sourceTree = "<group>"; };
 		C2D44D20A147B7C5940086C6 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; name = PrivacyInfo.xcprivacy; path = fhirmobilemvp/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
-		E06888A9F46CBE6987DF9B43 /* Pods-fhirmobilemvp.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-fhirmobilemvp.release.xcconfig"; path = "Target Support Files/Pods-fhirmobilemvp/Pods-fhirmobilemvp.release.xcconfig"; sourceTree = "<group>"; };
+		EA56ADD5A79A4561ECA8B79A /* Pods-fhirmobilemvp.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-fhirmobilemvp.debug.xcconfig"; path = "Target Support Files/Pods-fhirmobilemvp/Pods-fhirmobilemvp.debug.xcconfig"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 		F11748412D0307B40044C1D9 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = fhirmobilemvp/AppDelegate.swift; sourceTree = "<group>"; };
 		F11748442D0722820044C1D9 /* fhirmobilemvp-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "fhirmobilemvp-Bridging-Header.h"; path = "fhirmobilemvp/fhirmobilemvp-Bridging-Header.h"; sourceTree = "<group>"; };
+		IHEALTH002 /* license.pem */ = {isa = PBXFileReference; lastKnownFileType = file; name = license.pem; path = fhirmobilemvp/license.pem; sourceTree = "<group>"; };
+		IHEALTH004 /* com_anonymous_fhir-mobile-mvp_ios.pem */ = {isa = PBXFileReference; lastKnownFileType = file; name = "com_anonymous_fhir-mobile-mvp_ios.pem"; path = "fhirmobilemvp/com_anonymous_fhir-mobile-mvp_ios.pem"; sourceTree = "<group>"; };
+		IHEALTH006 /* com_anonymous_fhirmobilemvp_ios.pem */ = {isa = PBXFileReference; lastKnownFileType = file; name = com_anonymous_fhirmobilemvp_ios.pem; path = fhirmobilemvp/com_anonymous_fhirmobilemvp_ios.pem; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -37,7 +43,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				EA85F959CBEE63B549E103BA /* libPods-fhirmobilemvp.a in Frameworks */,
+				9A0031A2CCFF23BB3399FA71 /* libPods-fhirmobilemvp.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -62,7 +68,7 @@
 			isa = PBXGroup;
 			children = (
 				ED297162215061F000B7C4FE /* JavaScriptCore.framework */,
-				587BDEDDAC32801393513BA6 /* libPods-fhirmobilemvp.a */,
+				08012D684FB6A3F8EBFB0D86 /* libPods-fhirmobilemvp.a */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -83,6 +89,16 @@
 			name = ExpoModulesProviders;
 			sourceTree = "<group>";
 		};
+		6064CFCB177EAF6511B87F15 /* Pods */ = {
+			isa = PBXGroup;
+			children = (
+				EA56ADD5A79A4561ECA8B79A /* Pods-fhirmobilemvp.debug.xcconfig */,
+				B36CEFF5A47862A6DE39CCDC /* Pods-fhirmobilemvp.release.xcconfig */,
+			);
+			name = Pods;
+			path = Pods;
+			sourceTree = "<group>";
+		};
 		832341AE1AAA6A7D00B99B32 /* Libraries */ = {
 			isa = PBXGroup;
 			children = (
@@ -97,8 +113,8 @@
 				832341AE1AAA6A7D00B99B32 /* Libraries */,
 				83CBBA001A601CBA00E9B192 /* Products */,
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
-				F5AC8BD2FDA88377FC65BABB /* Pods */,
 				47D28C38B45DC77AB933162F /* ExpoModulesProviders */,
+				6064CFCB177EAF6511B87F15 /* Pods */,
 			);
 			indentWidth = 2;
 			sourceTree = "<group>";
@@ -122,16 +138,6 @@
 			path = fhirmobilemvp/Supporting;
 			sourceTree = "<group>";
 		};
-		F5AC8BD2FDA88377FC65BABB /* Pods */ = {
-			isa = PBXGroup;
-			children = (
-				01DFB65D564507CD21EE12ED /* Pods-fhirmobilemvp.debug.xcconfig */,
-				E06888A9F46CBE6987DF9B43 /* Pods-fhirmobilemvp.release.xcconfig */,
-			);
-			name = Pods;
-			path = Pods;
-			sourceTree = "<group>";
-		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -139,14 +145,14 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "fhirmobilemvp" */;
 			buildPhases = (
-				08A4A3CD28434E44B6B9DE2E /* [CP] Check Pods Manifest.lock */,
+				3690011FA2B99F5E92C33440 /* [CP] Check Pods Manifest.lock */,
 				5657002BD756BF00B3295389 /* [Expo] Configure project */,
 				13B07F871A680F5B00A75B9A /* Sources */,
 				13B07F8C1A680F5B00A75B9A /* Frameworks */,
 				13B07F8E1A680F5B00A75B9A /* Resources */,
 				00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */,
-				800E24972A6A228C8D4807E9 /* [CP] Copy Pods Resources */,
-				A2F32ACA38005BE2E5F822B5 /* [CP] Embed Pods Frameworks */,
+				784395A3DD4CF400987C97EC /* [CP] Embed Pods Frameworks */,
+				B69298D01DDB443F14BF6B43 /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -199,6 +205,9 @@
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
 				3E461D99554A48A4959DE609 /* SplashScreen.storyboard in Resources */,
 				DDC8BA69A5C24AD22B179E32 /* PrivacyInfo.xcprivacy in Resources */,
+				IHEALTH001 /* license.pem in Resources */,
+				IHEALTH003 /* com_anonymous_fhir-mobile-mvp_ios.pem in Resources */,
+				IHEALTH005 /* com_anonymous_fhirmobilemvp_ios.pem in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -220,7 +229,7 @@
 			shellPath = /bin/sh;
 			shellScript = "if [[ -f \"$PODS_ROOT/../.xcode.env\" ]]; then\n  source \"$PODS_ROOT/../.xcode.env\"\nfi\nif [[ -f \"$PODS_ROOT/../.xcode.env.local\" ]]; then\n  source \"$PODS_ROOT/../.xcode.env.local\"\nfi\n\n# The project root by default is one level up from the ios directory\nexport PROJECT_ROOT=\"$PROJECT_DIR\"/..\n\nif [[ \"$CONFIGURATION\" = *Debug* ]]; then\n  export SKIP_BUNDLING=1\nfi\nif [[ -z \"$ENTRY_FILE\" ]]; then\n  # Set the entry JS file using the bundler's entry resolution.\n  export ENTRY_FILE=\"$(\"$NODE_BINARY\" -e \"require('expo/scripts/resolveAppEntry')\" \"$PROJECT_ROOT\" ios absolute | tail -n 1)\"\nfi\n\nif [[ -z \"$CLI_PATH\" ]]; then\n  # Use Expo CLI\n  export CLI_PATH=\"$(\"$NODE_BINARY\" --print \"require.resolve('@expo/cli', { paths: [require.resolve('expo/package.json')] })\")\"\nfi\nif [[ -z \"$BUNDLE_COMMAND\" ]]; then\n  # Default Expo CLI command for bundling\n  export BUNDLE_COMMAND=\"export:embed\"\nfi\n\n# Source .xcode.env.updates if it exists to allow\n# SKIP_BUNDLING to be unset if needed\nif [[ -f \"$PODS_ROOT/../.xcode.env.updates\" ]]; then\n  source \"$PODS_ROOT/../.xcode.env.updates\"\nfi\n# Source local changes to allow overrides\n# if needed\nif [[ -f \"$PODS_ROOT/../.xcode.env.local\" ]]; then\n  source \"$PODS_ROOT/../.xcode.env.local\"\nfi\n\n`\"$NODE_BINARY\" --print \"require('path').dirname(require.resolve('react-native/package.json')) + '/scripts/react-native-xcode.sh'\"`\n\n";
 		};
-		08A4A3CD28434E44B6B9DE2E /* [CP] Check Pods Manifest.lock */ = {
+		3690011FA2B99F5E92C33440 /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -261,7 +270,25 @@
 			shellPath = /bin/sh;
 			shellScript = "# This script configures Expo modules and generates the modules provider file.\nbash -l -c \"./Pods/Target\\ Support\\ Files/Pods-fhirmobilemvp/expo-configure-project.sh\"\n";
 		};
-		800E24972A6A228C8D4807E9 /* [CP] Copy Pods Resources */ = {
+		784395A3DD4CF400987C97EC /* [CP] Embed Pods Frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-fhirmobilemvp/Pods-fhirmobilemvp-frameworks.sh",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/hermes-engine/Pre-built/hermes.framework/hermes",
+			);
+			name = "[CP] Embed Pods Frameworks";
+			outputPaths = (
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/hermes.framework",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-fhirmobilemvp/Pods-fhirmobilemvp-frameworks.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		B69298D01DDB443F14BF6B43 /* [CP] Copy Pods Resources */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -339,24 +366,6 @@
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-fhirmobilemvp/Pods-fhirmobilemvp-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
-		A2F32ACA38005BE2E5F822B5 /* [CP] Embed Pods Frameworks */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-fhirmobilemvp/Pods-fhirmobilemvp-frameworks.sh",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/hermes-engine/Pre-built/hermes.framework/hermes",
-			);
-			name = "[CP] Embed Pods Frameworks";
-			outputPaths = (
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/hermes.framework",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-fhirmobilemvp/Pods-fhirmobilemvp-frameworks.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -374,7 +383,7 @@
 /* Begin XCBuildConfiguration section */
 		13B07F941A680F5B00A75B9A /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 01DFB65D564507CD21EE12ED /* Pods-fhirmobilemvp.debug.xcconfig */;
+			baseConfigurationReference = EA56ADD5A79A4561ECA8B79A /* Pods-fhirmobilemvp.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -401,7 +410,7 @@
 					"-lc++",
 				);
 				OTHER_SWIFT_FLAGS = "$(inherited) -D EXPO_CONFIGURATION_DEBUG";
-				PRODUCT_BUNDLE_IDENTIFIER = "com.anonymous.fhir-mobile-mvp";
+				PRODUCT_BUNDLE_IDENTIFIER = com.anonymous.fhirmobilemvp;
 				PRODUCT_NAME = fhirmobilemvp;
 				SWIFT_OBJC_BRIDGING_HEADER = "fhirmobilemvp/fhirmobilemvp-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -413,7 +422,7 @@
 		};
 		13B07F951A680F5B00A75B9A /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = E06888A9F46CBE6987DF9B43 /* Pods-fhirmobilemvp.release.xcconfig */;
+			baseConfigurationReference = B36CEFF5A47862A6DE39CCDC /* Pods-fhirmobilemvp.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -435,7 +444,7 @@
 					"-lc++",
 				);
 				OTHER_SWIFT_FLAGS = "$(inherited) -D EXPO_CONFIGURATION_RELEASE";
-				PRODUCT_BUNDLE_IDENTIFIER = "com.anonymous.fhir-mobile-mvp";
+				PRODUCT_BUNDLE_IDENTIFIER = com.anonymous.fhirmobilemvp;
 				PRODUCT_NAME = fhirmobilemvp;
 				SWIFT_OBJC_BRIDGING_HEADER = "fhirmobilemvp/fhirmobilemvp-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;

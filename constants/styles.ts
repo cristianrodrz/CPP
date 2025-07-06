@@ -370,3 +370,36 @@ export const getCommonStyles = (colors: ThemeColors) => {
       },
    });
 };
+
+export const styles = StyleSheet.create({
+   container: {
+      flex: 1,
+      justifyContent: "center",
+      alignItems: "center",
+      padding: 20,
+   },
+   deviceItem: {
+      padding: 15,
+      borderBottomWidth: 1,
+      borderBottomColor: "#eee",
+      width: "100%",
+      flexDirection: "row",
+      alignItems: "center",
+      backgroundColor: "#ffffff",
+   },
+   connectButton: {
+      paddingHorizontal: 16,
+      paddingVertical: 8,
+      borderRadius: 6,
+      backgroundColor: "#007bff",
+      alignItems: "center",
+      justifyContent: "center",
+      minWidth: 80,
+   },
+   listHeader: {
+      fontWeight: "bold",
+      fontSize: 18,
+      paddingVertical: 10,
+      textAlign: "center",
+   },
+});
