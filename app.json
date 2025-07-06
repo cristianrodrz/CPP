@@ -10,7 +10,7 @@
       "newArchEnabled": false,
       "ios": {
          "supportsTablet": true,
-         "bundleIdentifier": "com.anonymous.fhir-mobile-mvp"
+         "bundleIdentifier": "com.anonymous.fhirmobilemvp"
       },
       "android": {
          "adaptiveIcon": {
