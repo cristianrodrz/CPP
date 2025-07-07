@@ -1,15 +1,40 @@
-import React from "react";
-import { ScrollView, Pressable, Alert } from "react-native";
-import { ThemedText } from "@/components/ThemedText";
-import { ThemedView } from "@/components/ThemedView";
+import React, { useEffect, useRef } from "react";
+import {
+   ScrollView,
+   Pressable,
+   Alert,
+   View,
+   Text,
+   ActivityIndicator,
+} from "react-native";
 import { useIHealth } from "@/hooks/useIHealth";
-import { styles } from "@/constants/styles";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { getDeviceTypeBySDKType } from "@/constants/deviceTypes";
+import { useTheme } from "@/context/ThemeContext";
+// import { LinearGradient } from "expo-linear-gradient";
+import { Ionicons } from "@expo/vector-icons";
+
+// Theme-aware color palette function
+const getColors = (theme: "light" | "dark") => ({
+   primary: "#4F46E5",
+   primaryLight: "#818CF8",
+   secondary: "#06B6D4",
+   success: "#10B981",
+   warning: "#F59E0B",
+   error: "#EF4444",
+   background: theme === "light" ? "#F8FAFC" : "#0F172A",
+   cardBackground: theme === "light" ? "#FFFFFF" : "#1E293B",
+   textPrimary: theme === "light" ? "#1F2937" : "#F1F5F9",
+   textSecondary: theme === "light" ? "#6B7280" : "#94A3B8",
+   border: theme === "light" ? "#E5E7EB" : "#334155",
+   shadow: theme === "light" ? "rgba(0, 0, 0, 0.1)" : "rgba(0, 0, 0, 0.3)",
+});
 
 export default function DataReadingScreen() {
    const router = useRouter();
    const params = useLocalSearchParams();
+   const { theme } = useTheme();
+   const colors = getColors(theme);
 
    // Get device info from navigation params or connected device
    const deviceMac = params.deviceMac as string;
@@ -31,6 +56,8 @@ export default function DataReadingScreen() {
       getHistoryData,
       clearMeasurementHistory,
    } = useIHealth();
+
+   // Battery level logging removed - functionality is working correctly
 
    // Get device configuration
    const deviceConfig = getDeviceTypeBySDKType(deviceType);
@@ -69,18 +96,6 @@ export default function DataReadingScreen() {
       stopMeasurement(currentDevice.type);
    };
 
-   const handleGetBattery = () => {
-      if (!currentDevice.mac || !currentDevice.type) {
-         Alert.alert(
-            "No Device Information",
-            "Device information is missing. Please go back and select a device.",
-         );
-         return;
-      }
-
-      getBatteryLevel(currentDevice.mac, currentDevice.type);
-   };
-
    const handleGetHistory = () => {
       if (!currentDevice.mac || !currentDevice.type) {
          Alert.alert(
@@ -93,20 +108,33 @@ export default function DataReadingScreen() {
       getHistoryData(currentDevice.mac, currentDevice.type);
    };
 
-   const getMeasurementStatusColor = () => {
-      switch (measurementStatus) {
-         case "measuring":
-            return "#fff3cd"; // Yellow
-         case "completed":
-            return "#d4edda"; // Green
-         case "failed":
-            return "#f8d7da"; // Red
-         case "timeout":
-            return "#f8d7da"; // Red
-         default:
-            return "#f8f9fa"; // Light gray
+   // Use ref to track if battery has been fetched for current device to prevent infinite loop
+   const batteryFetchedRef = useRef<string | null>(null);
+
+   // Auto-fetch battery data when device successfully connects (only once per device)
+   useEffect(() => {
+      const deviceKey = `${connectedDevice?.mac}-${connectedDevice?.type}`;
+
+      if (
+         connectionStatus === "connected" &&
+         connectedDevice?.mac &&
+         connectedDevice?.type &&
+         batteryFetchedRef.current !== deviceKey // Only fetch if not already fetched for this device
+      ) {
+         // Mark as fetched immediately to prevent duplicate requests
+         batteryFetchedRef.current = deviceKey;
+
+         // Call battery level immediately
+         getBatteryLevel(connectedDevice.mac, connectedDevice.type);
+      } else if (connectionStatus === "disconnected") {
+         batteryFetchedRef.current = null; // Reset when disconnected
       }
-   };
+   }, [
+      connectionStatus,
+      connectedDevice?.mac,
+      connectedDevice?.type,
+      getBatteryLevel,
+   ]);
 
    const getMeasurementStatusText = () => {
       switch (measurementStatus) {
@@ -124,236 +152,566 @@ export default function DataReadingScreen() {
    };
 
    return (
-      <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
-         <ThemedView style={styles.container}>
-            <ThemedText
+      <ScrollView
+         style={{ flex: 1, backgroundColor: colors.background }}
+         contentContainerStyle={{ flexGrow: 1 }}
+         showsVerticalScrollIndicator={false}
+      >
+         {/* Header */}
+         <View
+            style={{
+               backgroundColor: colors.primary,
+               paddingTop: 60,
+               paddingBottom: 30,
+               paddingHorizontal: 20,
+               borderBottomLeftRadius: 30,
+               borderBottomRightRadius: 30,
+            }}
+         >
+            <View
                style={{
-                  fontSize: 28,
-                  fontWeight: "bold",
-                  textAlign: "center",
-                  marginBottom: 30,
-               }}
-            >
-               {deviceConfig?.name || currentDevice.name || "Device"} Data
-               Reading
-            </ThemedText>
-
-            {/* Device Status */}
-            <ThemedView
-               style={{
-                  backgroundColor: currentDevice.mac ? "#d4edda" : "#f8d7da",
-                  padding: 20,
-                  borderRadius: 12,
+                  flexDirection: "row",
+                  alignItems: "center",
                   marginBottom: 20,
-                  borderWidth: 1,
-                  borderColor: currentDevice.mac ? "#c3e6cb" : "#f5c6cb",
                }}
             >
-               <ThemedText
+               <Pressable
+                  onPress={() => router.back()}
                   style={{
-                     textAlign: "center",
-                     color: currentDevice.mac ? "#155724" : "#721c24",
-                     fontWeight: "bold",
-                     fontSize: 16,
+                     backgroundColor: "rgba(255, 255, 255, 0.2)",
+                     borderRadius: 12,
+                     padding: 8,
+                     marginRight: 15,
                   }}
                >
-                  {currentDevice.mac
-                     ? `${deviceConfig?.icon || "📱"} Device Connected`
-                     : "No Device Connected"}
-               </ThemedText>
-               {currentDevice.mac && (
-                  <ThemedText
-                     style={{
-                        textAlign: "center",
-                        color: "#155724",
-                        fontSize: 14,
-                        marginTop: 5,
-                     }}
-                  >
-                     {currentDevice.name} ({currentDevice.mac})
-                  </ThemedText>
-               )}
-               {deviceConfig && (
-                  <ThemedText
-                     style={{
-                        textAlign: "center",
-                        color: "#155724",
-                        fontSize: 12,
-                        marginTop: 5,
-                        fontStyle: "italic",
-                     }}
-                  >
-                     {deviceConfig.description}
-                  </ThemedText>
-               )}
-            </ThemedView>
-
-            {/* Measurement Status */}
-            <ThemedView
-               style={{
-                  backgroundColor: getMeasurementStatusColor(),
-                  padding: 20,
-                  borderRadius: 12,
-                  marginBottom: 20,
-                  borderWidth: 1,
-                  borderColor: "#dee2e6",
-               }}
-            >
-               <ThemedText
+                  <Ionicons name="arrow-back" size={24} color="white" />
+               </Pressable>
+               <Text
                   style={{
-                     textAlign: "center",
+                     color: "white",
+                     fontSize: 24,
                      fontWeight: "bold",
-                     fontSize: 16,
-                     marginBottom: 10,
+                     flex: 1,
                   }}
                >
-                  {getMeasurementStatusText()}
-               </ThemedText>
+                  {deviceConfig?.name || currentDevice.name || "Device"} Monitor
+               </Text>
+            </View>
 
-               {currentMeasurement && (
-                  <ThemedView>
+            {/* Device Status Card in Header */}
+            <View
+               style={{
+                  backgroundColor: "rgba(255, 255, 255, 0.15)",
+                  borderRadius: 16,
+                  padding: 16,
+                  flexDirection: "row",
+                  alignItems: "center",
+               }}
+            >
+               <View
+                  style={{
+                     backgroundColor:
+                        connectionStatus === "connected"
+                           ? colors.success
+                           : connectionStatus === "connecting"
+                             ? colors.warning
+                             : connectionStatus === "failed"
+                               ? colors.error
+                               : colors.textSecondary,
+                     borderRadius: 20,
+                     width: 40,
+                     height: 40,
+                     justifyContent: "center",
+                     alignItems: "center",
+                     marginRight: 12,
+                  }}
+               >
+                  {connectionStatus === "connecting" ? (
+                     <ActivityIndicator size="small" color="white" />
+                  ) : (
+                     <Ionicons
+                        name={
+                           connectionStatus === "connected"
+                              ? "checkmark"
+                              : connectionStatus === "failed"
+                                ? "close"
+                                : "help"
+                        }
+                        size={20}
+                        color="white"
+                     />
+                  )}
+               </View>
+               <View style={{ flex: 1 }}>
+                  <Text
+                     style={{
+                        color: "white",
+                        fontSize: 16,
+                        fontWeight: "600",
+                     }}
+                  >
+                     {connectionStatus === "connected"
+                        ? "Device Connected"
+                        : connectionStatus === "connecting"
+                          ? "Connecting..."
+                          : connectionStatus === "failed"
+                            ? "Connection Failed"
+                            : "No Device Connected"}
+                  </Text>
+                  {connectionStatus === "connected" && connectedDevice && (
+                     <Text
+                        style={{
+                           color: "rgba(255, 255, 255, 0.8)",
+                           fontSize: 14,
+                           marginTop: 2,
+                        }}
+                     >
+                        {connectedDevice.name} • {connectedDevice.mac.slice(-6)}
+                     </Text>
+                  )}
+               </View>
+               <Text
+                  style={{
+                     color: "white",
+                     fontSize: 24,
+                  }}
+               >
+                  {deviceConfig?.icon || "📱"}
+               </Text>
+            </View>
+         </View>
+
+         <View style={{ padding: 20, flex: 1 }}>
+            {/* Live Measurement Display */}
+            <View
+               style={{
+                  backgroundColor: colors.cardBackground,
+                  borderRadius: 20,
+                  padding: 24,
+                  marginBottom: 20,
+                  shadowColor: colors.shadow,
+                  shadowOffset: { width: 0, height: 4 },
+                  shadowOpacity: 0.1,
+                  shadowRadius: 12,
+                  elevation: 5,
+               }}
+            >
+               <View
+                  style={{
+                     flexDirection: "row",
+                     alignItems: "center",
+                     marginBottom: 20,
+                  }}
+               >
+                  <View
+                     style={{
+                        backgroundColor:
+                           measurementStatus === "measuring"
+                              ? colors.warning
+                              : measurementStatus === "completed"
+                                ? colors.success
+                                : measurementStatus === "failed"
+                                  ? colors.error
+                                  : colors.textSecondary,
+                        borderRadius: 12,
+                        width: 24,
+                        height: 24,
+                        justifyContent: "center",
+                        alignItems: "center",
+                        marginRight: 12,
+                     }}
+                  >
+                     {measurementStatus === "measuring" ? (
+                        <ActivityIndicator size="small" color="white" />
+                     ) : (
+                        <Ionicons
+                           name={
+                              measurementStatus === "completed"
+                                 ? "checkmark"
+                                 : measurementStatus === "failed"
+                                   ? "close"
+                                   : "pulse"
+                           }
+                           size={14}
+                           color="white"
+                        />
+                     )}
+                  </View>
+                  <Text
+                     style={{
+                        fontSize: 18,
+                        fontWeight: "600",
+                        color: colors.textPrimary,
+                        flex: 1,
+                     }}
+                  >
+                     {getMeasurementStatusText()}
+                  </Text>
+               </View>
+
+               {currentMeasurement ? (
+                  <View>
                      {/* Pulse Oximeter Data */}
                      {currentMeasurement.spo2 !== undefined && (
-                        <>
-                           <ThemedText
-                              style={{
-                                 textAlign: "center",
-                                 fontSize: 14,
-                                 marginBottom: 5,
-                              }}
-                           >
-                              SpO2: {currentMeasurement.spo2}% | Heart Rate:{" "}
-                              {currentMeasurement.heartRate} BPM
-                           </ThemedText>
-                           <ThemedText
-                              style={{
-                                 textAlign: "center",
-                                 fontSize: 14,
-                                 marginBottom: 5,
-                              }}
-                           >
-                              Pulse Rate: {currentMeasurement.pulseRate} BPM |
-                              PI: {currentMeasurement.pi}%
-                           </ThemedText>
-                        </>
+                        <View
+                           style={{ flexDirection: "row", marginBottom: 16 }}
+                        >
+                           <View style={{ flex: 1, marginRight: 8 }}>
+                              <View
+                                 style={{
+                                    backgroundColor: colors.primary,
+                                    borderRadius: 16,
+                                    padding: 16,
+                                    alignItems: "center",
+                                 }}
+                              >
+                                 <Text
+                                    style={{
+                                       color: "white",
+                                       fontSize: 12,
+                                       fontWeight: "500",
+                                       marginBottom: 4,
+                                    }}
+                                 >
+                                    SpO2
+                                 </Text>
+                                 <Text
+                                    style={{
+                                       color: "white",
+                                       fontSize: 24,
+                                       fontWeight: "bold",
+                                    }}
+                                 >
+                                    {currentMeasurement.spo2}%
+                                 </Text>
+                              </View>
+                           </View>
+                           <View style={{ flex: 1, marginLeft: 8 }}>
+                              <View
+                                 style={{
+                                    backgroundColor: colors.secondary,
+                                    borderRadius: 16,
+                                    padding: 16,
+                                    alignItems: "center",
+                                 }}
+                              >
+                                 <Text
+                                    style={{
+                                       color: "white",
+                                       fontSize: 12,
+                                       fontWeight: "500",
+                                       marginBottom: 4,
+                                    }}
+                                 >
+                                    Heart Rate
+                                 </Text>
+                                 <Text
+                                    style={{
+                                       color: "white",
+                                       fontSize: 24,
+                                       fontWeight: "bold",
+                                    }}
+                                 >
+                                    {currentMeasurement.heartRate}
+                                 </Text>
+                                 <Text
+                                    style={{
+                                       color: "white",
+                                       fontSize: 10,
+                                       opacity: 0.8,
+                                    }}
+                                 >
+                                    BPM
+                                 </Text>
+                              </View>
+                           </View>
+                        </View>
+                     )}
+
+                     {/* Additional metrics */}
+                     {currentMeasurement.pi !== undefined && (
+                        <View
+                           style={{ flexDirection: "row", marginBottom: 16 }}
+                        >
+                           <View style={{ flex: 1, marginRight: 8 }}>
+                              <View
+                                 style={{
+                                    backgroundColor: colors.success,
+                                    borderRadius: 16,
+                                    padding: 16,
+                                    alignItems: "center",
+                                 }}
+                              >
+                                 <Text
+                                    style={{
+                                       color: "white",
+                                       fontSize: 12,
+                                       fontWeight: "500",
+                                       marginBottom: 4,
+                                    }}
+                                 >
+                                    Pulse Rate
+                                 </Text>
+                                 <Text
+                                    style={{
+                                       color: "white",
+                                       fontSize: 20,
+                                       fontWeight: "bold",
+                                    }}
+                                 >
+                                    {currentMeasurement.pulseRate}
+                                 </Text>
+                                 <Text
+                                    style={{
+                                       color: "white",
+                                       fontSize: 10,
+                                       opacity: 0.8,
+                                    }}
+                                 >
+                                    BPM
+                                 </Text>
+                              </View>
+                           </View>
+                           <View style={{ flex: 1, marginLeft: 8 }}>
+                              <View
+                                 style={{
+                                    backgroundColor: colors.warning,
+                                    borderRadius: 16,
+                                    padding: 16,
+                                    alignItems: "center",
+                                 }}
+                              >
+                                 <Text
+                                    style={{
+                                       color: "white",
+                                       fontSize: 12,
+                                       fontWeight: "500",
+                                       marginBottom: 4,
+                                    }}
+                                 >
+                                    PI
+                                 </Text>
+                                 <Text
+                                    style={{
+                                       color: "white",
+                                       fontSize: 20,
+                                       fontWeight: "bold",
+                                    }}
+                                 >
+                                    {currentMeasurement.pi}
+                                 </Text>
+                              </View>
+                           </View>
+                        </View>
                      )}
 
                      {/* Scale Data */}
                      {currentMeasurement.weight !== undefined && (
-                        <>
-                           <ThemedText
+                        <View
+                           style={{
+                              backgroundColor: colors.primary,
+                              borderRadius: 16,
+                              padding: 20,
+                              alignItems: "center",
+                              marginBottom: 16,
+                           }}
+                        >
+                           <Text
                               style={{
-                                 textAlign: "center",
+                                 color: "white",
                                  fontSize: 14,
-                                 marginBottom: 5,
+                                 fontWeight: "500",
+                                 marginBottom: 8,
                               }}
                            >
-                              Weight: {currentMeasurement.weight}{" "}
+                              Weight
+                           </Text>
+                           <Text
+                              style={{
+                                 color: "white",
+                                 fontSize: 32,
+                                 fontWeight: "bold",
+                              }}
+                           >
+                              {currentMeasurement.weight}
+                           </Text>
+                           <Text
+                              style={{
+                                 color: "white",
+                                 fontSize: 14,
+                                 opacity: 0.8,
+                              }}
+                           >
                               {currentMeasurement.unit || "kg"}
-                           </ThemedText>
+                           </Text>
                            {currentMeasurement.bmi && (
-                              <ThemedText
+                              <Text
                                  style={{
-                                    textAlign: "center",
-                                    fontSize: 14,
-                                    marginBottom: 5,
+                                    color: "white",
+                                    fontSize: 12,
+                                    marginTop: 8,
+                                    opacity: 0.9,
                                  }}
                               >
                                  BMI: {currentMeasurement.bmi}
-                              </ThemedText>
+                              </Text>
                            )}
-                        </>
+                        </View>
                      )}
 
-                     {/* Blood Pressure Data */}
-                     {currentMeasurement.systolic !== undefined && (
-                        <ThemedText
-                           style={{
-                              textAlign: "center",
-                              fontSize: 14,
-                              marginBottom: 5,
-                           }}
-                        >
-                           BP: {currentMeasurement.systolic}/
-                           {currentMeasurement.diastolic} mmHg
-                        </ThemedText>
-                     )}
-
-                     <ThemedText
+                     <Text
                         style={{
                            textAlign: "center",
                            fontSize: 12,
-                           color: "#666",
+                           color: colors.textSecondary,
+                           marginTop: 12,
                         }}
                      >
+                        📅{" "}
                         {new Date(
                            currentMeasurement.timestamp,
                         ).toLocaleString()}
-                     </ThemedText>
-                  </ThemedView>
+                     </Text>
+                  </View>
+               ) : (
+                  <View
+                     style={{
+                        alignItems: "center",
+                        paddingVertical: 40,
+                     }}
+                  >
+                     <Ionicons
+                        name="pulse-outline"
+                        size={48}
+                        color={colors.textSecondary}
+                     />
+                     <Text
+                        style={{
+                           fontSize: 16,
+                           color: colors.textSecondary,
+                           marginTop: 12,
+                           textAlign: "center",
+                        }}
+                     >
+                        No measurement data available
+                     </Text>
+                     <Text
+                        style={{
+                           fontSize: 14,
+                           color: colors.textSecondary,
+                           marginTop: 4,
+                           textAlign: "center",
+                        }}
+                     >
+                        Start a measurement to see live data
+                     </Text>
+                  </View>
                )}
-            </ThemedView>
+            </View>
 
             {/* Battery Status */}
             {batteryLevel !== null && (
-               <ThemedView
+               <View
                   style={{
-                     backgroundColor: "#e7f3ff",
-                     padding: 15,
-                     borderRadius: 10,
+                     backgroundColor: colors.cardBackground,
+                     borderRadius: 16,
+                     padding: 20,
                      marginBottom: 20,
-                     borderWidth: 1,
-                     borderColor: "#b3d9ff",
+                     shadowColor: colors.shadow,
+                     shadowOffset: { width: 0, height: 2 },
+                     shadowOpacity: 0.1,
+                     shadowRadius: 8,
+                     elevation: 3,
+                     flexDirection: "row",
+                     alignItems: "center",
                   }}
                >
-                  <ThemedText
+                  <View
                      style={{
-                        textAlign: "center",
-                        fontWeight: "bold",
-                        fontSize: 14,
+                        backgroundColor: colors.success,
+                        borderRadius: 12,
+                        width: 48,
+                        height: 48,
+                        justifyContent: "center",
+                        alignItems: "center",
+                        marginRight: 16,
                      }}
                   >
-                     🔋 Battery Level: {batteryLevel}%
-                  </ThemedText>
-                  {batteryLastUpdated && (
-                     <ThemedText
+                     <Ionicons
+                        name="battery-charging"
+                        size={24}
+                        color="white"
+                     />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                     <Text
                         style={{
-                           textAlign: "center",
-                           fontSize: 12,
-                           color: "#666",
-                           marginTop: 5,
+                           fontSize: 16,
+                           fontWeight: "600",
+                           color: colors.textPrimary,
+                           marginBottom: 4,
                         }}
                      >
-                        Last updated:{" "}
-                        {new Date(batteryLastUpdated).toLocaleString()}
-                     </ThemedText>
-                  )}
-               </ThemedView>
+                        Battery Level
+                     </Text>
+                     <Text
+                        style={{
+                           fontSize: 24,
+                           fontWeight: "bold",
+                           color: colors.primary,
+                        }}
+                     >
+                        {batteryLevel}%
+                     </Text>
+                     {batteryLastUpdated && (
+                        <Text
+                           style={{
+                              fontSize: 12,
+                              color: colors.textSecondary,
+                              marginTop: 2,
+                           }}
+                        >
+                           Updated:{" "}
+                           {new Date(batteryLastUpdated).toLocaleTimeString()}
+                        </Text>
+                     )}
+                  </View>
+               </View>
             )}
 
             {/* Control Buttons */}
-            <ThemedView style={{ marginBottom: 20 }}>
-               <ThemedText
-                  style={{ fontSize: 20, fontWeight: "bold", marginBottom: 15 }}
-               >
-                  Controls
-               </ThemedText>
-
-               <Pressable
+            <View style={{ marginBottom: 20 }}>
+               <Text
                   style={{
+                     fontSize: 20,
+                     fontWeight: "bold",
+                     color: colors.textPrimary,
+                     marginBottom: 16,
+                  }}
+               >
+                  Quick Actions
+               </Text>
+
+               {/* Primary Action Button */}
+               <Pressable
+                  style={({ pressed }) => ({
                      backgroundColor:
                         measurementStatus === "measuring"
-                           ? "#dc3545"
-                           : "#28a745",
-                     padding: 15,
-                     borderRadius: 10,
-                     marginBottom: 10,
-                     shadowColor: "#000",
-                     shadowOffset: { width: 0, height: 2 },
-                     shadowOpacity: 0.1,
-                     shadowRadius: 3,
-                     elevation: 3,
-                  }}
+                           ? colors.error
+                           : colors.primary,
+                     borderRadius: 16,
+                     padding: 18,
+                     flexDirection: "row",
+                     alignItems: "center",
+                     justifyContent: "center",
+                     shadowColor: colors.shadow,
+                     shadowOffset: { width: 0, height: 4 },
+                     shadowOpacity: 0.2,
+                     shadowRadius: 8,
+                     elevation: 5,
+                     opacity: pressed ? 0.8 : !connectedDevice ? 0.5 : 1,
+                     marginBottom: 12,
+                  })}
                   onPress={
                      measurementStatus === "measuring"
                         ? handleStopMeasurement
@@ -361,159 +719,176 @@ export default function DataReadingScreen() {
                   }
                   disabled={!connectedDevice}
                >
-                  <ThemedText
+                  <Ionicons
+                     name={measurementStatus === "measuring" ? "stop" : "play"}
+                     size={20}
+                     color="white"
+                     style={{ marginRight: 8 }}
+                  />
+                  <Text
                      style={{
                         color: "white",
-                        textAlign: "center",
+                        fontSize: 16,
                         fontWeight: "bold",
                      }}
                   >
                      {measurementStatus === "measuring"
-                        ? "🛑 Stop Measurement"
-                        : "🫀 Start Measurement"}
-                  </ThemedText>
+                        ? "Stop Measurement"
+                        : "Start Measurement"}
+                  </Text>
                </Pressable>
 
+               {/* Secondary Action Button - Battery data is now auto-fetched */}
                <Pressable
-                  style={{
-                     backgroundColor: "#007bff",
-                     padding: 15,
-                     borderRadius: 10,
-                     marginBottom: 10,
-                     shadowColor: "#000",
+                  style={({ pressed }) => ({
+                     backgroundColor: colors.cardBackground,
+                     borderRadius: 16,
+                     padding: 16,
+                     alignItems: "center",
+                     shadowColor: colors.shadow,
                      shadowOffset: { width: 0, height: 2 },
                      shadowOpacity: 0.1,
-                     shadowRadius: 3,
+                     shadowRadius: 6,
                      elevation: 3,
-                  }}
-                  onPress={handleGetBattery}
-                  disabled={!connectedDevice}
-               >
-                  <ThemedText
-                     style={{
-                        color: "white",
-                        textAlign: "center",
-                        fontWeight: "bold",
-                     }}
-                  >
-                     🔋 Get Battery Level
-                  </ThemedText>
-               </Pressable>
-
-               <Pressable
-                  style={{
-                     backgroundColor: "#6f42c1",
-                     padding: 15,
-                     borderRadius: 10,
-                     marginBottom: 10,
-                     shadowColor: "#000",
-                     shadowOffset: { width: 0, height: 2 },
-                     shadowOpacity: 0.1,
-                     shadowRadius: 3,
-                     elevation: 3,
-                  }}
+                     opacity: pressed ? 0.8 : !connectedDevice ? 0.5 : 1,
+                     borderWidth: 1,
+                     borderColor: colors.border,
+                     flexDirection: "row",
+                     justifyContent: "center",
+                  })}
                   onPress={handleGetHistory}
                   disabled={!connectedDevice}
                >
-                  <ThemedText
+                  <View
                      style={{
-                        color: "white",
-                        textAlign: "center",
-                        fontWeight: "bold",
+                        backgroundColor: colors.warning,
+                        borderRadius: 12,
+                        width: 40,
+                        height: 40,
+                        justifyContent: "center",
+                        alignItems: "center",
+                        marginRight: 12,
                      }}
                   >
-                     📊 Get History Data
-                  </ThemedText>
+                     <Ionicons name="time" size={20} color="white" />
+                  </View>
+                  <Text
+                     style={{
+                        fontSize: 14,
+                        fontWeight: "600",
+                        color: colors.textPrimary,
+                     }}
+                  >
+                     Get History Data
+                  </Text>
                </Pressable>
-            </ThemedView>
+            </View>
 
             {/* Measurement History */}
             {measurementHistory.length > 0 && (
-               <ThemedView>
-                  <ThemedView
+               <View
+                  style={{
+                     backgroundColor: colors.cardBackground,
+                     borderRadius: 20,
+                     padding: 20,
+                     marginBottom: 20,
+                     shadowColor: colors.shadow,
+                     shadowOffset: { width: 0, height: 4 },
+                     shadowOpacity: 0.1,
+                     shadowRadius: 12,
+                     elevation: 5,
+                  }}
+               >
+                  <View
                      style={{
                         flexDirection: "row",
                         justifyContent: "space-between",
                         alignItems: "center",
-                        marginBottom: 15,
+                        marginBottom: 16,
                      }}
                   >
-                     <ThemedText style={{ fontSize: 20, fontWeight: "bold" }}>
-                        Measurement History ({measurementHistory.length})
-                     </ThemedText>
-                     <Pressable
+                     <Text
                         style={{
-                           backgroundColor: "#6c757d",
+                           fontSize: 18,
+                           fontWeight: "bold",
+                           color: colors.textPrimary,
+                        }}
+                     >
+                        Recent Measurements ({measurementHistory.length})
+                     </Text>
+                     <Pressable
+                        style={({ pressed }) => ({
+                           backgroundColor: colors.textSecondary,
                            paddingHorizontal: 12,
                            paddingVertical: 6,
-                           borderRadius: 6,
-                        }}
+                           borderRadius: 8,
+                           opacity: pressed ? 0.8 : 1,
+                        })}
                         onPress={clearMeasurementHistory}
                      >
-                        <ThemedText
+                        <Text
                            style={{
                               color: "white",
                               fontSize: 12,
-                              fontWeight: "bold",
+                              fontWeight: "600",
                            }}
                         >
-                           Clear
-                        </ThemedText>
+                           Clear All
+                        </Text>
                      </Pressable>
-                  </ThemedView>
+                  </View>
 
                   {measurementHistory.slice(0, 5).map((measurement, index) => (
-                     <ThemedView
+                     <View
                         key={index}
                         style={{
-                           backgroundColor: "#f8f9fa",
-                           padding: 15,
-                           borderRadius: 10,
-                           marginBottom: 10,
-                           borderWidth: 1,
-                           borderColor: "#dee2e6",
+                           backgroundColor: colors.background,
+                           borderRadius: 12,
+                           padding: 16,
+                           marginBottom: 12,
+                           borderLeftWidth: 4,
+                           borderLeftColor: colors.primary,
                         }}
                      >
-                        <ThemedText
-                           style={{ fontWeight: "bold", marginBottom: 5 }}
+                        <View
+                           style={{
+                              flexDirection: "row",
+                              justifyContent: "space-between",
+                              marginBottom: 8,
+                           }}
                         >
-                           SpO2: {measurement.spo2}% | HR:{" "}
-                           {measurement.heartRate} BPM
-                        </ThemedText>
-                        <ThemedText style={{ fontSize: 12, color: "#666" }}>
-                           {new Date(measurement.timestamp).toLocaleString()}
-                        </ThemedText>
-                     </ThemedView>
+                           <Text
+                              style={{
+                                 fontSize: 16,
+                                 fontWeight: "600",
+                                 color: colors.textPrimary,
+                              }}
+                           >
+                              SpO2: {measurement.spo2}%
+                           </Text>
+                           <Text
+                              style={{
+                                 fontSize: 16,
+                                 fontWeight: "600",
+                                 color: colors.secondary,
+                              }}
+                           >
+                              HR: {measurement.heartRate} BPM
+                           </Text>
+                        </View>
+                        <Text
+                           style={{
+                              fontSize: 12,
+                              color: colors.textSecondary,
+                           }}
+                        >
+                           📅 {new Date(measurement.timestamp).toLocaleString()}
+                        </Text>
+                     </View>
                   ))}
-               </ThemedView>
+               </View>
             )}
-
-            {/* Back Button */}
-            <Pressable
-               style={{
-                  backgroundColor: "#6c757d",
-                  padding: 15,
-                  borderRadius: 10,
-                  marginTop: 20,
-                  shadowColor: "#000",
-                  shadowOffset: { width: 0, height: 2 },
-                  shadowOpacity: 0.1,
-                  shadowRadius: 3,
-                  elevation: 3,
-               }}
-               onPress={() => router.back()}
-            >
-               <ThemedText
-                  style={{
-                     color: "white",
-                     textAlign: "center",
-                     fontWeight: "bold",
-                  }}
-               >
-                  ← Back to Dashboard
-               </ThemedText>
-            </Pressable>
-         </ThemedView>
+         </View>
       </ScrollView>
    );
 }

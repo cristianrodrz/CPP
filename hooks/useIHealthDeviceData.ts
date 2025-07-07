@@ -1,7 +1,6 @@
-import { useState, useEffect, useRef } from "react";
-import { DeviceEventEmitter } from "react-native";
-import { PO3Module } from "@ihealth/ihealthlibrary-react-native";
-import { DeviceTypeConfig } from "@/constants/deviceTypes";
+import { useState } from "react";
+import { usePO3Measurement } from "./devices/usePO3Measurement";
+import { useHS2SMeasurement } from "./devices/useHS2SMeasurement";
 
 export interface DeviceMeasurementData {
    // Common fields for all devices
@@ -66,247 +65,153 @@ export interface UseIHealthDeviceDataReturn {
 }
 
 export const useIHealthDeviceData = (): UseIHealthDeviceDataReturn => {
-   const [measurementStatus, setMeasurementStatus] =
-      useState<DeviceMeasurementStatus>("idle");
-   const [currentMeasurement, setCurrentMeasurement] =
-      useState<DeviceMeasurementData | null>(null);
-   const [measurementHistory, setMeasurementHistory] = useState<
-      DeviceMeasurementData[]
-   >([]);
-   const [batteryLevel, setBatteryLevel] = useState<number | null>(null);
-   const [batteryLastUpdated, setBatteryLastUpdated] = useState<string | null>(
+   // Use device-specific hooks
+   const po3Data = usePO3Measurement();
+   const hs2sData = useHS2SMeasurement();
+
+   // Track current device type for routing
+   const [currentDeviceType, setCurrentDeviceType] = useState<string | null>(
       null,
    );
 
-   const measurementTimeoutRef = useRef<number | null>(null);
+   // Generic state that routes to appropriate device-specific hook
+   const getCurrentDeviceData = () => {
+      switch (currentDeviceType) {
+         case "PO3":
+            return {
+               measurementStatus: po3Data.measurementStatus,
+               currentMeasurement: po3Data.currentMeasurement,
+               measurementHistory: po3Data.measurementHistory,
+               batteryLevel: po3Data.batteryLevel,
+               batteryLastUpdated: po3Data.batteryLastUpdated,
+            };
+         case "HS2S":
+            return {
+               measurementStatus: hs2sData.measurementStatus,
+               currentMeasurement: hs2sData.currentMeasurement,
+               measurementHistory: hs2sData.measurementHistory,
+               batteryLevel: hs2sData.batteryLevel,
+               batteryLastUpdated: hs2sData.batteryLastUpdated,
+            };
+         default:
+            return {
+               measurementStatus: "idle" as DeviceMeasurementStatus,
+               currentMeasurement: null,
+               measurementHistory: [],
+               batteryLevel: null,
+               batteryLastUpdated: null,
+            };
+      }
+   };
 
-   useEffect(() => {
-      const handleDeviceNotification = (event: any, deviceType: string) => {
-         try {
-            const eventData =
-               typeof event === "string" ? JSON.parse(event) : event;
+   const deviceData = getCurrentDeviceData();
 
-            if (eventData.action) {
-               console.log(
-                  `MEASUREMENT EVENT: Received ${eventData.action} from ${deviceType}`,
-               );
-
-               // Handle measurement events (device-agnostic)
-               if (eventData.action.includes("livedata")) {
-                  console.log(
-                     "MEASUREMENT EVENT: Live data received - measurement in progress",
-                  );
-                  setMeasurementStatus("measuring");
-               } else if (eventData.action.includes("resultdata")) {
-                  console.log(
-                     "MEASUREMENT EVENT: Final result received - measurement completed",
-                  );
-                  setMeasurementStatus("completed");
-
-                  // Create measurement data based on device type
-                  let finalMeasurement: DeviceMeasurementData;
-
-                  if (deviceType === "PO3") {
-                     finalMeasurement = {
-                        spo2: eventData.spo2 || 0,
-                        heartRate: eventData.heartRate || eventData.pulse || 0,
-                        pulseRate: eventData.pulse || eventData.heartRate || 0,
-                        pi: eventData.pi || 0,
-                        timestamp: new Date().toISOString(),
-                        deviceMac: eventData.mac || "",
-                        deviceType: "PO3",
-                     };
-                  } else {
-                     // Generic measurement data for other device types
-                     finalMeasurement = {
-                        spo2: eventData.spo2 || 0,
-                        heartRate: eventData.heartRate || eventData.pulse || 0,
-                        pulseRate: eventData.pulse || eventData.heartRate || 0,
-                        pi: eventData.pi || 0,
-                        timestamp: new Date().toISOString(),
-                        deviceMac: eventData.mac || "",
-                        deviceType: deviceType,
-                     };
-                  }
-
-                  setCurrentMeasurement(finalMeasurement);
-                  setMeasurementHistory((prev) => [finalMeasurement, ...prev]);
-
-                  if (measurementTimeoutRef.current) {
-                     clearTimeout(measurementTimeoutRef.current);
-                     measurementTimeoutRef.current = null;
-                  }
-               } else if (eventData.action.includes("battery")) {
-                  // Handle battery events (device-agnostic)
-                  setBatteryLevel(
-                     eventData.BATTERY_PO ||
-                        eventData.battery ||
-                        eventData.batteryLevel ||
-                        null,
-                  );
-                  setBatteryLastUpdated(new Date().toISOString());
-               } else if (eventData.action.includes("error")) {
-                  console.error(`${deviceType} measurement error:`, eventData);
-                  setMeasurementStatus("failed");
-                  if (measurementTimeoutRef.current) {
-                     clearTimeout(measurementTimeoutRef.current);
-                     measurementTimeoutRef.current = null;
-                  }
-               } else if (eventData.action.includes("NO_OFFLINEDATA")) {
-                  // No offline data available on device (not an error)
-               }
-            }
-         } catch (error) {
-            console.error(`Error parsing ${deviceType} event:`, error);
-         }
-      };
-
-      // Set up listeners for different device types
-      const po3Listener = DeviceEventEmitter.addListener(
-         PO3Module.Event_Notify,
-         (event: any) => handleDeviceNotification(event, "PO3"),
-      );
-
-      // TODO: Add listeners for other device types
-      // const hs2sListener = DeviceEventEmitter.addListener(
-      //   HS2SModule.Event_Notify,
-      //   (event: any) => handleDeviceNotification(event, "HS2S"),
-      // );
-
-      return () => {
-         po3Listener.remove();
-         // hs2sListener?.remove();
-         if (measurementTimeoutRef.current) {
-            clearTimeout(measurementTimeoutRef.current);
-         }
-      };
-   }, []);
+   // Device-specific hooks handle their own event listeners
+   // No need for generic event handling here
 
    const startMeasurement = (deviceMac: string, deviceType: string) => {
       console.log(
-         `🔬 MEASUREMENT: Initiating measurement for ${deviceType} device: ${deviceMac}`,
+         `ROUTING: Starting measurement for ${deviceType} device: ${deviceMac}`,
       );
+      setCurrentDeviceType(deviceType);
 
-      if (measurementTimeoutRef.current) {
-         console.log("MEASUREMENT: Clearing existing timeout");
-         clearTimeout(measurementTimeoutRef.current);
-         measurementTimeoutRef.current = null;
-      }
-
-      console.log("MEASUREMENT: Setting status to 'measuring'");
-      setMeasurementStatus("measuring");
-      setCurrentMeasurement(null);
-
-      try {
-         switch (deviceType) {
-            case "PO3":
-               console.log("MEASUREMENT: Calling PO3Module.startMeasure()");
-               PO3Module.startMeasure(deviceMac);
-               console.log(
-                  "MEASUREMENT: PO3Module.startMeasure() call completed successfully",
-               );
-               break;
-            // TODO: Add cases for other device types
-            // case "HS2S":
-            //   HS2SModule.startMeasurement(deviceMac);
-            //   break;
-            default:
-               console.error(
-                  `MEASUREMENT ERROR: Unsupported device type: ${deviceType}`,
-               );
-               setMeasurementStatus("failed");
-               return;
-         }
-
-         console.log("MEASUREMENT: Setting 60-second timeout");
-         const timeout = setTimeout(() => {
-            console.log(
-               "🔬 MEASUREMENT: Timeout reached - no measurement received",
+      switch (deviceType) {
+         case "PO3":
+            po3Data.startMeasurement(deviceMac);
+            break;
+         case "HS2S":
+            hs2sData.startMeasurement(deviceMac);
+            break;
+         default:
+            console.error(
+               `ROUTING ERROR: Unsupported device type: ${deviceType}`,
             );
-            setMeasurementStatus("timeout");
-         }, 60000);
-         measurementTimeoutRef.current = timeout;
-
-         console.log(
-            "MEASUREMENT: Measurement initiation complete, waiting for device response",
-         );
-      } catch (error) {
-         console.error(
-            "MEASUREMENT ERROR: Failed to start measurement:",
-            error,
-         );
-         setMeasurementStatus("failed");
+            break;
       }
    };
 
    const stopMeasurement = (deviceType: string) => {
-      if (measurementTimeoutRef.current) {
-         clearTimeout(measurementTimeoutRef.current);
-         measurementTimeoutRef.current = null;
-      }
+      console.log(`ROUTING: Stopping measurement for ${deviceType}`);
 
-      try {
-         switch (deviceType) {
-            case "PO3":
-               // PO3 measurement will complete naturally (no stop method available)
-               break;
-            // TODO: Add cases for other device types
-            default:
-               console.error(
-                  `Unsupported device type for stopping measurement: ${deviceType}`,
-               );
-         }
-      } catch (error) {
-         console.error("Failed to stop measurement:", error);
+      switch (deviceType) {
+         case "PO3":
+            po3Data.stopMeasurement();
+            break;
+         case "HS2S":
+            hs2sData.stopMeasurement();
+            break;
+         default:
+            console.error(
+               `ROUTING ERROR: Unsupported device type: ${deviceType}`,
+            );
+            break;
       }
-
-      setMeasurementStatus("idle");
    };
 
    const getBatteryLevel = (deviceMac: string, deviceType: string) => {
-      try {
-         switch (deviceType) {
-            case "PO3":
-               PO3Module.getBattery(deviceMac);
-               break;
-            // TODO: Add cases for other device types
-            default:
-               console.error(
-                  `Unsupported device type for battery check: ${deviceType}`,
-               );
-         }
-      } catch (error) {
-         console.error("Failed to get battery level:", error);
+      console.log(
+         `ROUTING: Getting battery level for ${deviceType} device: ${deviceMac}`,
+      );
+
+      switch (deviceType) {
+         case "PO3":
+            po3Data.getBatteryLevel(deviceMac);
+            break;
+         case "HS2S":
+            hs2sData.getBatteryLevel(deviceMac);
+            break;
+         default:
+            console.error(
+               `ROUTING ERROR: Unsupported device type: ${deviceType}`,
+            );
+            break;
       }
    };
 
    const getHistoryData = (deviceMac: string, deviceType: string) => {
-      try {
-         switch (deviceType) {
-            case "PO3":
-               PO3Module.getHistoryData(deviceMac);
-               break;
-            // TODO: Add cases for other device types
-            default:
-               console.error(
-                  `Unsupported device type for history data: ${deviceType}`,
-               );
-         }
-      } catch (error) {
-         console.error("Failed to get history data:", error);
+      console.log(
+         `ROUTING: Getting history data for ${deviceType} device: ${deviceMac}`,
+      );
+
+      switch (deviceType) {
+         case "PO3":
+            po3Data.getHistoryData(deviceMac);
+            break;
+         case "HS2S":
+            hs2sData.getHistoryData(deviceMac);
+            break;
+         default:
+            console.error(
+               `ROUTING ERROR: Unsupported device type: ${deviceType}`,
+            );
+            break;
       }
    };
 
    const clearMeasurementHistory = () => {
-      setMeasurementHistory([]);
+      console.log(
+         `ROUTING: Clearing measurement history for ${currentDeviceType}`,
+      );
+
+      switch (currentDeviceType) {
+         case "PO3":
+            po3Data.clearMeasurementHistory();
+            break;
+         case "HS2S":
+            hs2sData.clearMeasurementHistory();
+            break;
+         default:
+            console.log("ROUTING: No device type selected, nothing to clear");
+            break;
+      }
    };
 
    return {
-      measurementStatus,
-      currentMeasurement,
-      measurementHistory,
-      batteryLevel,
-      batteryLastUpdated,
+      measurementStatus: deviceData.measurementStatus,
+      currentMeasurement: deviceData.currentMeasurement,
+      measurementHistory: deviceData.measurementHistory,
+      batteryLevel: deviceData.batteryLevel,
+      batteryLastUpdated: deviceData.batteryLastUpdated,
       startMeasurement,
       stopMeasurement,
       getBatteryLevel,
