@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
    ScrollView,
    Pressable,
@@ -6,11 +6,14 @@ import {
    View,
    Text,
    ActivityIndicator,
+   TextInput,
 } from "react-native";
 import { useIHealth } from "@/hooks/useIHealth";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { getDeviceTypeBySDKType } from "@/constants/deviceTypes";
 import { useTheme } from "@/context/ThemeContext";
+import { useAuth } from "@/context/AuthContext";
+import useApi from "@/hooks/useApi";
 // import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -35,11 +38,20 @@ export default function DataReadingScreen() {
    const params = useLocalSearchParams();
    const { theme } = useTheme();
    const colors = getColors(theme);
+   const { accessToken } = useAuth();
+   const { post } = useApi();
 
    // Get device info from navigation params or connected device
    const deviceMac = params.deviceMac as string;
    const deviceType = params.deviceType as string;
    const deviceName = params.deviceName as string;
+
+   // State for data submission
+   const [additionalNotes, setAdditionalNotes] = useState<string>("");
+   const [isSubmitting, setIsSubmitting] = useState(false);
+   const [lastSubmittedReading, setLastSubmittedReading] = useState<
+      string | null
+   >(null);
 
    const {
       connectedDevice,
@@ -148,6 +160,145 @@ export default function DataReadingScreen() {
             return "Measurement Timeout";
          default:
             return "Ready to Measure";
+      }
+   };
+
+   // Data parsing function for pulse oximeter readings
+   const parseDeviceDataForAPI = () => {
+      if (!currentMeasurement) {
+         return null;
+      }
+
+      // For pulse oximeter (PO3) data
+      if (currentMeasurement.spo2 !== undefined) {
+         return {
+            bloodOxygen: currentMeasurement.spo2,
+            pi: parseFloat((currentMeasurement.pi || 0).toFixed(2)),
+            pulseRate:
+               currentMeasurement.pulseRate || currentMeasurement.heartRate,
+            timestamp: new Date().toISOString(),
+         };
+      }
+
+      // For scale (HS2S) data - future enhancement
+      if (currentMeasurement.weight !== undefined) {
+         return {
+            weight: currentMeasurement.weight,
+            unit: currentMeasurement.unit || "kg",
+            bmi: currentMeasurement.bmi,
+            timestamp: new Date().toISOString(),
+         };
+      }
+
+      return null;
+   };
+
+   // Enhanced tag metadata for medical device readings
+   const generateDeviceTags = () => {
+      const tags: Record<string, string> = {
+         "device type": deviceConfig?.name || "Unknown Device",
+      };
+
+      if (connectedDevice) {
+         tags["device model"] = connectedDevice.name || "Unknown Model";
+         tags["device mac"] = connectedDevice.mac.slice(-6); // Last 6 characters for privacy
+         tags["connection type"] = "Bluetooth";
+      }
+
+      if (currentMeasurement) {
+         if (currentMeasurement.spo2 !== undefined) {
+            tags["measurement type"] = "Pulse Oximetry";
+            tags["device category"] = "Pulse Oximeter";
+         } else if (currentMeasurement.weight !== undefined) {
+            tags["measurement type"] = "Body Composition";
+            tags["device category"] = "Smart Scale";
+         }
+      }
+
+      if (batteryLevel !== null) {
+         tags["battery level"] = `${batteryLevel}%`;
+      }
+
+      // Add measurement conditions
+      tags["measurement environment"] = "Home";
+      tags["data source"] = "iHealth SDK";
+      tags["app version"] = "1.0.0"; // Could be dynamic from app.json
+
+      return tags;
+   };
+
+   // API submission function
+   const submitReadingToAPI = async () => {
+      if (!currentMeasurement || !accessToken) {
+         Alert.alert(
+            "Cannot Submit",
+            "No measurement data available or user not authenticated.",
+         );
+         return;
+      }
+
+      // Check if this reading was already submitted
+      const readingId = `${currentMeasurement.timestamp}-${currentMeasurement.deviceMac}`;
+      if (lastSubmittedReading === readingId) {
+         Alert.alert(
+            "Already Submitted",
+            "This reading has already been submitted to the server.",
+         );
+         return;
+      }
+
+      const deviceReading = parseDeviceDataForAPI();
+      if (!deviceReading) {
+         Alert.alert(
+            "Invalid Data",
+            "Unable to parse device data for submission.",
+         );
+         return;
+      }
+
+      setIsSubmitting(true);
+
+      try {
+         const readingPayload = {
+            details: {
+               deviceReading,
+               tags: generateDeviceTags(),
+               additionalNotes:
+                  additionalNotes.trim() || "No additional notes provided",
+            },
+         };
+
+         await post("/readings", {
+            data: readingPayload,
+            token: accessToken,
+         });
+
+         // Mark this reading as submitted
+         setLastSubmittedReading(readingId);
+
+         Alert.alert(
+            "Success",
+            "Reading submitted successfully to the server!",
+            [
+               {
+                  text: "OK",
+                  style: "default",
+               },
+            ],
+         );
+
+         // Clear notes after successful submission
+         setAdditionalNotes("");
+      } catch (error) {
+         console.error("Failed to submit reading:", error);
+         Alert.alert(
+            "Submission Failed",
+            error instanceof Error
+               ? error.message
+               : "An unexpected error occurred while submitting the reading.",
+         );
+      } finally {
+         setIsSubmitting(false);
       }
    };
 
@@ -608,6 +759,189 @@ export default function DataReadingScreen() {
                   </View>
                )}
             </View>
+
+            {/* Data Submission Section */}
+            {currentMeasurement && measurementStatus === "completed" && (
+               <View
+                  style={{
+                     backgroundColor: colors.cardBackground,
+                     borderRadius: 20,
+                     padding: 24,
+                     marginBottom: 20,
+                     shadowColor: colors.shadow,
+                     shadowOffset: { width: 0, height: 4 },
+                     shadowOpacity: 0.1,
+                     shadowRadius: 12,
+                     elevation: 5,
+                  }}
+               >
+                  <View
+                     style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        marginBottom: 20,
+                     }}
+                  >
+                     <View
+                        style={{
+                           backgroundColor: colors.primary,
+                           borderRadius: 12,
+                           width: 24,
+                           height: 24,
+                           justifyContent: "center",
+                           alignItems: "center",
+                           marginRight: 12,
+                        }}
+                     >
+                        <Ionicons name="cloud-upload" size={14} color="white" />
+                     </View>
+                     <Text
+                        style={{
+                           fontSize: 18,
+                           fontWeight: "600",
+                           color: colors.textPrimary,
+                           flex: 1,
+                        }}
+                     >
+                        Submit Reading
+                     </Text>
+                  </View>
+
+                  {/* Notes Input */}
+                  <View style={{ marginBottom: 20 }}>
+                     <Text
+                        style={{
+                           fontSize: 14,
+                           fontWeight: "600",
+                           color: colors.textPrimary,
+                           marginBottom: 8,
+                        }}
+                     >
+                        Additional Notes (Optional)
+                     </Text>
+                     <TextInput
+                        style={{
+                           backgroundColor: colors.background,
+                           borderRadius: 12,
+                           padding: 16,
+                           fontSize: 16,
+                           color: colors.textPrimary,
+                           borderWidth: 1,
+                           borderColor: colors.border,
+                           minHeight: 80,
+                           textAlignVertical: "top",
+                        }}
+                        placeholder="Add any notes about this reading"
+                        placeholderTextColor={colors.textSecondary}
+                        value={additionalNotes}
+                        onChangeText={setAdditionalNotes}
+                        multiline
+                        numberOfLines={3}
+                        maxLength={500}
+                     />
+                     <Text
+                        style={{
+                           fontSize: 12,
+                           color: colors.textSecondary,
+                           textAlign: "right",
+                           marginTop: 4,
+                        }}
+                     >
+                        {additionalNotes.length}/500
+                     </Text>
+                  </View>
+
+                  {/* Submit Button */}
+                  <Pressable
+                     style={({ pressed }) => ({
+                        backgroundColor:
+                           lastSubmittedReading ===
+                           `${currentMeasurement.timestamp}-${currentMeasurement.deviceMac}`
+                              ? colors.success
+                              : colors.primary,
+                        borderRadius: 16,
+                        padding: 18,
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        shadowColor: colors.shadow,
+                        shadowOffset: { width: 0, height: 4 },
+                        shadowOpacity: 0.2,
+                        shadowRadius: 8,
+                        elevation: 5,
+                        opacity: pressed ? 0.8 : isSubmitting ? 0.6 : 1,
+                     })}
+                     onPress={submitReadingToAPI}
+                     disabled={isSubmitting}
+                  >
+                     {isSubmitting ? (
+                        <ActivityIndicator
+                           size="small"
+                           color="white"
+                           style={{ marginRight: 8 }}
+                        />
+                     ) : (
+                        <Ionicons
+                           name={
+                              lastSubmittedReading ===
+                              `${currentMeasurement.timestamp}-${currentMeasurement.deviceMac}`
+                                 ? "checkmark-circle"
+                                 : "cloud-upload"
+                           }
+                           size={20}
+                           color="white"
+                           style={{ marginRight: 8 }}
+                        />
+                     )}
+                     <Text
+                        style={{
+                           color: "white",
+                           fontSize: 16,
+                           fontWeight: "bold",
+                        }}
+                     >
+                        {isSubmitting
+                           ? "Submitting..."
+                           : lastSubmittedReading ===
+                               `${currentMeasurement.timestamp}-${currentMeasurement.deviceMac}`
+                             ? "Reading Submitted"
+                             : "Submit to Server"}
+                     </Text>
+                  </Pressable>
+
+                  {/* Submission Status */}
+                  {lastSubmittedReading ===
+                     `${currentMeasurement.timestamp}-${currentMeasurement.deviceMac}` && (
+                     <View
+                        style={{
+                           flexDirection: "row",
+                           alignItems: "center",
+                           justifyContent: "center",
+                           marginTop: 12,
+                           padding: 12,
+                           backgroundColor: colors.success + "20",
+                           borderRadius: 12,
+                        }}
+                     >
+                        <Ionicons
+                           name="checkmark-circle"
+                           size={16}
+                           color={colors.success}
+                        />
+                        <Text
+                           style={{
+                              fontSize: 14,
+                              color: colors.success,
+                              marginLeft: 8,
+                              fontWeight: "600",
+                           }}
+                        >
+                           Successfully submitted to server
+                        </Text>
+                     </View>
+                  )}
+               </View>
+            )}
 
             {/* Battery Status */}
             {batteryLevel !== null && (
