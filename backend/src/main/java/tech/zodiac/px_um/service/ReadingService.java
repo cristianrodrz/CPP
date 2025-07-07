@@ -14,9 +14,9 @@ import tech.zodiac.px_um.model.Reading;
 import tech.zodiac.px_um.model.User;
 import tech.zodiac.px_um.repository.ReadingRepository;
 import tech.zodiac.px_um.utils.PaginationUtils;
-import tech.zodiac.px_um.fhir.model.Observation;
-import tech.zodiac.px_um.fhir.service.ReadingToObservationMapper;
-import tech.zodiac.px_um.fhir.service.FhirObservationService;
+import org.hl7.fhir.r4.model.Observation;
+import tech.zodiac.px_um.fhir.ReadingToObservationMapper;
+import tech.zodiac.px_um.fhir.FhirObservationService;
 
 @Service
 public class ReadingService {
