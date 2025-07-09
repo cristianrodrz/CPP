@@ -45,7 +45,7 @@ export default function ScanScreen() {
    const handleDeviceSelect = (device: IHealthDevice) => {
       setDiscoveryModalVisible(false);
       stopScan();
-      connectDevice(device);
+      // connectDevice(device);
 
       router.push({
          pathname: "/data-reading",

@@ -19,11 +19,11 @@ export const SUPPORTED_DEVICE_TYPES: DeviceTypeConfig[] = [
       category: "pulse-oximeter",
    },
    {
-      id: "hs2s",
+      id: "hs2spro",
       name: "Nexus Pro Scale",
       description: "Track weight and body composition",
       icon: "⚖️",
-      sdkDeviceType: "HS2S",
+      sdkDeviceType: "HS2S Pro",
       color: "#4ECDC4",
       category: "scale",
    },

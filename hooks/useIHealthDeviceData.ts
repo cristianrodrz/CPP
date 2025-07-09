@@ -85,7 +85,7 @@ export const useIHealthDeviceData = (): UseIHealthDeviceDataReturn => {
                batteryLevel: po3Data.batteryLevel,
                batteryLastUpdated: po3Data.batteryLastUpdated,
             };
-         case "HS2S":
+         case "HS2S Pro":
             return {
                measurementStatus: hs2sData.measurementStatus,
                currentMeasurement: hs2sData.currentMeasurement,
@@ -119,7 +119,7 @@ export const useIHealthDeviceData = (): UseIHealthDeviceDataReturn => {
          case "PO3":
             po3Data.startMeasurement(deviceMac);
             break;
-         case "HS2S":
+         case "HS2S Pro":
             hs2sData.startMeasurement(deviceMac);
             break;
          default:
@@ -137,7 +137,7 @@ export const useIHealthDeviceData = (): UseIHealthDeviceDataReturn => {
          case "PO3":
             po3Data.stopMeasurement();
             break;
-         case "HS2S":
+         case "HS2S Pro":
             hs2sData.stopMeasurement();
             break;
          default:
@@ -157,7 +157,7 @@ export const useIHealthDeviceData = (): UseIHealthDeviceDataReturn => {
          case "PO3":
             po3Data.getBatteryLevel(deviceMac);
             break;
-         case "HS2S":
+         case "HS2S Pro":
             hs2sData.getBatteryLevel(deviceMac);
             break;
          default:
@@ -177,7 +177,7 @@ export const useIHealthDeviceData = (): UseIHealthDeviceDataReturn => {
          case "PO3":
             po3Data.getHistoryData(deviceMac);
             break;
-         case "HS2S":
+         case "HS2S Pro":
             hs2sData.getHistoryData(deviceMac);
             break;
          default:
@@ -197,7 +197,7 @@ export const useIHealthDeviceData = (): UseIHealthDeviceDataReturn => {
          case "PO3":
             po3Data.clearMeasurementHistory();
             break;
-         case "HS2S":
+         case "HS2S Pro":
             hs2sData.clearMeasurementHistory();
             break;
          default:

@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { DeviceEventEmitter } from "react-native";
 import {
-   HS2SModule,
+   HS2SProModule,
    HS2SProfileModule,
 } from "@ihealth/ihealthlibrary-react-native";
 
@@ -62,26 +62,28 @@ export const useHS2SMeasurement = (): UseHS2SMeasurementReturn => {
             const eventData =
                typeof event === "string" ? JSON.parse(event) : event;
 
-            console.log(`HS2S EVENT: Received ${eventData.action}`);
+            console.log(`HS2S Pro EVENT: Received ${eventData.action}`);
 
             if (eventData.action) {
                switch (eventData.action) {
                   case "action_specify_users":
                      console.log(
-                        "HS2S EVENT: User specified, ready for measurement",
+                        "HS2S Pro EVENT: User specified, ready for measurement",
                      );
                      setMeasurementStatus("measuring");
                      break;
 
                   case "action_online_real_time_weight":
-                     console.log("HS2S EVENT: Real-time weight data received");
-                     console.log("HS2S LIVE WEIGHT:", eventData.weight);
+                     console.log(
+                        "HS2S Pro EVENT: Real-time weight data received",
+                     );
+                     console.log("HS2S Pro LIVE WEIGHT:", eventData.weight);
                      setMeasurementStatus("measuring");
                      break;
 
                   case "action_online_result":
                      console.log(
-                        "HS2S EVENT: Basic weight measurement completed",
+                        "HS2S Pro EVENT: Basic weight measurement completed",
                      );
                      const basicMeasurement: HS2SMeasurementData = {
                         weight: eventData.weight || 0,
@@ -90,13 +92,13 @@ export const useHS2SMeasurement = (): UseHS2SMeasurementReturn => {
                         deviceType: "HS2S",
                      };
 
-                     console.log("HS2S BASIC RESULT:", basicMeasurement);
+                     console.log("HS2S Pro BASIC RESULT:", basicMeasurement);
                      setCurrentMeasurement(basicMeasurement);
                      break;
 
                   case "action_body_fat_result":
                      console.log(
-                        "HS2S EVENT: Body composition analysis completed",
+                        "HS2S Pro EVENT: Body composition analysis completed",
                      );
                      setMeasurementStatus("completed");
 
@@ -116,7 +118,7 @@ export const useHS2SMeasurement = (): UseHS2SMeasurementReturn => {
                         deviceType: "HS2S",
                      };
 
-                     console.log("HS2S FULL RESULT:", fullMeasurement);
+                     console.log("HS2S Pro FULL RESULT:", fullMeasurement);
 
                      setCurrentMeasurement(fullMeasurement);
                      setMeasurementHistory((prev) => [
@@ -132,49 +134,49 @@ export const useHS2SMeasurement = (): UseHS2SMeasurementReturn => {
 
                   case "action_measure_finish_at_critical":
                      console.log(
-                        "HS2S EVENT: Measurement finished at critical point",
+                        "HS2S Pro EVENT: Measurement finished at critical point",
                      );
                      setMeasurementStatus("completed");
                      break;
 
                   case "action_get_battery_hs":
-                     console.log("HS2S EVENT: Battery data received");
+                     console.log("HS2S Pro EVENT: Battery data received");
                      setBatteryLevel(eventData.battery_hs || null);
                      setBatteryLastUpdated(new Date().toISOString());
                      break;
 
                   case "action_history_data":
-                     console.log("HS2S EVENT: History data received");
+                     console.log("HS2S Pro EVENT: History data received");
                      const historyArray = eventData.history_data;
                      if (historyArray && historyArray.length > 0) {
                         console.log(
-                           `HS2S HISTORY: Found ${historyArray.length} stored measurements`,
+                           `HS2S Pro HISTORY: Found ${historyArray.length} stored measurements`,
                         );
                         // Process history data if needed
                      }
                      break;
 
                   case "action_history_data_num":
-                     console.log("HS2S EVENT: History data count received");
+                     console.log("HS2S Pro EVENT: History data count received");
                      console.log(
-                        `HS2S HISTORY COUNT: ${eventData.history_data_count}`,
+                        `HS2S Pro HISTORY COUNT: ${eventData.history_data_count}`,
                      );
                      break;
 
                   default:
                      console.log(
-                        `HS2S EVENT: Unknown action: ${eventData.action}`,
+                        `HS2S Pro EVENT: Unknown action: ${eventData.action}`,
                      );
                      break;
                }
             }
          } catch (error) {
-            console.error("HS2S ERROR: Failed to parse event:", error);
+            console.error("HS2S Pro ERROR: Failed to parse event:", error);
          }
       };
 
       const hs2sListener = DeviceEventEmitter.addListener(
-         HS2SModule.Event_Notify,
+         HS2SProModule.Event_Notify,
          handleHS2SNotification,
       );
 
@@ -188,41 +190,52 @@ export const useHS2SMeasurement = (): UseHS2SMeasurementReturn => {
 
    const startMeasurement = (deviceMac: string) => {
       console.log(
-         `HS2S MEASUREMENT: Starting measurement for device: ${deviceMac}`,
+         `HS2S Pro MEASUREMENT: Starting measurement for device: ${deviceMac}`,
       );
 
       if (measurementTimeoutRef.current) {
-         console.log("HS2S MEASUREMENT: Clearing existing timeout");
+         console.log("HS2S Pro MEASUREMENT: Clearing existing timeout");
          clearTimeout(measurementTimeoutRef.current);
          measurementTimeoutRef.current = null;
       }
 
-      console.log("HS2S MEASUREMENT: Setting status to 'measuring'");
+      console.log("HS2S Pro MEASUREMENT: Setting status to 'measuring'");
       setMeasurementStatus("measuring");
       setCurrentMeasurement(null);
 
       try {
-         console.log("HS2S MEASUREMENT: Calling HS2SModule.measure()");
-         HS2SModule.measure(deviceMac);
+         console.log("HS2S Pro MEASUREMENT: Calling HS2SProModule.measure()");
+         HS2SProModule.measure(
+            deviceMac,
+            1,
+            "1234567890123456",
+            1572317401,
+            71,
+            20,
+            180,
+            0,
+            1,
+            1,
+         );
          console.log(
-            "HS2S MEASUREMENT: HS2SModule.measure() call completed successfully",
+            "HS2S Pro MEASUREMENT: HS2SProModule.measure() call completed successfully",
          );
 
-         console.log("HS2S MEASUREMENT: Setting 120-second timeout");
+         console.log("HS2S Pro MEASUREMENT: Setting 120-second timeout");
          const timeout = setTimeout(() => {
             console.log(
-               "HS2S MEASUREMENT: Timeout reached - no measurement received",
+               "HS2S Pro MEASUREMENT: Timeout reached - no measurement received",
             );
             setMeasurementStatus("timeout");
          }, 120000); // 2 minutes for scale measurements
          measurementTimeoutRef.current = timeout;
 
          console.log(
-            "HS2S MEASUREMENT: Measurement initiation complete, waiting for device response",
+            "HS2S Pro MEASUREMENT: Measurement initiation complete, waiting for device response",
          );
       } catch (error) {
          console.error(
-            "HS2S MEASUREMENT ERROR: Failed to start measurement:",
+            "HS2S Pro MEASUREMENT ERROR: Failed to start measurement:",
             error,
          );
          setMeasurementStatus("failed");
@@ -230,25 +243,25 @@ export const useHS2SMeasurement = (): UseHS2SMeasurementReturn => {
    };
 
    const stopMeasurement = () => {
-      console.log("HS2S MEASUREMENT: Stopping measurement");
+      console.log("HS2S Pro MEASUREMENT: Stopping measurement");
       if (measurementTimeoutRef.current) {
          clearTimeout(measurementTimeoutRef.current);
          measurementTimeoutRef.current = null;
       }
-      // HS2S measurements complete naturally
+      // HS2S Pro measurements complete naturally
       setMeasurementStatus("idle");
    };
 
    const getBatteryLevel = (deviceMac: string) => {
       console.log(
-         `HS2S BATTERY: Getting battery level for device: ${deviceMac}`,
+         `HS2S Pro BATTERY: Getting battery level for device: ${deviceMac}`,
       );
       try {
-         HS2SModule.getBattery(deviceMac);
-         console.log("HS2S BATTERY: getBattery() call completed");
+         HS2SProModule.getBattery(deviceMac);
+         console.log("HS2S Pro BATTERY: getBattery() call completed");
       } catch (error) {
          console.error(
-            "HS2S BATTERY ERROR: Failed to get battery level:",
+            "HS2S Pro BATTERY ERROR: Failed to get battery level:",
             error,
          );
       }
@@ -256,23 +269,25 @@ export const useHS2SMeasurement = (): UseHS2SMeasurementReturn => {
 
    const getHistoryData = (deviceMac: string) => {
       console.log(
-         `HS2S HISTORY: Getting history data for device: ${deviceMac}`,
+         `HS2S Pro HISTORY: Getting history data for device: ${deviceMac}`,
       );
       try {
          // For HS2S, we need a user ID to get history data
          // For now, we'll get anonymous data
-         HS2SModule.getAnonymousMemoryData(deviceMac);
-         console.log("HS2S HISTORY: getAnonymousMemoryData() call completed");
+         HS2SProModule.getAnonymousMemoryData(deviceMac);
+         console.log(
+            "HS2S Pro HISTORY: getAnonymousMemoryData() call completed",
+         );
       } catch (error) {
          console.error(
-            "HS2S HISTORY ERROR: Failed to get history data:",
+            "HS2S Pro HISTORY ERROR: Failed to get history data:",
             error,
          );
       }
    };
 
    const clearMeasurementHistory = () => {
-      console.log("HS2S HISTORY: Clearing measurement history");
+      console.log("HS2S Pro HISTORY: Clearing measurement history");
       setMeasurementHistory([]);
    };
 

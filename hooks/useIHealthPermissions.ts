@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { Platform, PermissionsAndroid } from "react-native";
+import { Platform, PermissionsAndroid, Permission } from "react-native";
 
 type PermissionStatus = "granted" | "denied" | "unavailable";
 
@@ -35,9 +35,15 @@ export const useIHealthPermissions = (): UsePermissionsReturn => {
             const isAndroid = Platform.OS === "android";
             const version = Platform.Version;
 
-            let permissions: string[];
+            let permissions: Permission[];
 
-            if (version < 31) {
+            if (version >= 33) {
+               permissions = [
+                  PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,
+                  PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+                  PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION,
+               ];
+            } else if (version < 31) {
                permissions = [
                   PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
                   PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,

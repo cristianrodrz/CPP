@@ -27,6 +27,13 @@ export const useIHealthConnect = (): UseIHealthConnectReturn => {
    const connectingDeviceRef = useRef<IHealthDevice | null>(null);
 
    useEffect(() => {
+      console.log("✅ Component mounted");
+      return () => {
+         console.log("❌ Component unmounted");
+      };
+   }, []);
+
+   useEffect(() => {
       const clearConnectionTimeout = () => {
          if (connectionTimeoutRef.current) {
             clearTimeout(connectionTimeoutRef.current);
@@ -91,14 +98,16 @@ export const useIHealthConnect = (): UseIHealthConnectReturn => {
       connectingDeviceRef.current = device;
 
       try {
-         iHealthDeviceManagerModule.connectDevice(device.mac, device.type);
-
          const timeout = setTimeout(() => {
             console.log(`Connection timeout for device ${device.mac}`);
             setConnectionStatus("failed");
             connectingDeviceRef.current = null;
          }, 20000);
          connectionTimeoutRef.current = timeout;
+         console.log(`Setting timeout ref: ${connectionTimeoutRef.current}`);
+
+         // Always call this last to prevent race conditions.
+         iHealthDeviceManagerModule.connectDevice(device.mac, device.type);
       } catch (error) {
          console.error(`Failed to initiate connection:`, error);
          setConnectionStatus("failed");

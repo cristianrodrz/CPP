@@ -13,8 +13,9 @@ export const useIHealthAuth = (): UseIHealthAuthReturn => {
    useEffect(() => {
       const authListener = DeviceEventEmitter.addListener(
          iHealthDeviceManagerModule.Event_Authenticate_Result,
-         (event: { access: number; error?: string }) => {
-            if (event.access === 1) {
+         // TODO: Confirm the return value of "access"
+         (event: { access: number | boolean; error?: string }) => {
+            if (event.access === 1 || event.access === true) {
                setIsAuthenticated(true);
             } else {
                console.error(

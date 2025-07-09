@@ -1,5 +1,5 @@
 import { getItemAsync } from "expo-secure-store";
-import { refreshToken } from "./auth/refresh-token";
+import { refreshToken } from "./refresh-token";
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL;
 

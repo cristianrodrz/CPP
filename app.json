@@ -36,7 +36,18 @@
                "backgroundColor": "#ffffff"
             }
          ],
-         "expo-secure-store"
+         "expo-secure-store",
+         "./plugins/withCustomGradleProperties",
+         [
+            "react-native-ble-plx",
+            {
+               "isBackgroundEnabled": true,
+               "modes": ["peripheral", "central"],
+               "bluetoothAlwaysPermission": "Allow $(PRODUCT_NAME) to connect to bluetooth devices"
+            }
+         ],
+         "./plugins/withAndroidPermissions",
+         "./plugins/withIHealthLicense"
       ],
       "experiments": {
          "typedRoutes": true

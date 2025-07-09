@@ -67,6 +67,7 @@ export default function DataReadingScreen() {
       getBatteryLevel,
       getHistoryData,
       clearMeasurementHistory,
+      connectDevice,
    } = useIHealth();
 
    // Battery level logging removed - functionality is working correctly
@@ -122,6 +123,10 @@ export default function DataReadingScreen() {
 
    // Use ref to track if battery has been fetched for current device to prevent infinite loop
    const batteryFetchedRef = useRef<string | null>(null);
+
+   useEffect(() => {
+      connectDevice({ mac: deviceMac, type: deviceType });
+   }, []);
 
    // Auto-fetch battery data when device successfully connects (only once per device)
    useEffect(() => {
@@ -184,8 +189,8 @@ export default function DataReadingScreen() {
       if (currentMeasurement.weight !== undefined) {
          return {
             weight: currentMeasurement.weight,
-            unit: currentMeasurement.unit || "kg",
-            bmi: currentMeasurement.bmi,
+            // unit: currentMeasurement.unit || "kg",
+            // bmi: currentMeasurement.bmi,
             timestamp: new Date().toISOString(),
          };
       }
@@ -267,6 +272,8 @@ export default function DataReadingScreen() {
                   additionalNotes.trim() || "No additional notes provided",
             },
          };
+
+         console.log(readingPayload);
 
          await post("/readings", {
             data: readingPayload,
