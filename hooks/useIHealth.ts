@@ -5,6 +5,7 @@ import { useIHealthScan } from "./useIHealthScan";
 import { useIHealthConnect } from "./useIHealthConnect";
 
 import { useIHealthDeviceData } from "./useIHealthDeviceData";
+import { Alert } from "react-native";
 
 export const useIHealth = () => {
    const { permissionStatus, requestPermissions } = useIHealthPermissions();
@@ -25,7 +26,11 @@ export const useIHealth = () => {
          if (permissionsGranted) {
             authenticate();
          } else {
-            console.error("Permissions denied. iHealth SDK cannot function.");
+            Alert.alert(
+               "Permissions Denied",
+               "AdaptIT will not be able to connect to devices without the appropriate permissions. You will still have acess to other features of the app.",
+            );
+            console.warn("Permissions denied. iHealth SDK cannot function.");
          }
       };
       init();

@@ -79,7 +79,7 @@ export const useIHealthPermissions = (): UsePermissionsReturn => {
                return true;
             } else {
                setPermissionStatus("denied");
-               console.error("Not all permissions granted:", granted);
+               console.warn("Not all permissions granted:", granted);
                return false;
             }
          } catch (err) {
