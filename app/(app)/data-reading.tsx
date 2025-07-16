@@ -144,6 +144,11 @@ export default function DataReadingScreen() {
          // Call battery level immediately
          getBatteryLevel(connectedDevice.mac, connectedDevice.type);
       } else if (connectionStatus === "disconnected") {
+         Alert.alert(
+            "Connection lost",
+            "The connection to your device was lost. Please try again by reconnecting.",
+            [{ text: "OK", onPress: () => router.replace("/scan") }],
+         );
          batteryFetchedRef.current = null; // Reset when disconnected
       }
    }, [
@@ -409,11 +414,11 @@ export default function DataReadingScreen() {
                      }}
                   >
                      {connectionStatus === "connected"
-                        ? "Device Connected"
+                        ? "Connected"
                         : connectionStatus === "connecting"
                           ? "Connecting..."
                           : connectionStatus === "failed"
-                            ? "Connection Failed"
+                            ? "Disconnected"
                             : "No Device Connected"}
                   </Text>
                   {connectionStatus === "connected" && connectedDevice && (

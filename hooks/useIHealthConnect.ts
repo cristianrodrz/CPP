@@ -7,6 +7,7 @@ export type DeviceConnectionStatus =
    | "disconnected"
    | "connecting"
    | "connected"
+   | "waiting"
    | "failed";
 
 export interface UseIHealthConnectReturn {
@@ -19,7 +20,7 @@ export interface UseIHealthConnectReturn {
 
 export const useIHealthConnect = (): UseIHealthConnectReturn => {
    const [connectionStatus, setConnectionStatus] =
-      useState<DeviceConnectionStatus>("disconnected");
+      useState<DeviceConnectionStatus>("waiting");
    const [connectedDevice, setConnectedDevice] = useState<IHealthDevice | null>(
       null,
    );
@@ -46,7 +47,7 @@ export const useIHealthConnect = (): UseIHealthConnectReturn => {
          } else {
             setConnectedDevice(null);
             if (status === "failed") {
-               console.error(`Connection failed for device ${event.mac}`);
+               console.warn(`Connection failed for device ${event.mac}`);
             }
          }
 
