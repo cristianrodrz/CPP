@@ -39,12 +39,16 @@ export const useIHealthPermissions = (): UsePermissionsReturn => {
 
             if (version >= 33) {
                permissions = [
+                  PermissionsAndroid.PERMISSIONS.BLUETOOTH_SCAN,
+                  PermissionsAndroid.PERMISSIONS.BLUETOOTH_CONNECT,
                   PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,
                   PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
                   PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION,
                ];
             } else if (version < 31) {
                permissions = [
+                  PermissionsAndroid.PERMISSIONS.BLUETOOTH_SCAN,
+                  PermissionsAndroid.PERMISSIONS.BLUETOOTH_CONNECT,
                   PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
                   PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,
                   PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,

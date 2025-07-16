@@ -27,13 +27,6 @@ export const useIHealthConnect = (): UseIHealthConnectReturn => {
    const connectingDeviceRef = useRef<IHealthDevice | null>(null);
 
    useEffect(() => {
-      console.log("✅ Component mounted");
-      return () => {
-         console.log("❌ Component unmounted");
-      };
-   }, []);
-
-   useEffect(() => {
       const clearConnectionTimeout = () => {
          if (connectionTimeoutRef.current) {
             clearTimeout(connectionTimeoutRef.current);

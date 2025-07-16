@@ -78,6 +78,7 @@ export const useIHealthScan = (): UseIHealthScanReturn => {
       setCurrentScanDeviceType(deviceType);
 
       try {
+         console.log(`Starting discovery for ${deviceType}`);
          iHealthDeviceManagerModule.startDiscovery(deviceType);
 
          const timeout = setTimeout(() => {

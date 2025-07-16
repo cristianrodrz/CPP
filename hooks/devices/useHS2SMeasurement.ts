@@ -86,7 +86,7 @@ export const useHS2SMeasurement = (): UseHS2SMeasurementReturn => {
                         "HS2S Pro EVENT: Basic weight measurement completed",
                      );
                      const basicMeasurement: HS2SMeasurementData = {
-                        weight: eventData.weight || 0,
+                        weight: eventData.weight.toFixed(2) || 0,
                         timestamp: new Date().toISOString(),
                         deviceMac: eventData.mac || "",
                         deviceType: "HS2S",
@@ -104,7 +104,7 @@ export const useHS2SMeasurement = (): UseHS2SMeasurementReturn => {
 
                      const bodyFatData = eventData.data_body_fat_result;
                      const fullMeasurement: HS2SMeasurementData = {
-                        weight: bodyFatData.weight || 0,
+                        weight: bodyFatData.weight.toFixed(2) || 0,
                         bmi: bodyFatData.bmi,
                         bodyFat: bodyFatData.fat_weight,
                         muscle: bodyFatData.muscle_mas,
