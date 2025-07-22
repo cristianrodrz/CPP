@@ -16,6 +16,8 @@ import {
    DeviceTypeConfig,
    getDeviceTypeBySDKType,
 } from "@/constants/deviceTypes";
+import { ActivityIndicator } from "react-native-paper";
+import { spacing } from "@/constants/spacing";
 
 interface DeviceDiscoveryModalProps {
    visible: boolean;
@@ -100,34 +102,37 @@ export const DeviceDiscoveryModal: React.FC<DeviceDiscoveryModalProps> = ({
    const renderHeader = () => (
       <View style={styles.header}>
          <ThemedText style={styles.title}>
-            {isScanning ? "Scanning for Devices..." : "Discovered Devices"}
+            {isScanning ? "Scanning" : "Discovered Devices"}
          </ThemedText>
 
          {deviceConfig && (
             <View style={styles.deviceTypeInfo}>
-               <Text style={styles.deviceTypeIcon}>{deviceConfig.icon}</Text>
+               {/* <Text style={styles.deviceTypeIcon}>{deviceConfig.icon}</Text> */}
                <ThemedText style={styles.deviceTypeName}>
                   {deviceConfig.name}
                </ThemedText>
             </View>
          )}
 
-         {isScanning && (
+         {/* {isScanning && (
             <View style={styles.scanningIndicator}>
                <Text style={styles.scanningSpinner}>⟳</Text>
                <ThemedText style={styles.scanningText}>
                   Looking for {deviceConfig?.name || "devices"}...
                </ThemedText>
             </View>
-         )}
+         )} */}
       </View>
    );
 
    const renderEmptyState = () => (
       <View style={styles.emptyState}>
-         <Text style={styles.emptyIcon}>🔍</Text>
-         <ThemedText style={styles.emptyTitle}>
-            {isScanning ? "Searching..." : "No Devices Found"}
+         {/* <Text style={styles.emptyIcon}>🔍</Text> */}
+         {isScanning && (
+            <ActivityIndicator size={96} animating={true} color={colors.text} />
+         )}
+         <ThemedText style={[styles.emptyTitle, { marginTop: spacing.xl }]}>
+            {isScanning ? "Searching for nearby devices" : "No Devices Found"}
          </ThemedText>
          <ThemedText style={styles.emptyDescription}>
             {isScanning
