@@ -17,10 +17,12 @@ import ca.uhn.fhir.parser.IParser;
 @Service
 public class FhirObservationService {
 
-//    private final String aidboxUrl = "http://184.107.4.32:8101/fhir/Patient";
-//    private final String bearerToken = "Basic c3ByaW5nOnN1bW1lcg==";
+    // private final String aidboxUrl = "http://184.107.4.32:8101/fhir/Patient";
+    // private final String bearerToken = "Basic c3ByaW5nOnN1bW1lcg==";
 
-    private final String observationUrl = "http://localhost:8101/fhir/Observation";
+    // private final String observationUrl =
+    // "http://localhost:8101/fhir/Observation";
+    private final String observationUrl = "http://host.docker.internal:8101/fhir/Observation";
     private final String bearerToken = "Basic cm9vdDpoWnBCMkphbE50";
     private final FhirContext fhirContext;
     private final IParser jsonParser;
@@ -48,8 +50,7 @@ public class FhirObservationService {
             ResponseEntity<String> response = restTemplate.postForEntity(
                     observationUrl,
                     request,
-                    String.class
-            );
+                    String.class);
 
             return response;
         } catch (Exception e) {

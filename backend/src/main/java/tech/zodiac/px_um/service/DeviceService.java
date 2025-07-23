@@ -24,13 +24,13 @@ public class DeviceService {
 
     public Device register(DeviceRegistrationDto device) {
         Device deviceEntity = new Device(
-            device.getName(), 
-            device.getType(),
-            device.getBrand(),
-            device.getImageUrl());
-        
+                device.getName(),
+                device.getType(),
+                device.getBrand(),
+                device.getImageUrl());
+
         Device savedDevice = deviceRepository.save(deviceEntity);
-        
+
         // TODO: Log the registration of a new device.
         return savedDevice;
     }
@@ -62,11 +62,11 @@ public class DeviceService {
         return deviceRepository.findById(deviceId).orElseThrow(() -> new DeviceNotFoundException("Device not found"));
     }
 
-    public Device updatDevice(UpdateDeviceDto updateDeviceDto, Integer id) {
+    public Device updateDevice(UpdateDeviceDto updateDeviceDto, Integer id) {
         StringBuilder detailMessage = new StringBuilder();
 
         Device storedDevice = deviceRepository.findById(id)
-            .orElseThrow(() -> new DeviceNotFoundException("Device not found"));
+                .orElseThrow(() -> new DeviceNotFoundException("Device not found"));
 
         Optional.ofNullable(updateDeviceDto.getName()).ifPresent(name -> {
             if (name.isBlank())
@@ -105,7 +105,7 @@ public class DeviceService {
         });
 
         Device savedDevice = deviceRepository.save(storedDevice);
-        
+
         return savedDevice;
     }
 }

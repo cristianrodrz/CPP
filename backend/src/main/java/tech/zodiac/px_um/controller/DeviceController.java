@@ -29,7 +29,7 @@ public class DeviceController {
 
     @GetMapping
     public ResponseEntity<List<Device>> getDevices(@RequestParam Optional<String> page,
-                                                   @RequestParam Optional<String> name) {
+            @RequestParam Optional<String> name) {
         return ResponseEntity.ok(deviceService.findDeviceByCriteria(page, name));
     }
 
@@ -39,9 +39,9 @@ public class DeviceController {
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<Device> updateDevice(@Valid @RequestBody UpdateDeviceDto updateDeviceDto, 
-                                               @PathVariable Integer id) {
-        Device updatedDevice = deviceService.updatDevice(updateDeviceDto, id);
+    public ResponseEntity<Device> updateDevice(@Valid @RequestBody UpdateDeviceDto updateDeviceDto,
+            @PathVariable Integer id) {
+        Device updatedDevice = deviceService.updateDevice(updateDeviceDto, id);
         return ResponseEntity.ok(updatedDevice);
 
     }

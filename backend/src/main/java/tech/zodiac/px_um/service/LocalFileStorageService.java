@@ -22,7 +22,7 @@ import tech.zodiac.px_um.exception.StorageException;
 @Profile("dev")
 public class LocalFileStorageService implements FileStorageService {
     private final Path rootLocation;
-    
+
     @Autowired
     public LocalFileStorageService(LocalFileStorageProperties properties) {
         if (properties.getLocation().trim().length() == 0) {
@@ -46,11 +46,11 @@ public class LocalFileStorageService implements FileStorageService {
                 throw new StorageException("File cannot be empty");
 
             Path destinationFile = this.rootLocation.resolve(
-                Paths.get(file.getOriginalFilename())).normalize().toAbsolutePath();
+                    Paths.get(file.getOriginalFilename())).normalize().toAbsolutePath();
 
             if (!destinationFile.getParent().equals(this.rootLocation.toAbsolutePath()))
                 throw new StorageException("Cannot store file outside current directory");
-            
+
             try (InputStream inputStream = file.getInputStream()) {
                 Files.copy(inputStream, destinationFile, StandardCopyOption.REPLACE_EXISTING);
             }
@@ -66,7 +66,7 @@ public class LocalFileStorageService implements FileStorageService {
         try {
             Path file = rootLocation.resolve(filename);
             Resource resource = new UrlResource(file.toUri());
-            if (resource.exists() || resource.isReadable()) 
+            if (resource.exists() || resource.isReadable())
                 return resource;
             else
                 throw new StorageException("Failed to load file: " + filename);
