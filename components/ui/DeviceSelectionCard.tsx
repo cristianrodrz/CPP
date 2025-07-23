@@ -10,6 +10,8 @@ interface DeviceSelectionCardProps {
    onPress: (deviceConfig: DeviceTypeConfig) => void;
    isScanning?: boolean;
    disabled?: boolean;
+   savedDeviceName?: string; // ✅ NEW
+   isSaved?: boolean; // ✅ NEW
 }
 
 export const DeviceSelectionCard: React.FC<DeviceSelectionCardProps> = ({
@@ -17,6 +19,8 @@ export const DeviceSelectionCard: React.FC<DeviceSelectionCardProps> = ({
    onPress,
    isScanning = false,
    disabled = false,
+   savedDeviceName,
+   isSaved = false,
 }) => {
    const { colors } = useTheme();
    const styles = getStyles(colors, deviceConfig.color);
@@ -52,7 +56,7 @@ export const DeviceSelectionCard: React.FC<DeviceSelectionCardProps> = ({
             {/* Device Info */}
             <View style={styles.infoContainer}>
                <ThemedText style={styles.deviceName}>
-                  {deviceConfig.name}
+                  {savedDeviceName || deviceConfig.name}
                </ThemedText>
                <ThemedText style={styles.deviceDescription}>
                   {deviceConfig.description}
@@ -66,6 +70,11 @@ export const DeviceSelectionCard: React.FC<DeviceSelectionCardProps> = ({
                   >
                      {deviceConfig.category.replace("-", " ").toUpperCase()}
                   </Text>
+                  {isSaved && (
+                     <View style={styles.savedBadge}>
+                        <Text style={styles.savedText}>Saved</Text>
+                     </View>
+                  )}
                </View>
             </View>
 
@@ -91,10 +100,7 @@ const getStyles = (colors: ThemeColors, deviceColor: string) =>
          borderRadius: 16,
          marginBottom: 16,
          shadowColor: "#000",
-         shadowOffset: {
-            width: 0,
-            height: 2,
-         },
+         shadowOffset: { width: 0, height: 2 },
          shadowOpacity: 0.1,
          shadowRadius: 8,
          elevation: 4,
@@ -157,6 +163,8 @@ const getStyles = (colors: ThemeColors, deviceColor: string) =>
       },
       categoryContainer: {
          flexDirection: "row",
+         alignItems: "center",
+         gap: 6,
       },
       categoryBadge: {
          paddingHorizontal: 8,
@@ -167,6 +175,18 @@ const getStyles = (colors: ThemeColors, deviceColor: string) =>
          color: "white",
          textAlign: "center",
          overflow: "hidden",
+      },
+      savedBadge: {
+         backgroundColor: "#ffffffaa",
+         paddingHorizontal: 6,
+         paddingVertical: 2,
+         borderRadius: 6,
+         marginLeft: 6,
+      },
+      savedText: {
+         fontSize: 10,
+         fontWeight: "bold",
+         color: "#000",
       },
       actionContainer: {
          justifyContent: "center",
@@ -186,6 +206,5 @@ const getStyles = (colors: ThemeColors, deviceColor: string) =>
       spinnerText: {
          fontSize: 24,
          color: deviceColor,
-         // Add animation here if needed
       },
    });

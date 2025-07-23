@@ -14,6 +14,7 @@ import { getDeviceTypeBySDKType } from "@/constants/deviceTypes";
 import { useTheme } from "@/context/ThemeContext";
 import { useAuth } from "@/context/AuthContext";
 import useApi from "@/hooks/useApi";
+
 // import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -40,6 +41,7 @@ export default function DataReadingScreen() {
    const colors = getColors(theme);
    const { accessToken } = useAuth();
    const { post } = useApi();
+   const { disconnectDevice } = useIHealth();
 
    // Get device info from navigation params or connected device
    const deviceMac = params.deviceMac as string;
@@ -126,6 +128,13 @@ export default function DataReadingScreen() {
 
    useEffect(() => {
       connectDevice({ mac: deviceMac, type: deviceType });
+   }, []);
+
+   useEffect(() => {
+      return () => {
+         console.log("Cleaning up device connection");
+         disconnectDevice();
+      };
    }, []);
 
    // Auto-fetch battery data when device successfully connects (only once per device)
