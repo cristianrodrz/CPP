@@ -1,3 +1,4 @@
+/* eslint-disable prettier/prettier */
 import React, { useEffect, useRef, useState } from "react";
 import {
    ScrollView,
@@ -14,30 +15,17 @@ import { getDeviceTypeBySDKType } from "@/constants/deviceTypes";
 import { useTheme } from "@/context/ThemeContext";
 import { useAuth } from "@/context/AuthContext";
 import useApi from "@/hooks/useApi";
+import { getDataReadingStyles } from "@/constants/styles";
+import { getDataReadingColors } from "@/constants/colors";
 // import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
-
-// Theme-aware color palette function
-const getColors = (theme: "light" | "dark") => ({
-   primary: "#4F46E5",
-   primaryLight: "#818CF8",
-   secondary: "#06B6D4",
-   success: "#10B981",
-   warning: "#F59E0B",
-   error: "#EF4444",
-   background: theme === "light" ? "#F8FAFC" : "#0F172A",
-   cardBackground: theme === "light" ? "#FFFFFF" : "#1E293B",
-   textPrimary: theme === "light" ? "#1F2937" : "#F1F5F9",
-   textSecondary: theme === "light" ? "#6B7280" : "#94A3B8",
-   border: theme === "light" ? "#E5E7EB" : "#334155",
-   shadow: theme === "light" ? "rgba(0, 0, 0, 0.1)" : "rgba(0, 0, 0, 0.3)",
-});
 
 export default function DataReadingScreen() {
    const router = useRouter();
    const params = useLocalSearchParams();
    const { theme } = useTheme();
-   const colors = getColors(theme);
+   const colors = getDataReadingColors(theme);
+   const styles = getDataReadingStyles(colors);
    const { accessToken } = useAuth();
    const { post } = useApi();
 
@@ -128,7 +116,6 @@ export default function DataReadingScreen() {
       connectDevice({ mac: deviceMac, type: deviceType });
    }, []);
 
-   // Auto-fetch battery data when device successfully connects (only once per device)
    useEffect(() => {
       const deviceKey = `${connectedDevice?.mac}-${connectedDevice?.type}`;
 
@@ -136,7 +123,7 @@ export default function DataReadingScreen() {
          connectionStatus === "connected" &&
          connectedDevice?.mac &&
          connectedDevice?.type &&
-         batteryFetchedRef.current !== deviceKey // Only fetch if not already fetched for this device
+         batteryFetchedRef.current !== deviceKey
       ) {
          // Mark as fetched immediately to prevent duplicate requests
          batteryFetchedRef.current = deviceKey;
@@ -316,173 +303,58 @@ export default function DataReadingScreen() {
 
    return (
       <ScrollView
-         style={{ flex: 1, backgroundColor: colors.background }}
-         contentContainerStyle={{ flexGrow: 1 }}
+         style={styles.scrollView}
+         contentContainerStyle={styles.scrollViewContent}
          showsVerticalScrollIndicator={false}
       >
-         {/* Header */}
-         <View
-            style={{
-               backgroundColor: colors.primary,
-               paddingTop: 60,
-               paddingBottom: 30,
-               paddingHorizontal: 20,
-               borderBottomLeftRadius: 30,
-               borderBottomRightRadius: 30,
-            }}
-         >
-            <View
-               style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  marginBottom: 20,
-               }}
-            >
+         {/* Clean Header */}
+         <View style={styles.headerContainer}>
+            <View style={styles.headerRow}>
                <Pressable
                   onPress={() => router.back()}
-                  style={{
-                     backgroundColor: "rgba(255, 255, 255, 0.2)",
-                     borderRadius: 12,
-                     padding: 8,
-                     marginRight: 15,
-                  }}
+                  style={styles.backButton}
                >
-                  <Ionicons name="arrow-back" size={24} color="white" />
+                  <Ionicons
+                     name="arrow-back"
+                     size={24}
+                     color={colors.textPrimary}
+                  />
                </Pressable>
-               <Text
-                  style={{
-                     color: "white",
-                     fontSize: 24,
-                     fontWeight: "bold",
-                     flex: 1,
-                  }}
-               >
-                  {deviceConfig?.name || currentDevice.name || "Device"} Monitor
+               <Text style={styles.headerTitle}>
+                  {deviceConfig?.name || "Pulse Oximeter"} Air Monitor
                </Text>
-            </View>
-
-            {/* Device Status Card in Header */}
-            <View
-               style={{
-                  backgroundColor: "rgba(255, 255, 255, 0.15)",
-                  borderRadius: 16,
-                  padding: 16,
-                  flexDirection: "row",
-                  alignItems: "center",
-               }}
-            >
-               <View
-                  style={{
-                     backgroundColor:
-                        connectionStatus === "connected"
-                           ? colors.success
-                           : connectionStatus === "connecting"
-                             ? colors.warning
-                             : connectionStatus === "failed"
-                               ? colors.error
-                               : colors.textSecondary,
-                     borderRadius: 20,
-                     width: 40,
-                     height: 40,
-                     justifyContent: "center",
-                     alignItems: "center",
-                     marginRight: 12,
-                  }}
-               >
-                  {connectionStatus === "connecting" ? (
-                     <ActivityIndicator size="small" color="white" />
-                  ) : (
-                     <Ionicons
-                        name={
-                           connectionStatus === "connected"
-                              ? "checkmark"
-                              : connectionStatus === "failed"
-                                ? "close"
-                                : "help"
-                        }
-                        size={20}
-                        color="white"
-                     />
-                  )}
-               </View>
-               <View style={{ flex: 1 }}>
-                  <Text
-                     style={{
-                        color: "white",
-                        fontSize: 16,
-                        fontWeight: "600",
-                     }}
-                  >
-                     {connectionStatus === "connected"
-                        ? "Connected"
-                        : connectionStatus === "connecting"
-                          ? "Connecting..."
-                          : connectionStatus === "failed"
-                            ? "Disconnected"
-                            : "No Device Connected"}
-                  </Text>
-                  {connectionStatus === "connected" && connectedDevice && (
-                     <Text
-                        style={{
-                           color: "rgba(255, 255, 255, 0.8)",
-                           fontSize: 14,
-                           marginTop: 2,
-                        }}
-                     >
-                        {connectedDevice.name} • {connectedDevice.mac.slice(-6)}
-                     </Text>
-                  )}
-               </View>
-               <Text
-                  style={{
-                     color: "white",
-                     fontSize: 24,
-                  }}
-               >
-                  {deviceConfig?.icon || "📱"}
-               </Text>
+               <Text style={styles.headerIcon}>🫁</Text>
             </View>
          </View>
 
-         <View style={{ padding: 20, flex: 1 }}>
-            {/* Live Measurement Display */}
-            <View
-               style={{
-                  backgroundColor: colors.cardBackground,
-                  borderRadius: 20,
-                  padding: 24,
-                  marginBottom: 20,
-                  shadowColor: colors.shadow,
-                  shadowOffset: { width: 0, height: 4 },
-                  shadowOpacity: 0.1,
-                  shadowRadius: 12,
-                  elevation: 5,
-               }}
-            >
-               <View
-                  style={{
-                     flexDirection: "row",
-                     alignItems: "center",
-                     marginBottom: 20,
-                  }}
-               >
+         <View style={styles.mainContainer}>
+            {/* Device Connection Status */}
+            <View style={styles.deviceStatusCard}>
+               <View style={styles.statusIcon}>
+                  <Ionicons name="checkmark" size={20} color="white" />
+               </View>
+               <View style={styles.deviceStatusTextContainer}>
+                  <Text style={styles.deviceStatusTitle}>Device Connected</Text>
+                  <Text style={styles.deviceStatusSubtitle}>
+                     • {connectedDevice?.mac?.slice(-6) || "7C23FF"}
+                  </Text>
+               </View>
+            </View>
+
+            {/* Measurement Status with Embedded Cards */}
+            <View style={styles.measurementStatusCard}>
+               {/* Status Header */}
+               <View style={styles.statusHeader}>
                   <View
-                     style={{
-                        backgroundColor:
-                           measurementStatus === "measuring"
-                              ? colors.warning
-                              : measurementStatus === "completed"
-                                ? colors.success
-                                : measurementStatus === "failed"
-                                  ? colors.error
-                                  : colors.textSecondary,
-                        borderRadius: 12,
-                        width: 24,
-                        height: 24,
-                        justifyContent: "center",
-                        alignItems: "center",
-                        marginRight: 12,
-                     }}
+                     style={[
+                        styles.measurementStatusIcon,
+                        {
+                           backgroundColor:
+                              measurementStatus === "completed"
+                                 ? colors.success
+                                 : colors.textSecondary,
+                        },
+                     ]}
                   >
                      {measurementStatus === "measuring" ? (
                         <ActivityIndicator size="small" color="white" />
@@ -495,354 +367,210 @@ export default function DataReadingScreen() {
                                    ? "close"
                                    : "pulse"
                            }
-                           size={14}
+                           size={20}
                            color="white"
                         />
                      )}
                   </View>
-                  <Text
-                     style={{
-                        fontSize: 18,
-                        fontWeight: "600",
-                        color: colors.textPrimary,
-                        flex: 1,
-                     }}
-                  >
+                  <Text style={styles.statusTitle}>
                      {getMeasurementStatusText()}
                   </Text>
                </View>
 
-               {currentMeasurement ? (
-                  <View>
-                     {/* Pulse Oximeter Data */}
-                     {currentMeasurement.spo2 !== undefined && (
-                        <View
-                           style={{ flexDirection: "row", marginBottom: 16 }}
-                        >
-                           <View style={{ flex: 1, marginRight: 8 }}>
-                              <View
-                                 style={{
-                                    backgroundColor: colors.primary,
-                                    borderRadius: 16,
-                                    padding: 16,
-                                    alignItems: "center",
-                                 }}
-                              >
-                                 <Text
-                                    style={{
-                                       color: "white",
-                                       fontSize: 12,
-                                       fontWeight: "500",
-                                       marginBottom: 4,
-                                    }}
-                                 >
-                                    SpO2
-                                 </Text>
-                                 <Text
-                                    style={{
-                                       color: "white",
-                                       fontSize: 24,
-                                       fontWeight: "bold",
-                                    }}
-                                 >
-                                    {currentMeasurement.spo2}%
-                                 </Text>
-                              </View>
-                           </View>
-                           <View style={{ flex: 1, marginLeft: 8 }}>
-                              <View
-                                 style={{
-                                    backgroundColor: colors.secondary,
-                                    borderRadius: 16,
-                                    padding: 16,
-                                    alignItems: "center",
-                                 }}
-                              >
-                                 <Text
-                                    style={{
-                                       color: "white",
-                                       fontSize: 12,
-                                       fontWeight: "500",
-                                       marginBottom: 4,
-                                    }}
-                                 >
-                                    Heart Rate
-                                 </Text>
-                                 <Text
-                                    style={{
-                                       color: "white",
-                                       fontSize: 24,
-                                       fontWeight: "bold",
-                                    }}
-                                 >
-                                    {currentMeasurement.heartRate}
-                                 </Text>
-                                 <Text
-                                    style={{
-                                       color: "white",
-                                       fontSize: 10,
-                                       opacity: 0.8,
-                                    }}
-                                 >
-                                    BPM
-                                 </Text>
-                              </View>
-                           </View>
-                        </View>
-                     )}
-
-                     {/* Additional metrics */}
-                     {currentMeasurement.pi !== undefined && (
-                        <View
-                           style={{ flexDirection: "row", marginBottom: 16 }}
-                        >
-                           <View style={{ flex: 1, marginRight: 8 }}>
-                              <View
-                                 style={{
-                                    backgroundColor: colors.success,
-                                    borderRadius: 16,
-                                    padding: 16,
-                                    alignItems: "center",
-                                 }}
-                              >
-                                 <Text
-                                    style={{
-                                       color: "white",
-                                       fontSize: 12,
-                                       fontWeight: "500",
-                                       marginBottom: 4,
-                                    }}
-                                 >
-                                    Pulse Rate
-                                 </Text>
-                                 <Text
-                                    style={{
-                                       color: "white",
-                                       fontSize: 20,
-                                       fontWeight: "bold",
-                                    }}
-                                 >
-                                    {currentMeasurement.pulseRate}
-                                 </Text>
-                                 <Text
-                                    style={{
-                                       color: "white",
-                                       fontSize: 10,
-                                       opacity: 0.8,
-                                    }}
-                                 >
-                                    BPM
-                                 </Text>
-                              </View>
-                           </View>
-                           <View style={{ flex: 1, marginLeft: 8 }}>
-                              <View
-                                 style={{
-                                    backgroundColor: colors.warning,
-                                    borderRadius: 16,
-                                    padding: 16,
-                                    alignItems: "center",
-                                 }}
-                              >
-                                 <Text
-                                    style={{
-                                       color: "white",
-                                       fontSize: 12,
-                                       fontWeight: "500",
-                                       marginBottom: 4,
-                                    }}
-                                 >
-                                    PI
-                                 </Text>
-                                 <Text
-                                    style={{
-                                       color: "white",
-                                       fontSize: 20,
-                                       fontWeight: "bold",
-                                    }}
-                                 >
-                                    {currentMeasurement.pi}
-                                 </Text>
-                              </View>
-                           </View>
-                        </View>
-                     )}
-
-                     {/* Scale Data */}
-                     {currentMeasurement.weight !== undefined && (
-                        <View
-                           style={{
-                              backgroundColor: colors.primary,
-                              borderRadius: 16,
-                              padding: 20,
-                              alignItems: "center",
-                              marginBottom: 16,
-                           }}
-                        >
-                           <Text
-                              style={{
-                                 color: "white",
-                                 fontSize: 14,
-                                 fontWeight: "500",
-                                 marginBottom: 8,
-                              }}
+               {/* Embedded Measurement Cards */}
+               {currentMeasurement && measurementStatus === "completed" && (
+                  <View style={styles.measurementCardsContainer}>
+                     {/* First Row: SpO2 and Heart Rate */}
+                     <View style={styles.measurementRow}>
+                        <View style={styles.measurementCardWrapper}>
+                           <View
+                              style={[
+                                 styles.measurementCard,
+                                 { backgroundColor: colors.spo2Card },
+                              ]}
                            >
-                              Weight
-                           </Text>
-                           <Text
-                              style={{
-                                 color: "white",
-                                 fontSize: 32,
-                                 fontWeight: "bold",
-                              }}
-                           >
-                              {currentMeasurement.weight}
-                           </Text>
-                           <Text
-                              style={{
-                                 color: "white",
-                                 fontSize: 14,
-                                 opacity: 0.8,
-                              }}
-                           >
-                              {currentMeasurement.unit || "kg"}
-                           </Text>
-                           {currentMeasurement.bmi && (
                               <Text
-                                 style={{
-                                    color: "white",
-                                    fontSize: 12,
-                                    marginTop: 8,
-                                    opacity: 0.9,
-                                 }}
+                                 style={[
+                                    styles.measurementCardLabel,
+                                    { color: colors.spo2Text },
+                                 ]}
                               >
-                                 BMI: {currentMeasurement.bmi}
+                                 SpO2
                               </Text>
-                           )}
+                              <Text
+                                 style={[
+                                    styles.measurementCardValue,
+                                    { color: colors.spo2Text },
+                                 ]}
+                              >
+                                 {currentMeasurement.spo2}%
+                              </Text>
+                              <Text
+                                 style={[
+                                    styles.measurementCardUnitHidden,
+                                    { color: colors.spo2Text },
+                                 ]}
+                              >
+                                 {" "}
+                              </Text>
+                           </View>
                         </View>
-                     )}
+                        <View style={styles.measurementCardWrapper}>
+                           <View
+                              style={[
+                                 styles.measurementCard,
+                                 { backgroundColor: colors.heartRateCard },
+                              ]}
+                           >
+                              <Text
+                                 style={[
+                                    styles.measurementCardLabel,
+                                    { color: colors.heartRateText },
+                                 ]}
+                              >
+                                 Heart Rate
+                              </Text>
+                              <Text
+                                 style={[
+                                    styles.measurementCardValueCentered,
+                                    { color: colors.heartRateText },
+                                 ]}
+                              >
+                                 {currentMeasurement.heartRate}
+                              </Text>
+                              <Text
+                                 style={[
+                                    styles.measurementCardUnit,
+                                    { color: colors.heartRateText },
+                                 ]}
+                              >
+                                 BPM
+                              </Text>
+                           </View>
+                        </View>
+                     </View>
 
-                     <Text
-                        style={{
-                           textAlign: "center",
-                           fontSize: 12,
-                           color: colors.textSecondary,
-                           marginTop: 12,
-                        }}
-                     >
-                        📅{" "}
-                        {new Date(
-                           currentMeasurement.timestamp,
-                        ).toLocaleString()}
-                     </Text>
-                  </View>
-               ) : (
-                  <View
-                     style={{
-                        alignItems: "center",
-                        paddingVertical: 40,
-                     }}
-                  >
-                     <Ionicons
-                        name="pulse-outline"
-                        size={48}
-                        color={colors.textSecondary}
-                     />
-                     <Text
-                        style={{
-                           fontSize: 16,
-                           color: colors.textSecondary,
-                           marginTop: 12,
-                           textAlign: "center",
-                        }}
-                     >
-                        No measurement data available
-                     </Text>
-                     <Text
-                        style={{
-                           fontSize: 14,
-                           color: colors.textSecondary,
-                           marginTop: 4,
-                           textAlign: "center",
-                        }}
-                     >
-                        Start a measurement to see live data
-                     </Text>
+                     {/* Second Row: Pulse Rate and PI */}
+                     <View style={styles.measurementRowSecond}>
+                        <View style={styles.measurementCardWrapper}>
+                           <View
+                              style={[
+                                 styles.measurementCard,
+                                 { backgroundColor: colors.pulseRateCard },
+                              ]}
+                           >
+                              <Text
+                                 style={[
+                                    styles.measurementCardLabel,
+                                    { color: colors.pulseRateText },
+                                 ]}
+                              >
+                                 Pulse Rate
+                              </Text>
+                              <Text
+                                 style={[
+                                    styles.measurementCardValueCentered,
+                                    { color: colors.pulseRateText },
+                                 ]}
+                              >
+                                 {currentMeasurement.pulseRate}
+                              </Text>
+                              <Text
+                                 style={[
+                                    styles.measurementCardUnit,
+                                    { color: colors.pulseRateText },
+                                 ]}
+                              >
+                                 BPM
+                              </Text>
+                           </View>
+                        </View>
+                        <View style={styles.measurementCardWrapper}>
+                           <View
+                              style={[
+                                 styles.measurementCard,
+                                 { backgroundColor: colors.piCard },
+                              ]}
+                           >
+                              <Text
+                                 style={[
+                                    styles.measurementCardLabel,
+                                    { color: colors.piText },
+                                 ]}
+                              >
+                                 PI
+                              </Text>
+                              <Text
+                                 style={[
+                                    styles.measurementCardValue,
+                                    { color: colors.piText },
+                                 ]}
+                              >
+                                 {parseFloat(
+                                    (currentMeasurement.pi || 0).toString(),
+                                 ).toFixed(2)}
+                              </Text>
+                              <Text
+                                 style={[
+                                    styles.measurementCardUnitHidden,
+                                    { color: colors.piText },
+                                 ]}
+                              >
+                                 {" "}
+                              </Text>
+                           </View>
+                        </View>
+                     </View>
                   </View>
                )}
             </View>
 
+            {/* Timestamp */}
+            {currentMeasurement && (
+               <View style={styles.timestampCard}>
+                  <Text style={styles.timestampIcon}>📅</Text>
+                  <Text style={styles.timestampText}>
+                     {new Date(currentMeasurement.timestamp).toLocaleDateString(
+                        "en-US",
+                        {
+                           month: "numeric",
+                           day: "numeric",
+                           year: "numeric",
+                        },
+                     )}
+                     {", "}
+                     {new Date(currentMeasurement.timestamp).toLocaleTimeString(
+                        "en-US",
+                        {
+                           hour: "numeric",
+                           minute: "2-digit",
+                           second: "2-digit",
+                           hour12: true,
+                        },
+                     )}
+                  </Text>
+               </View>
+            )}
+
             {/* Data Submission Section */}
             {currentMeasurement && measurementStatus === "completed" && (
-               <View
-                  style={{
-                     backgroundColor: colors.cardBackground,
-                     borderRadius: 20,
-                     padding: 24,
-                     marginBottom: 20,
-                     shadowColor: colors.shadow,
-                     shadowOffset: { width: 0, height: 4 },
-                     shadowOpacity: 0.1,
-                     shadowRadius: 12,
-                     elevation: 5,
-                  }}
-               >
-                  <View
-                     style={{
-                        flexDirection: "row",
-                        alignItems: "center",
-                        marginBottom: 20,
-                     }}
-                  >
-                     <View
-                        style={{
-                           backgroundColor: colors.primary,
-                           borderRadius: 12,
-                           width: 24,
-                           height: 24,
-                           justifyContent: "center",
-                           alignItems: "center",
-                           marginRight: 12,
-                        }}
-                     >
-                        <Ionicons name="cloud-upload" size={14} color="white" />
+               <View style={styles.dataSubmissionCard}>
+                  <View style={styles.dataSubmissionHeader}>
+                     <View style={styles.dataSubmissionIcon}>
+                        <Ionicons name="cloud-upload" size={20} color="white" />
                      </View>
-                     <Text
-                        style={{
-                           fontSize: 18,
-                           fontWeight: "600",
-                           color: colors.textPrimary,
-                           flex: 1,
-                        }}
-                     >
+                     <Text style={[styles.dataSubmissionTitle, styles.flex1]}>
                         Submit Reading
                      </Text>
                   </View>
 
                   {/* Notes Input */}
-                  <View style={{ marginBottom: 20 }}>
-                     <Text
-                        style={{
-                           fontSize: 14,
-                           fontWeight: "600",
-                           color: colors.textPrimary,
-                           marginBottom: 8,
-                        }}
-                     >
+                  <View style={styles.notesInputContainer}>
+                     <Text style={styles.notesLabel}>
                         Additional Notes (Optional)
                      </Text>
                      <TextInput
-                        style={{
-                           backgroundColor: colors.background,
-                           borderRadius: 12,
-                           padding: 16,
-                           fontSize: 16,
-                           color: colors.textPrimary,
-                           borderWidth: 1,
-                           borderColor: colors.border,
-                           minHeight: 80,
-                           textAlignVertical: "top",
-                        }}
+                        style={styles.notesInput}
                         placeholder="Add any notes about this reading"
                         placeholderTextColor={colors.textSecondary}
                         value={additionalNotes}
@@ -852,12 +580,10 @@ export default function DataReadingScreen() {
                         maxLength={500}
                      />
                      <Text
-                        style={{
-                           fontSize: 12,
-                           color: colors.textSecondary,
-                           textAlign: "right",
-                           marginTop: 4,
-                        }}
+                        style={[
+                           styles.notesHelper,
+                           { textAlign: "right", marginTop: 4 },
+                        ]}
                      >
                         {additionalNotes.length}/500
                      </Text>
@@ -865,24 +591,19 @@ export default function DataReadingScreen() {
 
                   {/* Submit Button */}
                   <Pressable
-                     style={({ pressed }) => ({
-                        backgroundColor:
-                           lastSubmittedReading ===
-                           `${currentMeasurement.timestamp}-${currentMeasurement.deviceMac}`
-                              ? colors.success
-                              : colors.primary,
-                        borderRadius: 16,
-                        padding: 18,
-                        flexDirection: "row",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        shadowColor: colors.shadow,
-                        shadowOffset: { width: 0, height: 4 },
-                        shadowOpacity: 0.2,
-                        shadowRadius: 8,
-                        elevation: 5,
-                        opacity: pressed ? 0.8 : isSubmitting ? 0.6 : 1,
-                     })}
+                     style={({ pressed }) => [
+                        styles.submitButtonContainer,
+                        lastSubmittedReading ===
+                        `${currentMeasurement.timestamp}-${currentMeasurement.deviceMac}`
+                           ? styles.submitButtonContainerSuccess
+                           : null,
+                        {
+                           shadowOffset: { width: 0, height: 4 },
+                           shadowOpacity: 0.2,
+                           elevation: 5,
+                           opacity: pressed ? 0.8 : isSubmitting ? 0.6 : 1,
+                        },
+                     ]}
                      onPress={submitReadingToAPI}
                      disabled={isSubmitting}
                   >
@@ -890,7 +611,7 @@ export default function DataReadingScreen() {
                         <ActivityIndicator
                            size="small"
                            color="white"
-                           style={{ marginRight: 8 }}
+                           style={styles.iconMarginRight8}
                         />
                      ) : (
                         <Ionicons
@@ -902,16 +623,10 @@ export default function DataReadingScreen() {
                            }
                            size={20}
                            color="white"
-                           style={{ marginRight: 8 }}
+                           style={styles.iconMarginRight8}
                         />
                      )}
-                     <Text
-                        style={{
-                           color: "white",
-                           fontSize: 16,
-                           fontWeight: "bold",
-                        }}
-                     >
+                     <Text style={[styles.submitButtonText, { fontWeight: "bold" }]}>
                         {isSubmitting
                            ? "Submitting..."
                            : lastSubmittedReading ===
@@ -925,29 +640,21 @@ export default function DataReadingScreen() {
                   {lastSubmittedReading ===
                      `${currentMeasurement.timestamp}-${currentMeasurement.deviceMac}` && (
                      <View
-                        style={{
-                           flexDirection: "row",
-                           alignItems: "center",
-                           justifyContent: "center",
-                           marginTop: 12,
-                           padding: 12,
-                           backgroundColor: colors.success + "20",
-                           borderRadius: 12,
-                        }}
+                        style={[
+                           styles.successIndicatorContainer,
+                           {
+                              padding: 12,
+                              backgroundColor: colors.success + "20",
+                              borderRadius: 12,
+                           },
+                        ]}
                      >
                         <Ionicons
                            name="checkmark-circle"
                            size={16}
                            color={colors.success}
                         />
-                        <Text
-                           style={{
-                              fontSize: 14,
-                              color: colors.success,
-                              marginLeft: 8,
-                              fontWeight: "600",
-                           }}
-                        >
+                        <Text style={styles.successIndicatorText}>
                            Successfully submitted to server
                         </Text>
                      </View>
@@ -957,66 +664,23 @@ export default function DataReadingScreen() {
 
             {/* Battery Status */}
             {batteryLevel !== null && (
-               <View
-                  style={{
-                     backgroundColor: colors.cardBackground,
-                     borderRadius: 16,
-                     padding: 20,
-                     marginBottom: 20,
-                     shadowColor: colors.shadow,
-                     shadowOffset: { width: 0, height: 2 },
-                     shadowOpacity: 0.1,
-                     shadowRadius: 8,
-                     elevation: 3,
-                     flexDirection: "row",
-                     alignItems: "center",
-                  }}
-               >
-                  <View
-                     style={{
-                        backgroundColor: colors.success,
-                        borderRadius: 12,
-                        width: 48,
-                        height: 48,
-                        justifyContent: "center",
-                        alignItems: "center",
-                        marginRight: 16,
-                     }}
-                  >
+               <View style={styles.batteryCard}>
+                  <View style={styles.batteryIconContainer}>
                      <Ionicons
                         name="battery-charging"
                         size={24}
                         color="white"
                      />
                   </View>
-                  <View style={{ flex: 1 }}>
-                     <Text
-                        style={{
-                           fontSize: 16,
-                           fontWeight: "600",
-                           color: colors.textPrimary,
-                           marginBottom: 4,
-                        }}
-                     >
+                  <View style={styles.batteryTextContainer}>
+                     <Text style={styles.batteryTitle}>
                         Battery Level
                      </Text>
-                     <Text
-                        style={{
-                           fontSize: 24,
-                           fontWeight: "bold",
-                           color: colors.primary,
-                        }}
-                     >
+                     <Text style={[styles.batteryLevel, { color: colors.primary }]}>
                         {batteryLevel}%
                      </Text>
                      {batteryLastUpdated && (
-                        <Text
-                           style={{
-                              fontSize: 12,
-                              color: colors.textSecondary,
-                              marginTop: 2,
-                           }}
-                        >
+                        <Text style={[styles.batteryLastUpdated, { marginTop: 2 }]}>
                            Updated:{" "}
                            {new Date(batteryLastUpdated).toLocaleTimeString()}
                         </Text>
@@ -1026,38 +690,20 @@ export default function DataReadingScreen() {
             )}
 
             {/* Control Buttons */}
-            <View style={{ marginBottom: 20 }}>
-               <Text
-                  style={{
-                     fontSize: 20,
-                     fontWeight: "bold",
-                     color: colors.textPrimary,
-                     marginBottom: 16,
-                  }}
-               >
-                  Quick Actions
-               </Text>
-
+            <View style={styles.controlButtonsContainer}>
                {/* Primary Action Button */}
                <Pressable
-                  style={({ pressed }) => ({
-                     backgroundColor:
-                        measurementStatus === "measuring"
-                           ? colors.error
-                           : colors.primary,
-                     borderRadius: 16,
-                     padding: 18,
-                     flexDirection: "row",
-                     alignItems: "center",
-                     justifyContent: "center",
-                     shadowColor: colors.shadow,
-                     shadowOffset: { width: 0, height: 4 },
-                     shadowOpacity: 0.2,
-                     shadowRadius: 8,
-                     elevation: 5,
-                     opacity: pressed ? 0.8 : !connectedDevice ? 0.5 : 1,
-                     marginBottom: 12,
-                  })}
+                  style={({ pressed }) => [
+                     styles.primaryActionButton,
+                     {
+                        backgroundColor:
+                           measurementStatus === "measuring"
+                              ? colors.error
+                              : colors.primary,
+                        padding: 18,
+                        opacity: pressed ? 0.8 : !connectedDevice ? 0.5 : 1,
+                     },
+                  ]}
                   onPress={
                      measurementStatus === "measuring"
                         ? handleStopMeasurement
@@ -1069,62 +715,35 @@ export default function DataReadingScreen() {
                      name={measurementStatus === "measuring" ? "stop" : "play"}
                      size={20}
                      color="white"
-                     style={{ marginRight: 8 }}
+                     style={styles.iconMarginRight8}
                   />
-                  <Text
-                     style={{
-                        color: "white",
-                        fontSize: 16,
-                        fontWeight: "bold",
-                     }}
-                  >
+                  <Text style={[styles.primaryActionButtonText, { fontWeight: "bold" }]}>
                      {measurementStatus === "measuring"
                         ? "Stop Measurement"
                         : "Start Measurement"}
                   </Text>
                </Pressable>
 
-               {/* Secondary Action Button - Battery data is now auto-fetched */}
+               {/* Secondary Action Button */}
                <Pressable
-                  style={({ pressed }) => ({
-                     backgroundColor: colors.cardBackground,
-                     borderRadius: 16,
-                     padding: 16,
-                     alignItems: "center",
-                     shadowColor: colors.shadow,
-                     shadowOffset: { width: 0, height: 2 },
-                     shadowOpacity: 0.1,
-                     shadowRadius: 6,
-                     elevation: 3,
-                     opacity: pressed ? 0.8 : !connectedDevice ? 0.5 : 1,
-                     borderWidth: 1,
-                     borderColor: colors.border,
-                     flexDirection: "row",
-                     justifyContent: "center",
-                  })}
+                  style={({ pressed }) => [
+                     styles.secondaryActionButton,
+                     {
+                        opacity: pressed ? 0.8 : !connectedDevice ? 0.5 : 1,
+                        borderWidth: 1,
+                        borderColor: colors.border,
+                     },
+                  ]}
                   onPress={handleGetHistory}
                   disabled={!connectedDevice}
                >
-                  <View
-                     style={{
-                        backgroundColor: colors.warning,
-                        borderRadius: 12,
-                        width: 40,
-                        height: 40,
-                        justifyContent: "center",
-                        alignItems: "center",
-                        marginRight: 12,
-                     }}
-                  >
-                     <Ionicons name="time" size={20} color="white" />
-                  </View>
-                  <Text
-                     style={{
-                        fontSize: 14,
-                        fontWeight: "600",
-                        color: colors.textPrimary,
-                     }}
-                  >
+                  <Ionicons
+                     name="time"
+                     size={20}
+                     color={colors.textPrimary}
+                     style={styles.iconMarginRight8}
+                  />
+                  <Text style={styles.secondaryActionButtonText}>
                      Get History Data
                   </Text>
                </Pressable>
@@ -1132,53 +751,24 @@ export default function DataReadingScreen() {
 
             {/* Measurement History */}
             {measurementHistory.length > 0 && (
-               <View
-                  style={{
-                     backgroundColor: colors.cardBackground,
-                     borderRadius: 20,
-                     padding: 20,
-                     marginBottom: 20,
-                     shadowColor: colors.shadow,
-                     shadowOffset: { width: 0, height: 4 },
-                     shadowOpacity: 0.1,
-                     shadowRadius: 12,
-                     elevation: 5,
-                  }}
-               >
-                  <View
-                     style={{
-                        flexDirection: "row",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        marginBottom: 16,
-                     }}
-                  >
-                     <Text
-                        style={{
-                           fontSize: 18,
-                           fontWeight: "bold",
-                           color: colors.textPrimary,
-                        }}
-                     >
+               <View style={styles.historyCard}>
+                  <View style={styles.historyHeader}>
+                     <Text style={styles.historyTitle}>
                         Recent Measurements ({measurementHistory.length})
                      </Text>
                      <Pressable
-                        style={({ pressed }) => ({
-                           backgroundColor: colors.textSecondary,
-                           paddingHorizontal: 12,
-                           paddingVertical: 6,
-                           borderRadius: 8,
-                           opacity: pressed ? 0.8 : 1,
-                        })}
+                        style={({ pressed }) => [
+                           styles.historyBadgeContainer,
+                           {
+                              backgroundColor: colors.textSecondary,
+                              paddingVertical: 6,
+                              borderRadius: 8,
+                              opacity: pressed ? 0.8 : 1,
+                           },
+                        ]}
                         onPress={clearMeasurementHistory}
                      >
-                        <Text
-                           style={{
-                              color: "white",
-                              fontSize: 12,
-                              fontWeight: "600",
-                           }}
-                        >
+                        <Text style={styles.historyBadge}>
                            Clear All
                         </Text>
                      </Pressable>
@@ -1187,47 +777,33 @@ export default function DataReadingScreen() {
                   {measurementHistory.slice(0, 5).map((measurement, index) => (
                      <View
                         key={index}
-                        style={{
-                           backgroundColor: colors.background,
-                           borderRadius: 12,
-                           padding: 16,
-                           marginBottom: 12,
-                           borderLeftWidth: 4,
-                           borderLeftColor: colors.primary,
-                        }}
+                        style={[
+                           styles.historyItemContainer,
+                           {
+                              borderLeftWidth: 4,
+                              borderLeftColor: colors.primary,
+                           },
+                        ]}
                      >
                         <View
-                           style={{
-                              flexDirection: "row",
-                              justifyContent: "space-between",
-                              marginBottom: 8,
-                           }}
+                           style={[
+                              styles.historyItemRow,
+                              { alignItems: "flex-start" },
+                           ]}
                         >
-                           <Text
-                              style={{
-                                 fontSize: 16,
-                                 fontWeight: "600",
-                                 color: colors.textPrimary,
-                              }}
-                           >
+                           <Text style={styles.historyItemValueText}>
                               SpO2: {measurement.spo2}%
                            </Text>
                            <Text
-                              style={{
-                                 fontSize: 16,
-                                 fontWeight: "600",
-                                 color: colors.secondary,
-                              }}
+                              style={[
+                                 styles.historyItemValueText,
+                                 { color: colors.secondary },
+                              ]}
                            >
                               HR: {measurement.heartRate} BPM
                            </Text>
                         </View>
-                        <Text
-                           style={{
-                              fontSize: 12,
-                              color: colors.textSecondary,
-                           }}
-                        >
+                        <Text style={styles.historyItemTimestampText}>
                            📅 {new Date(measurement.timestamp).toLocaleString()}
                         </Text>
                      </View>
