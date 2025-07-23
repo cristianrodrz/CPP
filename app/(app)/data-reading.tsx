@@ -17,6 +17,7 @@ import { useAuth } from "@/context/AuthContext";
 import useApi from "@/hooks/useApi";
 import { getDataReadingStyles } from "@/constants/styles";
 import { getDataReadingColors } from "@/constants/colors";
+
 // import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -28,6 +29,7 @@ export default function DataReadingScreen() {
    const styles = getDataReadingStyles(colors);
    const { accessToken } = useAuth();
    const { post } = useApi();
+   const { disconnectDevice } = useIHealth();
 
    // Get device info from navigation params or connected device
    const deviceMac = params.deviceMac as string;
@@ -116,6 +118,14 @@ export default function DataReadingScreen() {
       connectDevice({ mac: deviceMac, type: deviceType });
    }, []);
 
+   useEffect(() => {
+      return () => {
+         console.log("Cleaning up device connection");
+         disconnectDevice();
+      };
+   }, []);
+
+   // Auto-fetch battery data when device successfully connects (only once per device)
    useEffect(() => {
       const deviceKey = `${connectedDevice?.mac}-${connectedDevice?.type}`;
 
@@ -626,7 +636,12 @@ export default function DataReadingScreen() {
                            style={styles.iconMarginRight8}
                         />
                      )}
-                     <Text style={[styles.submitButtonText, { fontWeight: "bold" }]}>
+                     <Text
+                        style={[
+                           styles.submitButtonText,
+                           { fontWeight: "bold" },
+                        ]}
+                     >
                         {isSubmitting
                            ? "Submitting..."
                            : lastSubmittedReading ===
@@ -673,14 +688,16 @@ export default function DataReadingScreen() {
                      />
                   </View>
                   <View style={styles.batteryTextContainer}>
-                     <Text style={styles.batteryTitle}>
-                        Battery Level
-                     </Text>
-                     <Text style={[styles.batteryLevel, { color: colors.primary }]}>
+                     <Text style={styles.batteryTitle}>Battery Level</Text>
+                     <Text
+                        style={[styles.batteryLevel, { color: colors.primary }]}
+                     >
                         {batteryLevel}%
                      </Text>
                      {batteryLastUpdated && (
-                        <Text style={[styles.batteryLastUpdated, { marginTop: 2 }]}>
+                        <Text
+                           style={[styles.batteryLastUpdated, { marginTop: 2 }]}
+                        >
                            Updated:{" "}
                            {new Date(batteryLastUpdated).toLocaleTimeString()}
                         </Text>
@@ -717,7 +734,12 @@ export default function DataReadingScreen() {
                      color="white"
                      style={styles.iconMarginRight8}
                   />
-                  <Text style={[styles.primaryActionButtonText, { fontWeight: "bold" }]}>
+                  <Text
+                     style={[
+                        styles.primaryActionButtonText,
+                        { fontWeight: "bold" },
+                     ]}
+                  >
                      {measurementStatus === "measuring"
                         ? "Stop Measurement"
                         : "Start Measurement"}
@@ -768,9 +790,7 @@ export default function DataReadingScreen() {
                         ]}
                         onPress={clearMeasurementHistory}
                      >
-                        <Text style={styles.historyBadge}>
-                           Clear All
-                        </Text>
+                        <Text style={styles.historyBadge}>Clear All</Text>
                      </Pressable>
                   </View>
 
