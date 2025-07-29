@@ -42,6 +42,7 @@
       ],
       "expo-secure-store",
       "./plugins/withCustomGradleProperties",
+      "./plugins/withIOSConfiguration",
       [
         "react-native-ble-plx",
         {
