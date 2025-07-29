@@ -1,6 +1,12 @@
 import { useState } from "react";
-import { usePO3Measurement } from "./devices/usePO3Measurement";
-import { useHS2SMeasurement } from "./devices/useHS2SMeasurement";
+import {
+   usePO3Measurement,
+   UsePO3MeasurementReturn,
+} from "./devices/usePO3Measurement";
+import {
+   useHS2SMeasurement,
+   UseHS2SMeasurementReturn,
+} from "./devices/useHS2SMeasurement";
 
 export interface DeviceMeasurementData {
    // Common fields for all devices
@@ -74,77 +80,71 @@ export const useIHealthDeviceData = (): UseIHealthDeviceDataReturn => {
       null,
    );
 
+   const deviceRegistry: Record<
+      string,
+      UseHS2SMeasurementReturn | UsePO3MeasurementReturn
+   > = {
+      PO3: po3Data,
+      "HS2S Pro": hs2sData,
+   };
+
    // Generic state that routes to appropriate device-specific hook
    const getCurrentDeviceData = () => {
-      switch (currentDeviceType) {
-         case "PO3":
-            return {
-               measurementStatus: po3Data.measurementStatus,
-               currentMeasurement: po3Data.currentMeasurement,
-               measurementHistory: po3Data.measurementHistory,
-               batteryLevel: po3Data.batteryLevel,
-               batteryLastUpdated: po3Data.batteryLastUpdated,
-            };
-         case "HS2S Pro":
-            return {
-               measurementStatus: hs2sData.measurementStatus,
-               currentMeasurement: hs2sData.currentMeasurement,
-               measurementHistory: hs2sData.measurementHistory,
-               batteryLevel: hs2sData.batteryLevel,
-               batteryLastUpdated: hs2sData.batteryLastUpdated,
-            };
-         default:
-            return {
-               measurementStatus: "idle" as DeviceMeasurementStatus,
-               currentMeasurement: null,
-               measurementHistory: [],
-               batteryLevel: null,
-               batteryLastUpdated: null,
-            };
+      const device = currentDeviceType
+         ? deviceRegistry[currentDeviceType]
+         : null;
+
+      if (device) {
+         const {
+            measurementStatus,
+            currentMeasurement,
+            measurementHistory,
+            batteryLevel,
+            batteryLastUpdated,
+         } = device;
+
+         return {
+            measurementStatus,
+            currentMeasurement,
+            measurementHistory,
+            batteryLevel,
+            batteryLastUpdated,
+         };
       }
+
+      return {
+         measurementStatus: "idle" as DeviceMeasurementStatus,
+         currentMeasurement: null,
+         measurementHistory: [],
+         batteryLevel: null,
+         batteryLastUpdated: null,
+      };
    };
 
    const deviceData = getCurrentDeviceData();
-
-   // Device-specific hooks handle their own event listeners
-   // No need for generic event handling here
 
    const startMeasurement = (deviceMac: string, deviceType: string) => {
       console.log(
          `ROUTING: Starting measurement for ${deviceType} device: ${deviceMac}`,
       );
       setCurrentDeviceType(deviceType);
+      const device = deviceRegistry[deviceType];
 
-      switch (deviceType) {
-         case "PO3":
-            po3Data.startMeasurement(deviceMac);
-            break;
-         case "HS2S Pro":
-            hs2sData.startMeasurement(deviceMac);
-            break;
-         default:
-            console.error(
-               `ROUTING ERROR: Unsupported device type: ${deviceType}`,
-            );
-            break;
+      if (device) {
+         device.startMeasurement(deviceMac);
+      } else {
+         console.error(`ROUTING ERROR: Unsupported device type: ${deviceType}`);
       }
    };
 
    const stopMeasurement = (deviceType: string) => {
       console.log(`ROUTING: Stopping measurement for ${deviceType}`);
 
-      switch (deviceType) {
-         case "PO3":
-            po3Data.stopMeasurement();
-            break;
-         case "HS2S Pro":
-            hs2sData.stopMeasurement();
-            break;
-         default:
-            console.error(
-               `ROUTING ERROR: Unsupported device type: ${deviceType}`,
-            );
-            break;
+      const device = deviceRegistry[deviceType];
+      if (device) {
+         device.stopMeasurement();
+      } else {
+         console.error(`ROUTING ERROR: Unsupported device type: ${deviceType}`);
       }
    };
 
@@ -152,19 +152,12 @@ export const useIHealthDeviceData = (): UseIHealthDeviceDataReturn => {
       console.log(
          `ROUTING: Getting battery level for ${deviceType} device: ${deviceMac}`,
       );
+      const device = deviceRegistry[deviceType];
 
-      switch (deviceType) {
-         case "PO3":
-            po3Data.getBatteryLevel(deviceMac);
-            break;
-         case "HS2S Pro":
-            hs2sData.getBatteryLevel(deviceMac);
-            break;
-         default:
-            console.error(
-               `ROUTING ERROR: Unsupported device type: ${deviceType}`,
-            );
-            break;
+      if (device) {
+         device.getBatteryLevel(deviceMac);
+      } else {
+         console.error(`ROUTING ERROR: Unsupported device type: ${deviceType}`);
       }
    };
 
@@ -172,37 +165,28 @@ export const useIHealthDeviceData = (): UseIHealthDeviceDataReturn => {
       console.log(
          `ROUTING: Getting history data for ${deviceType} device: ${deviceMac}`,
       );
+      const device = deviceRegistry[deviceType];
 
-      switch (deviceType) {
-         case "PO3":
-            po3Data.getHistoryData(deviceMac);
-            break;
-         case "HS2S Pro":
-            hs2sData.getHistoryData(deviceMac);
-            break;
-         default:
-            console.error(
-               `ROUTING ERROR: Unsupported device type: ${deviceType}`,
-            );
-            break;
+      if (device) {
+         device.getHistoryData(deviceMac);
+      } else {
+         console.error(`ROUTING ERROR: Unsupported device type: ${deviceType}`);
       }
    };
 
    const clearMeasurementHistory = () => {
+      if (!currentDeviceType) return;
       console.log(
          `ROUTING: Clearing measurement history for ${currentDeviceType}`,
       );
+      const device = deviceRegistry[currentDeviceType];
 
-      switch (currentDeviceType) {
-         case "PO3":
-            po3Data.clearMeasurementHistory();
-            break;
-         case "HS2S Pro":
-            hs2sData.clearMeasurementHistory();
-            break;
-         default:
-            console.log("ROUTING: No device type selected, nothing to clear");
-            break;
+      if (device) {
+         device.clearMeasurementHistory();
+      } else {
+         console.error(
+            `ROUTING ERROR: Unsupported device type: ${currentDeviceType}`,
+         );
       }
    };
 

@@ -5,7 +5,7 @@ const SAVED_DEVICES_KEY = "savedBluetoothDevices";
 export interface SavedBluetoothDevice {
    mac: string;
    name: string;
-   type: string; // sdkDeviceType (e.g., "HS2S Pro")
+   type: string;
 }
 
 export const saveDevice = async (

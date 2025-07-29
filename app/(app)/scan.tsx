@@ -17,7 +17,7 @@ import {
    getSavedDevices,
    removeDevice,
    SavedBluetoothDevice,
-} from "@/utils/BluetoothStorage";
+} from "@/utils/bluetooth-storage";
 
 export default function ScanScreen() {
    const router = useRouter();
