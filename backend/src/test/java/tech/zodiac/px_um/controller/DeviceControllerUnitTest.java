@@ -91,14 +91,14 @@ public class DeviceControllerUnitTest {
         updatedDevice.setBrand("Updated Brand");
         updatedDevice.setImageUrl("http://example.com/updated.jpg");
 
-        when(deviceService.updatDevice(updateDeviceDto, 1)).thenReturn(updatedDevice);
+        when(deviceService.updateDevice(updateDeviceDto, 1)).thenReturn(updatedDevice);
 
         ResponseEntity<Device> response = deviceController.updateDevice(updateDeviceDto, 1);
 
         assertNotNull(response);
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertEquals(updatedDevice, response.getBody());
-        verify(deviceService, times(1)).updatDevice(updateDeviceDto, 1);
+        verify(deviceService, times(1)).updateDevice(updateDeviceDto, 1);
     }
 
     @Test

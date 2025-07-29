@@ -56,7 +56,6 @@ public class ReadingController {
         User user = userService.getUserById(userId);
 
         Reading newReading = readingService.create(user, reading);
-
         readingLoggingService.logReadingCreation(user, newReading);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(newReading);
