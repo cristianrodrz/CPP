@@ -54,9 +54,19 @@ export const getDataReadingColors = (theme: "light" | "dark") => ({
    heartRateCard: theme === "light" ? "#DBEAFE" : "#1E3A8A",
    pulseRateCard: theme === "light" ? "#D1F2EB" : "#0D4F3C",
    piCard: theme === "light" ? "#FEF0E6" : "#8B4513",
+   // Scale measurement card colors
+   weightCard: theme === "light" ? "#E0F2FE" : "#164E63",
+   bmiCard: theme === "light" ? "#F0FDF4" : "#14532D",
+   bodyFatCard: theme === "light" ? "#FEF3C7" : "#92400E",
+   muscleCard: theme === "light" ? "#F3E8FF" : "#6B21A8",
    // Text colors for measurement cards - harmonized
    spo2Text: theme === "light" ? "#1E40AF" : "#93C5FD",
    heartRateText: theme === "light" ? "#1E40AF" : "#93C5FD",
    pulseRateText: theme === "light" ? "#0F5132" : "#7DD3C0",
    piText: theme === "light" ? "#B45309" : "#F4A460",
+   // Scale text colors
+   weightText: theme === "light" ? "#0C4A6E" : "#7DD3FC",
+   bmiText: theme === "light" ? "#15803D" : "#86EFAC",
+   bodyFatText: theme === "light" ? "#A16207" : "#FCD34D",
+   muscleText: theme === "light" ? "#7C3AED" : "#C4B5FD",
 });

@@ -156,9 +156,11 @@ export default function DataReadingScreen() {
    ]);
 
    const getMeasurementStatusText = () => {
+      const deviceName = isScaleDevice() ? "Scale" : "Pulse Oximeter";
+
       switch (measurementStatus) {
          case "measuring":
-            return "Measuring...";
+            return isScaleDevice() ? "Step on scale..." : "Measuring...";
          case "completed":
             return "Measurement Complete";
          case "failed":
@@ -166,11 +168,20 @@ export default function DataReadingScreen() {
          case "timeout":
             return "Measurement Timeout";
          default:
-            return "Ready to Measure";
+            return `Ready to Measure with ${deviceName}`;
       }
    };
 
-   // Data parsing function for pulse oximeter readings
+   // Device type detection helper
+   const isScaleDevice = () => {
+      return deviceType === "HS2S Pro" || deviceConfig?.category === "scale";
+   };
+
+   const isPulseOximeterDevice = () => {
+      return deviceType === "PO3" || deviceConfig?.category === "pulse-oximeter";
+   };
+
+   // Data parsing function for device readings
    const parseDeviceDataForAPI = () => {
       if (!currentMeasurement) {
          return null;
@@ -187,14 +198,25 @@ export default function DataReadingScreen() {
          };
       }
 
-      // For scale (HS2S) data - future enhancement
+      // For scale (HS2S) data
       if (currentMeasurement.weight !== undefined) {
-         return {
+         const scaleData: any = {
             weight: currentMeasurement.weight,
-            // unit: currentMeasurement.unit || "kg",
-            // bmi: currentMeasurement.bmi,
+            unit: (currentMeasurement as any).unit || "kg",
             timestamp: new Date().toISOString(),
          };
+
+         // Add optional body composition data if available
+         if (currentMeasurement.bmi) scaleData.bmi = currentMeasurement.bmi;
+         if (currentMeasurement.bodyFat) scaleData.bodyFat = currentMeasurement.bodyFat;
+         if (currentMeasurement.muscle) scaleData.muscle = currentMeasurement.muscle;
+         if (currentMeasurement.water) scaleData.water = currentMeasurement.water;
+         if (currentMeasurement.bone) scaleData.bone = currentMeasurement.bone;
+         if ((currentMeasurement as any).visceralFat) scaleData.visceralFat = (currentMeasurement as any).visceralFat;
+         if ((currentMeasurement as any).protein) scaleData.protein = (currentMeasurement as any).protein;
+         if ((currentMeasurement as any).physicalAge) scaleData.physicalAge = (currentMeasurement as any).physicalAge;
+
+         return scaleData;
       }
 
       return null;
@@ -331,9 +353,11 @@ export default function DataReadingScreen() {
                   />
                </Pressable>
                <Text style={styles.headerTitle}>
-                  {deviceConfig?.name || "Pulse Oximeter"} Air Monitor
+                  {deviceConfig?.name || (isScaleDevice() ? "Smart Scale" : "Pulse Oximeter")} {isScaleDevice() ? "Monitor" : "Air Monitor"}
                </Text>
-               <Text style={styles.headerIcon}>🫁</Text>
+               <Text style={styles.headerIcon}>
+                  {deviceConfig?.icon || (isScaleDevice() ? "⚖️" : "🫁")}
+               </Text>
             </View>
          </View>
 
@@ -346,7 +370,7 @@ export default function DataReadingScreen() {
                <View style={styles.deviceStatusTextContainer}>
                   <Text style={styles.deviceStatusTitle}>Device Connected</Text>
                   <Text style={styles.deviceStatusSubtitle}>
-                     • {connectedDevice?.mac?.slice(-6) || "7C23FF"}
+                     {connectedDevice?.mac}
                   </Text>
                </View>
             </View>
@@ -390,147 +414,299 @@ export default function DataReadingScreen() {
                {/* Embedded Measurement Cards */}
                {currentMeasurement && measurementStatus === "completed" && (
                   <View style={styles.measurementCardsContainer}>
-                     {/* First Row: SpO2 and Heart Rate */}
-                     <View style={styles.measurementRow}>
-                        <View style={styles.measurementCardWrapper}>
-                           <View
-                              style={[
-                                 styles.measurementCard,
-                                 { backgroundColor: colors.spo2Card },
-                              ]}
-                           >
-                              <Text
-                                 style={[
-                                    styles.measurementCardLabel,
-                                    { color: colors.spo2Text },
-                                 ]}
-                              >
-                                 SpO2
-                              </Text>
-                              <Text
-                                 style={[
-                                    styles.measurementCardValue,
-                                    { color: colors.spo2Text },
-                                 ]}
-                              >
-                                 {currentMeasurement.spo2}%
-                              </Text>
-                              <Text
-                                 style={[
-                                    styles.measurementCardUnitHidden,
-                                    { color: colors.spo2Text },
-                                 ]}
-                              >
-                                 {" "}
-                              </Text>
+                     {/* Pulse Oximeter Cards */}
+                     {isPulseOximeterDevice() && (
+                        <>
+                           {/* First Row: SpO2 and Heart Rate */}
+                           <View style={styles.measurementRow}>
+                              <View style={styles.measurementCardWrapper}>
+                                 <View
+                                    style={[
+                                       styles.measurementCard,
+                                       { backgroundColor: colors.spo2Card },
+                                    ]}
+                                 >
+                                    <Text
+                                       style={[
+                                          styles.measurementCardLabel,
+                                          { color: colors.spo2Text },
+                                       ]}
+                                    >
+                                       SpO2
+                                    </Text>
+                                    <Text
+                                       style={[
+                                          styles.measurementCardValue,
+                                          { color: colors.spo2Text },
+                                       ]}
+                                    >
+                                       {currentMeasurement.spo2}%
+                                    </Text>
+                                    <Text
+                                       style={[
+                                          styles.measurementCardUnitHidden,
+                                          { color: colors.spo2Text },
+                                       ]}
+                                    >
+                                       {" "}
+                                    </Text>
+                                 </View>
+                              </View>
+                              <View style={styles.measurementCardWrapper}>
+                                 <View
+                                    style={[
+                                       styles.measurementCard,
+                                       { backgroundColor: colors.heartRateCard },
+                                    ]}
+                                 >
+                                    <Text
+                                       style={[
+                                          styles.measurementCardLabel,
+                                          { color: colors.heartRateText },
+                                       ]}
+                                    >
+                                       Heart Rate
+                                    </Text>
+                                    <Text
+                                       style={[
+                                          styles.measurementCardValueCentered,
+                                          { color: colors.heartRateText },
+                                       ]}
+                                    >
+                                       {currentMeasurement.heartRate}
+                                    </Text>
+                                    <Text
+                                       style={[
+                                          styles.measurementCardUnit,
+                                          { color: colors.heartRateText },
+                                       ]}
+                                    >
+                                       BPM
+                                    </Text>
+                                 </View>
+                              </View>
                            </View>
-                        </View>
-                        <View style={styles.measurementCardWrapper}>
-                           <View
-                              style={[
-                                 styles.measurementCard,
-                                 { backgroundColor: colors.heartRateCard },
-                              ]}
-                           >
-                              <Text
-                                 style={[
-                                    styles.measurementCardLabel,
-                                    { color: colors.heartRateText },
-                                 ]}
-                              >
-                                 Heart Rate
-                              </Text>
-                              <Text
-                                 style={[
-                                    styles.measurementCardValueCentered,
-                                    { color: colors.heartRateText },
-                                 ]}
-                              >
-                                 {currentMeasurement.heartRate}
-                              </Text>
-                              <Text
-                                 style={[
-                                    styles.measurementCardUnit,
-                                    { color: colors.heartRateText },
-                                 ]}
-                              >
-                                 BPM
-                              </Text>
-                           </View>
-                        </View>
-                     </View>
 
-                     {/* Second Row: Pulse Rate and PI */}
-                     <View style={styles.measurementRowSecond}>
-                        <View style={styles.measurementCardWrapper}>
-                           <View
-                              style={[
-                                 styles.measurementCard,
-                                 { backgroundColor: colors.pulseRateCard },
-                              ]}
-                           >
-                              <Text
-                                 style={[
-                                    styles.measurementCardLabel,
-                                    { color: colors.pulseRateText },
-                                 ]}
-                              >
-                                 Pulse Rate
-                              </Text>
-                              <Text
-                                 style={[
-                                    styles.measurementCardValueCentered,
-                                    { color: colors.pulseRateText },
-                                 ]}
-                              >
-                                 {currentMeasurement.pulseRate}
-                              </Text>
-                              <Text
-                                 style={[
-                                    styles.measurementCardUnit,
-                                    { color: colors.pulseRateText },
-                                 ]}
-                              >
-                                 BPM
-                              </Text>
+                           {/* Second Row: Pulse Rate and PI */}
+                           <View style={styles.measurementRowSecond}>
+                              <View style={styles.measurementCardWrapper}>
+                                 <View
+                                    style={[
+                                       styles.measurementCard,
+                                       { backgroundColor: colors.pulseRateCard },
+                                    ]}
+                                 >
+                                    <Text
+                                       style={[
+                                          styles.measurementCardLabel,
+                                          { color: colors.pulseRateText },
+                                       ]}
+                                    >
+                                       Pulse Rate
+                                    </Text>
+                                    <Text
+                                       style={[
+                                          styles.measurementCardValueCentered,
+                                          { color: colors.pulseRateText },
+                                       ]}
+                                    >
+                                       {currentMeasurement.pulseRate}
+                                    </Text>
+                                    <Text
+                                       style={[
+                                          styles.measurementCardUnit,
+                                          { color: colors.pulseRateText },
+                                       ]}
+                                    >
+                                       BPM
+                                    </Text>
+                                 </View>
+                              </View>
+                              <View style={styles.measurementCardWrapper}>
+                                 <View
+                                    style={[
+                                       styles.measurementCard,
+                                       { backgroundColor: colors.piCard },
+                                    ]}
+                                 >
+                                    <Text
+                                       style={[
+                                          styles.measurementCardLabel,
+                                          { color: colors.piText },
+                                       ]}
+                                    >
+                                       PI
+                                    </Text>
+                                    <Text
+                                       style={[
+                                          styles.measurementCardValue,
+                                          { color: colors.piText },
+                                       ]}
+                                    >
+                                       {parseFloat(
+                                          (currentMeasurement.pi || 0).toString(),
+                                       ).toFixed(2)}
+                                    </Text>
+                                    <Text
+                                       style={[
+                                          styles.measurementCardUnitHidden,
+                                          { color: colors.piText },
+                                       ]}
+                                    >
+                                       {" "}
+                                    </Text>
+                                 </View>
+                              </View>
                            </View>
-                        </View>
-                        <View style={styles.measurementCardWrapper}>
-                           <View
-                              style={[
-                                 styles.measurementCard,
-                                 { backgroundColor: colors.piCard },
-                              ]}
-                           >
-                              <Text
-                                 style={[
-                                    styles.measurementCardLabel,
-                                    { color: colors.piText },
-                                 ]}
-                              >
-                                 PI
-                              </Text>
-                              <Text
-                                 style={[
-                                    styles.measurementCardValue,
-                                    { color: colors.piText },
-                                 ]}
-                              >
-                                 {parseFloat(
-                                    (currentMeasurement.pi || 0).toString(),
-                                 ).toFixed(2)}
-                              </Text>
-                              <Text
-                                 style={[
-                                    styles.measurementCardUnitHidden,
-                                    { color: colors.piText },
-                                 ]}
-                              >
-                                 {" "}
-                              </Text>
+                        </>
+                     )}
+
+                     {/* Scale Device Cards */}
+                     {isScaleDevice() && (
+                        <>
+                           {/* First Row: Weight and BMI */}
+                           <View style={styles.measurementRow}>
+                              <View style={styles.measurementCardWrapper}>
+                                 <View
+                                    style={[
+                                       styles.measurementCard,
+                                       { backgroundColor: colors.weightCard },
+                                    ]}
+                                 >
+                                    <Text
+                                       style={[
+                                          styles.measurementCardLabel,
+                                          { color: colors.weightText },
+                                       ]}
+                                    >
+                                       Weight
+                                    </Text>
+                                    <Text
+                                       style={[
+                                          styles.measurementCardValue,
+                                          { color: colors.weightText },
+                                       ]}
+                                    >
+                                       {currentMeasurement.weight?.toFixed(1)}
+                                    </Text>
+                                    <Text
+                                       style={[
+                                          styles.measurementCardUnit,
+                                          { color: colors.weightText },
+                                       ]}
+                                    >
+                                       {(currentMeasurement as any).unit || "kg"}
+                                    </Text>
+                                 </View>
+                              </View>
+                              <View style={styles.measurementCardWrapper}>
+                                 <View
+                                    style={[
+                                       styles.measurementCard,
+                                       { backgroundColor: colors.bmiCard },
+                                    ]}
+                                 >
+                                    <Text
+                                       style={[
+                                          styles.measurementCardLabel,
+                                          { color: colors.bmiText },
+                                       ]}
+                                    >
+                                       BMI
+                                    </Text>
+                                    <Text
+                                       style={[
+                                          styles.measurementCardValueCentered,
+                                          { color: colors.bmiText },
+                                       ]}
+                                    >
+                                       {currentMeasurement.bmi?.toFixed(1) || "--"}
+                                    </Text>
+                                    <Text
+                                       style={[
+                                          styles.measurementCardUnitHidden,
+                                          { color: colors.bmiText },
+                                       ]}
+                                    >
+                                       {" "}
+                                    </Text>
+                                 </View>
+                              </View>
                            </View>
-                        </View>
-                     </View>
+
+                           {/* Second Row: Body Fat and Muscle (if available) */}
+                           {(currentMeasurement.bodyFat || currentMeasurement.muscle) && (
+                              <View style={styles.measurementRowSecond}>
+                                 <View style={styles.measurementCardWrapper}>
+                                    <View
+                                       style={[
+                                          styles.measurementCard,
+                                          { backgroundColor: colors.bodyFatCard },
+                                       ]}
+                                    >
+                                       <Text
+                                          style={[
+                                             styles.measurementCardLabel,
+                                             { color: colors.bodyFatText },
+                                          ]}
+                                       >
+                                          Body Fat
+                                       </Text>
+                                       <Text
+                                          style={[
+                                             styles.measurementCardValueCentered,
+                                             { color: colors.bodyFatText },
+                                          ]}
+                                       >
+                                          {currentMeasurement.bodyFat?.toFixed(1) || "--"}
+                                       </Text>
+                                       <Text
+                                          style={[
+                                             styles.measurementCardUnit,
+                                             { color: colors.bodyFatText },
+                                          ]}
+                                       >
+                                          %
+                                       </Text>
+                                    </View>
+                                 </View>
+                                 <View style={styles.measurementCardWrapper}>
+                                    <View
+                                       style={[
+                                          styles.measurementCard,
+                                          { backgroundColor: colors.muscleCard },
+                                       ]}
+                                    >
+                                       <Text
+                                          style={[
+                                             styles.measurementCardLabel,
+                                             { color: colors.muscleText },
+                                          ]}
+                                       >
+                                          Muscle
+                                       </Text>
+                                       <Text
+                                          style={[
+                                             styles.measurementCardValueCentered,
+                                             { color: colors.muscleText },
+                                          ]}
+                                       >
+                                          {currentMeasurement.muscle?.toFixed(1) || "--"}
+                                       </Text>
+                                       <Text
+                                          style={[
+                                             styles.measurementCardUnit,
+                                             { color: colors.muscleText },
+                                          ]}
+                                       >
+                                          %
+                                       </Text>
+                                    </View>
+                                 </View>
+                              </View>
+                           )}
+                        </>
+                     )}
                   </View>
                )}
             </View>
@@ -812,17 +988,41 @@ export default function DataReadingScreen() {
                               { alignItems: "flex-start" },
                            ]}
                         >
-                           <Text style={styles.historyItemValueText}>
-                              SpO2: {measurement.spo2}%
-                           </Text>
-                           <Text
-                              style={[
-                                 styles.historyItemValueText,
-                                 { color: colors.secondary },
-                              ]}
-                           >
-                              HR: {measurement.heartRate} BPM
-                           </Text>
+                           {/* Pulse Oximeter History */}
+                           {measurement.spo2 !== undefined && (
+                              <>
+                                 <Text style={styles.historyItemValueText}>
+                                    SpO2: {measurement.spo2}%
+                                 </Text>
+                                 <Text
+                                    style={[
+                                       styles.historyItemValueText,
+                                       { color: colors.secondary },
+                                    ]}
+                                 >
+                                    HR: {measurement.heartRate} BPM
+                                 </Text>
+                              </>
+                           )}
+
+                           {/* Scale History */}
+                           {measurement.weight !== undefined && (
+                              <>
+                                 <Text style={styles.historyItemValueText}>
+                                    Weight: {measurement.weight?.toFixed(1)} {(measurement as any).unit || "kg"}
+                                 </Text>
+                                 {measurement.bmi && (
+                                    <Text
+                                       style={[
+                                          styles.historyItemValueText,
+                                          { color: colors.secondary },
+                                       ]}
+                                    >
+                                       BMI: {measurement.bmi.toFixed(1)}
+                                    </Text>
+                                 )}
+                              </>
+                           )}
                         </View>
                         <Text style={styles.historyItemTimestampText}>
                            📅 {new Date(measurement.timestamp).toLocaleString()}
