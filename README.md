@@ -52,9 +52,10 @@ A parent hook is used to encapsulate all of the other hooks. This makes for a mu
 From the implementation detail discussed earlier, we understand that pairing a device requires five major steps. In order to incorporate devices from other brands, each step must be extended to support the new brand. Care has been taken to keep the extension process simple and minimal.
 
 1. Create a new device type by adding a new entry to `SUPPORTED_DEVICE_TYPES`. You can find this list in `constants/deviceTypes.ts`. Make a note of the `sdkDeviceType` property which will be key in identifying your device in later steps. By introducing your device here, the user will be able to see it in their list of scannable devices.
-2. Add the appropriate listeners for your new device in `hooks/iHealthConnect.ts`.
-3. Create methods for calling all device-level functions related to measurements, batteries, etc. under `hooks/devices/`. These hooks should have the same external interface as the other hooks already present but will differ in implementation when it comes to calling your new device's native methods.
-4. Add your device to `deviceRegistry` in `hooks/useIHealthDeviceData.ts`. The key should be exactly the same as `sdkDeviceType` from step 1. The value should be the device-specific hook that you created in step 3.
+2. Add the appropriate listeners and method calls related to scanning for your new device in `hooks/iHealthScan.ts`.
+3. Add the appropriate listeners for your new device in `hooks/iHealthConnect.ts`.
+4. Create methods for calling all device-level functions related to measurements, batteries, etc. under `hooks/devices/`. These hooks should have the same external interface as the other hooks already present but will differ in implementation when it comes to calling your new device's native methods.
+5. Add your device to `deviceRegistry` in `hooks/useIHealthDeviceData.ts`. The key should be exactly the same as `sdkDeviceType` from step 1. The value should be the device-specific hook that you created in step 3.
 
 Depending on the new SDK being used, you may or may not need to perform authentication. Should it be necessary, authentication can be done side-by-side along with iHealth in the `useEffect` hook present in `hooks/useIHealth.ts`.
 
