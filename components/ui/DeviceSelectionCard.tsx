@@ -65,7 +65,7 @@ export const DeviceSelectionCard: React.FC<DeviceSelectionCardProps> = ({
                   <Text
                      style={[
                         styles.categoryBadge,
-                        { backgroundColor: deviceConfig.color },
+                        { backgroundColor: "#0a7ea4" },
                      ]}
                   >
                      {deviceConfig.category.replace("-", " ").toUpperCase()}
