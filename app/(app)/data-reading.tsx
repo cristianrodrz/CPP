@@ -178,7 +178,9 @@ export default function DataReadingScreen() {
    };
 
    const isPulseOximeterDevice = () => {
-      return deviceType === "PO3" || deviceConfig?.category === "pulse-oximeter";
+      return (
+         deviceType === "PO3" || deviceConfig?.category === "pulse-oximeter"
+      );
    };
 
    // Data parsing function for device readings
@@ -208,13 +210,19 @@ export default function DataReadingScreen() {
 
          // Add optional body composition data if available
          if (currentMeasurement.bmi) scaleData.bmi = currentMeasurement.bmi;
-         if (currentMeasurement.bodyFat) scaleData.bodyFat = currentMeasurement.bodyFat;
-         if (currentMeasurement.muscle) scaleData.muscle = currentMeasurement.muscle;
-         if (currentMeasurement.water) scaleData.water = currentMeasurement.water;
+         if (currentMeasurement.bodyFat)
+            scaleData.bodyFat = currentMeasurement.bodyFat;
+         if (currentMeasurement.muscle)
+            scaleData.muscle = currentMeasurement.muscle;
+         if (currentMeasurement.water)
+            scaleData.water = currentMeasurement.water;
          if (currentMeasurement.bone) scaleData.bone = currentMeasurement.bone;
-         if ((currentMeasurement as any).visceralFat) scaleData.visceralFat = (currentMeasurement as any).visceralFat;
-         if ((currentMeasurement as any).protein) scaleData.protein = (currentMeasurement as any).protein;
-         if ((currentMeasurement as any).physicalAge) scaleData.physicalAge = (currentMeasurement as any).physicalAge;
+         if ((currentMeasurement as any).visceralFat)
+            scaleData.visceralFat = (currentMeasurement as any).visceralFat;
+         if ((currentMeasurement as any).protein)
+            scaleData.protein = (currentMeasurement as any).protein;
+         if ((currentMeasurement as any).physicalAge)
+            scaleData.physicalAge = (currentMeasurement as any).physicalAge;
 
          return scaleData;
       }
@@ -353,7 +361,9 @@ export default function DataReadingScreen() {
                   />
                </Pressable>
                <Text style={styles.headerTitle}>
-                  {deviceConfig?.name || (isScaleDevice() ? "Smart Scale" : "Pulse Oximeter")} {isScaleDevice() ? "Monitor" : "Air Monitor"}
+                  {deviceConfig?.name ||
+                     (isScaleDevice() ? "Smart Scale" : "Pulse Oximeter")}{" "}
+                  {isScaleDevice() ? "Monitor" : "Air Monitor"}
                </Text>
                <Text style={styles.headerIcon}>
                   {deviceConfig?.icon || (isScaleDevice() ? "⚖️" : "🫁")}
@@ -456,7 +466,9 @@ export default function DataReadingScreen() {
                                  <View
                                     style={[
                                        styles.measurementCard,
-                                       { backgroundColor: colors.heartRateCard },
+                                       {
+                                          backgroundColor: colors.heartRateCard,
+                                       },
                                     ]}
                                  >
                                     <Text
@@ -493,7 +505,9 @@ export default function DataReadingScreen() {
                                  <View
                                     style={[
                                        styles.measurementCard,
-                                       { backgroundColor: colors.pulseRateCard },
+                                       {
+                                          backgroundColor: colors.pulseRateCard,
+                                       },
                                     ]}
                                  >
                                     <Text
@@ -544,7 +558,9 @@ export default function DataReadingScreen() {
                                        ]}
                                     >
                                        {parseFloat(
-                                          (currentMeasurement.pi || 0).toString(),
+                                          (
+                                             currentMeasurement.pi || 0
+                                          ).toString(),
                                        ).toFixed(2)}
                                     </Text>
                                     <Text
@@ -563,149 +579,41 @@ export default function DataReadingScreen() {
 
                      {/* Scale Device Cards */}
                      {isScaleDevice() && (
-                        <>
-                           {/* First Row: Weight and BMI */}
-                           <View style={styles.measurementRow}>
-                              <View style={styles.measurementCardWrapper}>
-                                 <View
+                        <View style={styles.measurementRow}>
+                           <View style={styles.measurementCardWrapper}>
+                              <View
+                                 style={[
+                                    styles.measurementCard,
+                                    { backgroundColor: colors.weightCard },
+                                 ]}
+                              >
+                                 <Text
                                     style={[
-                                       styles.measurementCard,
-                                       { backgroundColor: colors.weightCard },
+                                       styles.measurementCardLabel,
+                                       { color: colors.weightText },
                                     ]}
                                  >
-                                    <Text
-                                       style={[
-                                          styles.measurementCardLabel,
-                                          { color: colors.weightText },
-                                       ]}
-                                    >
-                                       Weight
-                                    </Text>
-                                    <Text
-                                       style={[
-                                          styles.measurementCardValue,
-                                          { color: colors.weightText },
-                                       ]}
-                                    >
-                                       {currentMeasurement.weight?.toFixed(1)}
-                                    </Text>
-                                    <Text
-                                       style={[
-                                          styles.measurementCardUnit,
-                                          { color: colors.weightText },
-                                       ]}
-                                    >
-                                       {(currentMeasurement as any).unit || "kg"}
-                                    </Text>
-                                 </View>
-                              </View>
-                              <View style={styles.measurementCardWrapper}>
-                                 <View
+                                    Weight
+                                 </Text>
+                                 <Text
                                     style={[
-                                       styles.measurementCard,
-                                       { backgroundColor: colors.bmiCard },
+                                       styles.measurementCardValue,
+                                       { color: colors.weightText },
                                     ]}
                                  >
-                                    <Text
-                                       style={[
-                                          styles.measurementCardLabel,
-                                          { color: colors.bmiText },
-                                       ]}
-                                    >
-                                       BMI
-                                    </Text>
-                                    <Text
-                                       style={[
-                                          styles.measurementCardValueCentered,
-                                          { color: colors.bmiText },
-                                       ]}
-                                    >
-                                       {currentMeasurement.bmi?.toFixed(1) || "--"}
-                                    </Text>
-                                    <Text
-                                       style={[
-                                          styles.measurementCardUnitHidden,
-                                          { color: colors.bmiText },
-                                       ]}
-                                    >
-                                       {" "}
-                                    </Text>
-                                 </View>
+                                    {currentMeasurement.weight?.toFixed(1)}
+                                 </Text>
+                                 <Text
+                                    style={[
+                                       styles.measurementCardUnit,
+                                       { color: colors.weightText },
+                                    ]}
+                                 >
+                                    {(currentMeasurement as any).unit || "kg"}
+                                 </Text>
                               </View>
                            </View>
-
-                           {/* Second Row: Body Fat and Muscle (if available) */}
-                           {(currentMeasurement.bodyFat || currentMeasurement.muscle) && (
-                              <View style={styles.measurementRowSecond}>
-                                 <View style={styles.measurementCardWrapper}>
-                                    <View
-                                       style={[
-                                          styles.measurementCard,
-                                          { backgroundColor: colors.bodyFatCard },
-                                       ]}
-                                    >
-                                       <Text
-                                          style={[
-                                             styles.measurementCardLabel,
-                                             { color: colors.bodyFatText },
-                                          ]}
-                                       >
-                                          Body Fat
-                                       </Text>
-                                       <Text
-                                          style={[
-                                             styles.measurementCardValueCentered,
-                                             { color: colors.bodyFatText },
-                                          ]}
-                                       >
-                                          {currentMeasurement.bodyFat?.toFixed(1) || "--"}
-                                       </Text>
-                                       <Text
-                                          style={[
-                                             styles.measurementCardUnit,
-                                             { color: colors.bodyFatText },
-                                          ]}
-                                       >
-                                          %
-                                       </Text>
-                                    </View>
-                                 </View>
-                                 <View style={styles.measurementCardWrapper}>
-                                    <View
-                                       style={[
-                                          styles.measurementCard,
-                                          { backgroundColor: colors.muscleCard },
-                                       ]}
-                                    >
-                                       <Text
-                                          style={[
-                                             styles.measurementCardLabel,
-                                             { color: colors.muscleText },
-                                          ]}
-                                       >
-                                          Muscle
-                                       </Text>
-                                       <Text
-                                          style={[
-                                             styles.measurementCardValueCentered,
-                                             { color: colors.muscleText },
-                                          ]}
-                                       >
-                                          {currentMeasurement.muscle?.toFixed(1) || "--"}
-                                       </Text>
-                                       <Text
-                                          style={[
-                                             styles.measurementCardUnit,
-                                             { color: colors.muscleText },
-                                          ]}
-                                       >
-                                          %
-                                       </Text>
-                                    </View>
-                                 </View>
-                              </View>
-                           )}
-                        </>
+                        </View>
                      )}
                   </View>
                )}
@@ -1009,7 +917,8 @@ export default function DataReadingScreen() {
                            {measurement.weight !== undefined && (
                               <>
                                  <Text style={styles.historyItemValueText}>
-                                    Weight: {measurement.weight?.toFixed(1)} {(measurement as any).unit || "kg"}
+                                    Weight: {measurement.weight?.toFixed(1)}{" "}
+                                    {(measurement as any).unit || "kg"}
                                  </Text>
                                  {measurement.bmi && (
                                     <Text
