@@ -522,7 +522,7 @@ export const getDataReadingStyles = (colors: any) => {
          marginBottom: 20,
       },
       dataSubmissionIcon: {
-         backgroundColor: colors.primary,
+         backgroundColor: "#0a7ea4",
          borderRadius: 20,
          width: 40,
          height: 40,
@@ -774,7 +774,7 @@ export const getDataReadingStyles = (colors: any) => {
 
       // Submit Button Styles
       submitButtonContainer: {
-         backgroundColor: colors.primary,
+         // backgroundColor: colors.primary,
          borderRadius: 16,
          padding: 18,
          marginBottom: 12,

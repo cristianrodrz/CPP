@@ -37,7 +37,7 @@ export const Colors = {
 
 // Theme-aware color palette function for data reading screen
 export const getDataReadingColors = (theme: "light" | "dark") => ({
-   primary: "#4F46E5",
+   primary: "#0a7ea4",
    primaryLight: "#818CF8",
    secondary: "#06B6D4",
    success: "#10B981",

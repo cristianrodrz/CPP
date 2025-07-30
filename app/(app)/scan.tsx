@@ -223,7 +223,7 @@ export default function ScanScreen() {
                                     marginBottom: 8,
                                     paddingHorizontal: 12,
                                     paddingVertical: 6,
-                                    backgroundColor: "#FF6B6B",
+                                    backgroundColor: "#0a7ea4",
                                     borderRadius: 8,
                                  }}
                               >

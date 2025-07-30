@@ -608,6 +608,7 @@ export default function DataReadingScreen() {
                            ? styles.submitButtonContainerSuccess
                            : null,
                         {
+                           backgroundColor: pressed ? "#0c90ba" : "#0a7ea4",
                            shadowOffset: { width: 0, height: 4 },
                            shadowOpacity: 0.2,
                            elevation: 5,
@@ -715,8 +716,8 @@ export default function DataReadingScreen() {
                      {
                         backgroundColor:
                            measurementStatus === "measuring"
-                              ? colors.error
-                              : colors.primary,
+                              ? "#d9534f"
+                              : "#0a7ea4",
                         padding: 18,
                         opacity: pressed ? 0.8 : !connectedDevice ? 0.5 : 1,
                      },
