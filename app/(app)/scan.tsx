@@ -178,7 +178,7 @@ export default function ScanScreen() {
                contentContainerStyle={{ flexGrow: 1 }}
                showsVerticalScrollIndicator={false}
             >
-               {/* 🔒 Saved Devices */}
+               {/* Saved Devices */}
                {savedDevices.length > 0 && (
                   <View style={{ paddingHorizontal: 20, paddingTop: 20 }}>
                      <ThemedText

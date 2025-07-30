@@ -16,11 +16,47 @@ There are some note-worthy facts to keep in mind which can be helpful when worki
 
 ## Features
 
+Here are some of the key features of the application.
+
 - React Native with Expo framework
 - Navigation using Expo Router with file-based routing
 - Cross-platform support (iOS and Android)
 - Theming capabilities with light/dark mode support
 - UI components optimized for healthcare data display
+- Exclusive support for iHealth devices
+- Ability to extend support measuring devices of other brands
+
+## Device Pairing
+
+### Process
+
+A key feature of the application is its ability to pair with healthcare measurement devices, particularly those manufactured by iHeatlh. The code base contains a number of hooks each responsible for a different set of steps necessary for connecting to a device.
+
+The flow for connecting to a device will usually follow the steps below.
+
+1. The user selects the type of device to connect to. This is a mandatory step for iHealth devices because the SDK can only scan for a device that the user has explicitly requested for.
+2. Before scanning for devices, the user will be asked to grant any required permissions.
+3. If all permissions are granted, the application will scan for the requested device type and return a list of nearby devices, should it find any.
+4. The user can then choose to connect to a device.
+5. A prompt to remember the device will be displayed. This is just a matter of convenience which saves the user the trouble of manually scanning for the same device again.
+6. The application will attempt to establish a connection with the device.
+
+### Implementation Detail
+
+The device-pairing flow is managed by a number of hooks, each responsible for a certain part of the flow. The flow can be broken down into the following steps: authentication, scan, connection, measurement and disconnection. While it may appear that the hooks have been written with only iHealth in mind, the reality is that by virute of the flow's modular implementation, it is easily possible to extend each hook to make it compatible for not only future iHealth devices but also devices of other brands too.
+
+A parent hook is used to encapsulate all of the other hooks. This makes for a much cleaner interface since UI components will only have to import the parent hook. The parent hook exposes the methods of all of the other hooks and is solely responsible for handing the state of all hooks simultaneously.
+
+### Adding devices
+
+From the implementation detail discussed earlier, we understand that pairing a device requires five major steps. In order to incorporate devices from other brands, each step must be extended to support the new brand. Care has been taken to keep the extension process simple and minimal.
+
+1. Create a new device type by adding a new entry to `SUPPORTED_DEVICE_TYPES`. You can find this list in `constants/deviceTypes.ts`. Make a note of the `sdkDeviceType` property which will be key in identifying your device in later steps. By introducing your device here, the user will be able to see it in their list of scannable devices.
+2. Add the appropriate listeners for your new device in `hooks/iHealthConnect.ts`.
+3. Create methods for calling all device-level functions related to measurements, batteries, etc. under `hooks/devices/`. These hooks should have the same external interface as the other hooks already present but will differ in implementation when it comes to calling your new device's native methods.
+4. Add your device to `deviceRegistry` in `hooks/useIHealthDeviceData.ts`. The key should be exactly the same as `sdkDeviceType` from step 1. The value should be the device-specific hook that you created in step 3.
+
+Depending on the new SDK being used, you may or may not need to perform authentication. Should it be necessary, authentication can be done side-by-side along with iHealth in the `useEffect` hook present in `hooks/useIHealth.ts`.
 
 ## Development Setup
 
