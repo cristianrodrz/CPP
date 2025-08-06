@@ -22,14 +22,6 @@ const Profile: React.FC = () => {
                <Text style={styles.profileInitials}>
                   {user?.firstName?.[0]?.toUpperCase() ?? "U"}
                </Text>
-               <Pressable
-                  onPress={() => {
-                     console.log("Change profile picture");
-                  }}
-                  style={styles.cameraButton}
-               >
-                  <MaterialIcons name="photo-camera" size={18} color="#fff" />
-               </Pressable>
             </View>
             <Text style={styles.profileName}>{user?.firstName ?? "User"}</Text>
          </View>

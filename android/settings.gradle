@@ -35,8 +35,5 @@ rootProject.name = 'fhir-mobile-mvp'
 
 expoAutolinking.useExpoVersionCatalog()
 
-
 include ':app'
-// include ':ihealthlibrary-react-native'
-// project(':ihealthlibrary-react-native').projectDir = new File(rootProject.projectDir, '../node_modules/@ihealth/ihealthlibrary-react-native/android')
 includeBuild(expoAutolinking.reactNativeGradlePlugin)

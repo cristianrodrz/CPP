@@ -1,8 +1,7 @@
 import { getCommonStyles } from "@/constants/styles";
 import { useTheme } from "@/context/ThemeContext";
 import { MaterialIcons } from "@expo/vector-icons";
-import { Pressable, Text, TextInput } from "react-native";
-import { View } from "react-native";
+import { Pressable, Text, TextInput, View } from "react-native";
 
 const FormInput = ({
    icon,

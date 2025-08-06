@@ -247,19 +247,6 @@ export const getCommonStyles = (colors: ThemeColors) => {
          alignItems: "center",
          position: "relative",
       },
-      cameraButton: {
-         position: "absolute",
-         bottom: 0,
-         right: 0,
-         backgroundColor: Colors.light.tint,
-         width: 28,
-         height: 28,
-         borderRadius: 14,
-         justifyContent: "center",
-         alignItems: "center",
-         borderWidth: 2,
-         borderColor: "#fff",
-      },
       cancelButton: {
          backgroundColor: "#A9A9A9",
          paddingVertical: 16,
@@ -370,3 +357,594 @@ export const getCommonStyles = (colors: ThemeColors) => {
       },
    });
 };
+
+export const getDataReadingStyles = (colors: any) => {
+   return StyleSheet.create({
+      // Container/Layout Styles
+      scrollView: {
+         flex: 1,
+         backgroundColor: colors.background,
+      },
+      scrollViewContent: {
+         flexGrow: 1,
+      },
+      mainContainer: {
+         paddingHorizontal: 20,
+         flex: 1,
+      },
+
+      // Header Styles
+      headerContainer: {
+         backgroundColor: colors.background,
+         paddingTop: 60,
+         paddingBottom: 20,
+         paddingHorizontal: 20,
+      },
+      headerRow: {
+         flexDirection: "row",
+         alignItems: "center",
+         marginBottom: 30,
+      },
+      backButton: {
+         backgroundColor: colors.cardBackground,
+         borderRadius: 12,
+         padding: 8,
+         marginRight: 15,
+         shadowColor: colors.shadow,
+         shadowOffset: { width: 0, height: 2 },
+         shadowOpacity: 0.1,
+         shadowRadius: 4,
+         elevation: 2,
+      },
+      headerTitle: {
+         color: colors.textPrimary,
+         fontSize: 28,
+         fontWeight: "bold",
+         flex: 1,
+      },
+      headerIcon: {
+         fontSize: 32,
+      },
+
+      // Card Styles
+      deviceStatusCard: {
+         backgroundColor: colors.cardBackground,
+         borderRadius: 16,
+         padding: 20,
+         marginBottom: 20,
+         shadowColor: colors.shadow,
+         shadowOffset: { width: 0, height: 2 },
+         shadowOpacity: 0.1,
+         shadowRadius: 8,
+         elevation: 3,
+         flexDirection: "row",
+         alignItems: "center",
+      },
+      statusIcon: {
+         backgroundColor: colors.success,
+         borderRadius: 20,
+         width: 40,
+         height: 40,
+         justifyContent: "center",
+         alignItems: "center",
+         marginRight: 16,
+      },
+      deviceStatusTextContainer: {
+         flex: 1,
+      },
+
+      // Measurement Status Card
+      measurementStatusCard: {
+         backgroundColor: colors.cardBackground,
+         borderRadius: 16,
+         padding: 20,
+         marginBottom: 20,
+         shadowColor: colors.shadow,
+         shadowOffset: { width: 0, height: 2 },
+         shadowOpacity: 0.1,
+         shadowRadius: 8,
+         elevation: 3,
+      },
+      statusHeader: {
+         flexDirection: "row",
+         alignItems: "center",
+         marginBottom: 20,
+      },
+      measurementStatusIcon: {
+         borderRadius: 20,
+         width: 40,
+         height: 40,
+         justifyContent: "center",
+         alignItems: "center",
+         marginRight: 16,
+      },
+
+      // Embedded Measurement Cards
+      measurementCardsContainer: {
+         marginTop: 16,
+      },
+      measurementRow: {
+         flexDirection: "row",
+         marginBottom: 12,
+         gap: 12,
+      },
+      measurementRowSecond: {
+         flexDirection: "row",
+         gap: 12,
+      },
+      measurementCardWrapper: {
+         flex: 1,
+      },
+      measurementCard: {
+         borderRadius: 12,
+         padding: 16,
+         alignItems: "center",
+         shadowColor: colors.shadow,
+         shadowOffset: { width: 0, height: 1 },
+         shadowOpacity: 0.05,
+         shadowRadius: 4,
+         elevation: 2,
+         height: 100,
+         justifyContent: "center",
+      },
+
+      // Timestamp Card
+      timestampCard: {
+         backgroundColor: colors.cardBackground,
+         borderRadius: 12,
+         padding: 16,
+         marginBottom: 20,
+         shadowColor: colors.shadow,
+         shadowOffset: { width: 0, height: 2 },
+         shadowOpacity: 0.1,
+         shadowRadius: 8,
+         elevation: 3,
+         flexDirection: "row",
+         alignItems: "center",
+         justifyContent: "center",
+      },
+
+      // Data Submission Card
+      dataSubmissionCard: {
+         backgroundColor: colors.cardBackground,
+         borderRadius: 16,
+         padding: 20,
+         marginBottom: 20,
+         shadowColor: colors.shadow,
+         shadowOffset: { width: 0, height: 2 },
+         shadowOpacity: 0.1,
+         shadowRadius: 8,
+         elevation: 3,
+      },
+      dataSubmissionHeader: {
+         flexDirection: "row",
+         alignItems: "center",
+         marginBottom: 20,
+      },
+      dataSubmissionIcon: {
+         backgroundColor: "#0a7ea4",
+         borderRadius: 20,
+         width: 40,
+         height: 40,
+         justifyContent: "center",
+         alignItems: "center",
+         marginRight: 16,
+      },
+
+      // Battery Card
+      batteryCard: {
+         backgroundColor: colors.cardBackground,
+         borderRadius: 16,
+         padding: 20,
+         marginBottom: 20,
+         shadowColor: colors.shadow,
+         shadowOffset: { width: 0, height: 2 },
+         shadowOpacity: 0.1,
+         shadowRadius: 8,
+         elevation: 3,
+         flexDirection: "row",
+         alignItems: "center",
+      },
+      batteryIcon: {
+         backgroundColor: colors.success,
+         borderRadius: 12,
+         width: 48,
+         height: 48,
+         justifyContent: "center",
+         alignItems: "center",
+         marginRight: 16,
+      },
+      batteryTextContainer: {
+         flex: 1,
+      },
+
+      // History Card
+      historyCard: {
+         backgroundColor: colors.cardBackground,
+         borderRadius: 16,
+         padding: 20,
+         marginBottom: 20,
+         shadowColor: colors.shadow,
+         shadowOffset: { width: 0, height: 2 },
+         shadowOpacity: 0.1,
+         shadowRadius: 8,
+         elevation: 3,
+      },
+      historyHeader: {
+         flexDirection: "row",
+         justifyContent: "space-between",
+         alignItems: "center",
+         marginBottom: 16,
+      },
+      historyItem: {
+         backgroundColor: colors.background,
+         borderRadius: 12,
+         padding: 16,
+         marginBottom: 12,
+         shadowColor: colors.shadow,
+         shadowOffset: { width: 0, height: 1 },
+         shadowOpacity: 0.05,
+         shadowRadius: 4,
+         elevation: 2,
+      },
+      historyItemHeader: {
+         flexDirection: "row",
+         justifyContent: "space-between",
+         alignItems: "center",
+         marginBottom: 8,
+      },
+
+      // Text Styles
+      deviceStatusTitle: {
+         fontSize: 18,
+         fontWeight: "600",
+         color: colors.textPrimary,
+         marginBottom: 4,
+      },
+      deviceStatusSubtitle: {
+         fontSize: 14,
+         color: colors.textSecondary,
+         fontWeight: "500",
+      },
+      statusTitle: {
+         fontSize: 18,
+         fontWeight: "600",
+         color: colors.textPrimary,
+      },
+      measurementCardLabel: {
+         fontSize: 12,
+         fontWeight: "600",
+         marginBottom: 4,
+         marginTop: 8,
+      },
+      measurementCardValue: {
+         fontSize: 24,
+         fontWeight: "bold",
+         marginBottom: 8,
+      },
+      measurementCardValueCentered: {
+         fontSize: 24,
+         fontWeight: "bold",
+         marginBottom: 2,
+      },
+      measurementCardUnit: {
+         fontSize: 10,
+         fontWeight: "500",
+         opacity: 0.8,
+      },
+      measurementCardUnitHidden: {
+         fontSize: 10,
+         fontWeight: "500",
+         opacity: 0,
+      },
+      timestampIcon: {
+         fontSize: 20,
+         marginRight: 8,
+      },
+      timestampText: {
+         fontSize: 16,
+         color: colors.textPrimary,
+         fontWeight: "500",
+      },
+      dataSubmissionTitle: {
+         fontSize: 18,
+         fontWeight: "600",
+         color: colors.textPrimary,
+      },
+      notesLabel: {
+         fontSize: 14,
+         fontWeight: "600",
+         color: colors.textPrimary,
+         marginBottom: 8,
+      },
+      notesHelper: {
+         fontSize: 12,
+         color: colors.textSecondary,
+         marginTop: 8,
+      },
+      successMessage: {
+         fontSize: 14,
+         color: colors.success,
+         fontWeight: "600",
+         marginLeft: 8,
+      },
+      batteryTitle: {
+         fontSize: 16,
+         fontWeight: "600",
+         color: colors.textPrimary,
+         marginBottom: 4,
+      },
+      batteryLevel: {
+         fontSize: 24,
+         fontWeight: "bold",
+         color: colors.textPrimary,
+      },
+      batteryLastUpdated: {
+         fontSize: 12,
+         color: colors.textSecondary,
+         marginTop: 4,
+      },
+      historyTitle: {
+         fontSize: 18,
+         fontWeight: "600",
+         color: colors.textPrimary,
+      },
+      historyBadge: {
+         color: "white",
+         fontSize: 12,
+         fontWeight: "600",
+      },
+      historyItemValue: {
+         fontSize: 16,
+         fontWeight: "600",
+         color: colors.textPrimary,
+      },
+      historyItemTimestamp: {
+         fontSize: 12,
+         color: colors.textSecondary,
+         marginTop: 4,
+      },
+
+      // Button Styles
+      primaryButton: {
+         backgroundColor: colors.primary,
+         borderRadius: 16,
+         padding: 16,
+         marginBottom: 12,
+         shadowColor: colors.shadow,
+         shadowOffset: { width: 0, height: 2 },
+         shadowOpacity: 0.1,
+         shadowRadius: 8,
+         elevation: 3,
+         flexDirection: "row",
+         alignItems: "center",
+         justifyContent: "center",
+      },
+      secondaryButton: {
+         backgroundColor: colors.cardBackground,
+         borderRadius: 16,
+         padding: 16,
+         marginBottom: 12,
+         shadowColor: colors.shadow,
+         shadowOffset: { width: 0, height: 2 },
+         shadowOpacity: 0.1,
+         shadowRadius: 8,
+         elevation: 3,
+         flexDirection: "row",
+         alignItems: "center",
+         justifyContent: "center",
+      },
+      buttonText: {
+         color: "white",
+         fontSize: 16,
+         fontWeight: "600",
+      },
+      secondaryButtonText: {
+         fontSize: 16,
+         fontWeight: "600",
+         color: colors.textPrimary,
+      },
+      historyBadgeButton: {
+         backgroundColor: colors.primary,
+         borderRadius: 12,
+         paddingHorizontal: 12,
+         paddingVertical: 4,
+      },
+
+      // Input Styles
+      notesInputContainer: {
+         marginBottom: 20,
+      },
+      notesInput: {
+         backgroundColor: colors.background,
+         borderRadius: 12,
+         padding: 16,
+         fontSize: 16,
+         color: colors.textPrimary,
+         borderWidth: 1,
+         borderColor: colors.border,
+         minHeight: 80,
+         textAlignVertical: "top",
+      },
+
+      // Icon Styles
+      iconMarginRight: {
+         marginRight: 8,
+      },
+
+      // Submit Button Styles
+      submitButtonContainer: {
+         // backgroundColor: colors.primary,
+         borderRadius: 16,
+         padding: 18,
+         marginBottom: 12,
+         shadowColor: colors.shadow,
+         shadowOffset: { width: 0, height: 2 },
+         shadowOpacity: 0.1,
+         shadowRadius: 8,
+         elevation: 3,
+         flexDirection: "row",
+         alignItems: "center",
+         justifyContent: "center",
+      },
+      submitButtonContainerSuccess: {
+         backgroundColor: colors.success,
+      },
+      submitButtonText: {
+         color: "white",
+         fontSize: 16,
+         fontWeight: "600",
+      },
+      successIndicatorContainer: {
+         flexDirection: "row",
+         alignItems: "center",
+         justifyContent: "center",
+         marginTop: 12,
+      },
+      successIndicatorText: {
+         fontSize: 14,
+         color: colors.success,
+         fontWeight: "600",
+         marginLeft: 8,
+      },
+
+      // Battery Card Styles (specific)
+      batteryIconContainer: {
+         backgroundColor: colors.success,
+         borderRadius: 12,
+         width: 48,
+         height: 48,
+         justifyContent: "center",
+         alignItems: "center",
+         marginRight: 16,
+      },
+
+      // Control Buttons Container
+      controlButtonsContainer: {
+         marginBottom: 20,
+      },
+
+      // Primary Action Button (dynamic styles handled in component)
+      primaryActionButton: {
+         backgroundColor: colors.primary,
+         borderRadius: 16,
+         padding: 16,
+         marginBottom: 12,
+         shadowColor: colors.shadow,
+         shadowOffset: { width: 0, height: 2 },
+         shadowOpacity: 0.1,
+         shadowRadius: 8,
+         elevation: 3,
+         flexDirection: "row",
+         alignItems: "center",
+         justifyContent: "center",
+      },
+      primaryActionButtonText: {
+         color: "white",
+         fontSize: 16,
+         fontWeight: "600",
+      },
+
+      // Secondary Action Button
+      secondaryActionButton: {
+         backgroundColor: colors.cardBackground,
+         borderRadius: 16,
+         padding: 16,
+         marginBottom: 12,
+         shadowColor: colors.shadow,
+         shadowOffset: { width: 0, height: 2 },
+         shadowOpacity: 0.1,
+         shadowRadius: 8,
+         elevation: 3,
+         flexDirection: "row",
+         alignItems: "center",
+         justifyContent: "center",
+      },
+      secondaryActionButtonText: {
+         fontSize: 16,
+         fontWeight: "600",
+         color: colors.textPrimary,
+      },
+
+      // History Badge
+      historyBadgeContainer: {
+         backgroundColor: colors.primary,
+         borderRadius: 12,
+         paddingHorizontal: 12,
+         paddingVertical: 4,
+      },
+
+      // History Item Styles
+      historyItemContainer: {
+         backgroundColor: colors.background,
+         borderRadius: 12,
+         padding: 16,
+         marginBottom: 12,
+         shadowColor: colors.shadow,
+         shadowOffset: { width: 0, height: 1 },
+         shadowOpacity: 0.05,
+         shadowRadius: 4,
+         elevation: 2,
+      },
+      historyItemRow: {
+         flexDirection: "row",
+         justifyContent: "space-between",
+         alignItems: "center",
+         marginBottom: 8,
+      },
+      historyItemValueText: {
+         fontSize: 16,
+         fontWeight: "600",
+         color: colors.textPrimary,
+      },
+      historyItemTimestampText: {
+         fontSize: 12,
+         color: colors.textSecondary,
+         marginTop: 4,
+      },
+
+      // Utility Styles
+      marginBottom20: {
+         marginBottom: 20,
+      },
+      flex1: {
+         flex: 1,
+      },
+      iconMarginRight8: {
+         marginRight: 8,
+      },
+   });
+};
+
+export const styles = StyleSheet.create({
+   container: {
+      flex: 1,
+      justifyContent: "center",
+      alignItems: "center",
+      padding: 20,
+   },
+   deviceItem: {
+      padding: 15,
+      borderBottomWidth: 1,
+      borderBottomColor: "#eee",
+      width: "100%",
+      flexDirection: "row",
+      alignItems: "center",
+      backgroundColor: "#ffffff",
+   },
+   connectButton: {
+      paddingHorizontal: 16,
+      paddingVertical: 8,
+      borderRadius: 6,
+      backgroundColor: "#007bff",
+      alignItems: "center",
+      justifyContent: "center",
+      minWidth: 80,
+   },
+   listHeader: {
+      fontWeight: "bold",
+      fontSize: 18,
+      paddingVertical: 10,
+      textAlign: "center",
+   },
+});
