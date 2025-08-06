@@ -12,11 +12,6 @@ import {
    Image,
 } from "react-native";
 
-type LoginFormErrors = {
-   email?: string | null;
-   password?: string | null;
-};
-
 import ToastMessage from "@/components/ui/ToastMessage";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { LoginResponse } from "@/types/auth";
@@ -24,6 +19,11 @@ import { useAuth } from "@/context/AuthContext";
 import { getCommonStyles } from "@/constants/styles";
 import { useTheme } from "@/context/ThemeContext";
 import useApi from "@/hooks/useApi";
+
+type LoginFormErrors = {
+   email?: string | null;
+   password?: string | null;
+};
 
 const LoginScreen: React.FC = () => {
    const { theme, colors } = useTheme();

@@ -14,14 +14,13 @@ import {
 } from "react-native";
 import { useRouter } from "expo-router";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
-import * as SecureStore from "expo-secure-store";
-
 import { useAuth } from "@/context/AuthContext";
 import { getCommonStyles } from "@/constants/styles";
 import { BackendUser } from "@/types/auth";
 import ToastMessage from "@/components/ui/ToastMessage";
 import { useTheme } from "@/context/ThemeContext";
 import useApi from "@/hooks/useApi";
+import { storage } from "@/utils/storage";
 
 type Gender = "MALE" | "FEMALE" | "OTHER";
 const genderOptions = [
@@ -76,10 +75,7 @@ const UserDetails: React.FC = () => {
             token: accessToken,
          });
 
-         await SecureStore.setItemAsync(
-            "userInfo",
-            JSON.stringify(updatedUser),
-         );
+         await storage.setItem("userInfo", JSON.stringify(updatedUser));
          updateUser(updatedUser);
 
          setFirstName(updatedUser.firstName);

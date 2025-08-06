@@ -1,12 +1,12 @@
 import React, { useEffect } from "react";
-import { ErrorBoundary, Stack } from "expo-router";
-import { Alert, Modal, Text, View } from "react-native";
+import { Stack } from "expo-router";
+import { Alert, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { ActivityIndicator } from "react-native-paper";
 
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
 import { getCommonStyles } from "@/constants/styles";
-import { ActivityIndicator } from "react-native-paper";
 
 const AuthenticatedLayout: React.FC = () => {
    const {

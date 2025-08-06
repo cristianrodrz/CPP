@@ -49,6 +49,18 @@ const ReadingsScreen: React.FC = () => {
             <View style={styles.container}>
                <Text style={styles.title}>Readings</Text>
 
+               <View style={styles.footer}>
+                  <Pressable
+                     style={({ pressed }) => [
+                        commonStyles.button,
+                        pressed && commonStyles.buttonPressed,
+                     ]}
+                     onPress={() => router.push("/(app)/reading")}
+                  >
+                     <Text style={commonStyles.buttonText}>New Reading</Text>
+                  </Pressable>
+               </View>
+
                <View style={styles.readingsContainer}>
                   {readings.length > 0 ? (
                      readings.map((reading) => (
@@ -69,17 +81,6 @@ const ReadingsScreen: React.FC = () => {
                </View>
             </View>
          </ScrollView>
-         <View style={styles.footer}>
-            <Pressable
-               style={({ pressed }) => [
-                  commonStyles.button,
-                  pressed && commonStyles.buttonPressed,
-               ]}
-               onPress={() => router.push("/(app)/reading")}
-            >
-               <Text style={commonStyles.buttonText}>New Reading</Text>
-            </Pressable>
-         </View>
       </View>
    );
 };

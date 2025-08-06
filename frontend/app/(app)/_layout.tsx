@@ -9,10 +9,10 @@ import { ThemeColors, useTheme } from "@/context/ThemeContext";
 const tabs = [
    { label: "Summary", icon: "home-outline", iconFocused: "home", route: "/" },
    {
-      label: "Browse",
+      label: "Scan",
       icon: "search-outline",
       iconFocused: "search",
-      route: "",
+      route: "/scan",
    },
    {
       label: "Devices",
