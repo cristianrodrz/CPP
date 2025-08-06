@@ -112,6 +112,10 @@ Create a file called `.env` in the root directory of the project. There should b
 EXPO_PUBLIC_API_URL=BACKEND_URL
 ```
 
+#### 5. License
+
+A license is necessary for the application to work with iHealth devices. This license should be located in the root folder of the frontend module and should be named `com_anonymous_fhirmobilemvp_android.pem`. The prebuild step copies the license to a pre-determined folder for the application to work. This step will not complete successfully if the license is either missing or misplaced.
+
 > **Note**: Replace BACKEND_URL with the actual URL to your backend.
 
 ### Installation
