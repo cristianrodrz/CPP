@@ -4,7 +4,6 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import tech.zodiac.px_um.exception.InvalidTokenException;
 import tech.zodiac.px_um.exception.UserNotFoundException;
@@ -14,17 +13,11 @@ import tech.zodiac.px_um.model.User;
 import tech.zodiac.px_um.repository.RefreshTokenRepository;
 import tech.zodiac.px_um.repository.UserRepository;
 
-import java.nio.file.Files;
-import java.nio.file.Paths;
-import java.security.KeyFactory;
 import java.security.PrivateKey;
 import java.security.PublicKey;
-import java.security.spec.PKCS8EncodedKeySpec;
-import java.security.spec.X509EncodedKeySpec;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.util.Base64;
 import java.util.Date;
 import java.util.Optional;
 
@@ -34,6 +27,10 @@ public class JwtService {
     private final long ACCESS_TOKEN_EXPIRATION_TIME = 1000 * 60 * 15; // 15 minutes
     private final long REFRESH_TOKEN_EXPIRATION_TIME = 1000 * 60 * 60 * 24 * 7; // 7 days
 
+    // Debugging
+    // private final long ACCESS_TOKEN_EXPIRATION_TIME = 1000 * 5; // 5 seconds
+    // private final long REFRESH_TOKEN_EXPIRATION_TIME = 1000 * 15; // 15 seconds
+
     private final RefreshTokenRepository refreshTokenRepository;
     private final UserRepository userRepository;
     private final HashingService hashingService;
@@ -42,9 +39,9 @@ public class JwtService {
     private PrivateKey privateKey;
 
     public JwtService(KeyLoader keyLoader,
-                      RefreshTokenRepository refreshTokenRepository,
-                      UserRepository userRepository,
-                      HashingService hashingService) {
+            RefreshTokenRepository refreshTokenRepository,
+            UserRepository userRepository,
+            HashingService hashingService) {
         privateKey = keyLoader.loadPrivateKey();
         publicKey = keyLoader.loadPublicKey();
         this.refreshTokenRepository = refreshTokenRepository;
@@ -64,15 +61,13 @@ public class JwtService {
             RefreshToken token = new RefreshToken(
                     userOptional.get(),
                     hashingService.hash(refreshToken),
-                    LocalDateTime.ofInstant(expirationInstant, ZoneId.systemDefault())
-            );
+                    LocalDateTime.ofInstant(expirationInstant, ZoneId.systemDefault()));
             refreshTokenRepository.save(token);
             return refreshToken;
         } else {
             throw new UserNotFoundException("User with UserId=" + userId + " does not exist");
         }
     }
-
 
     public boolean validateAccessToken(String token, Integer userId) {
         return validateToken(token, userId) && extractTokenType(token) == TokenType.ACCESS;
@@ -92,8 +87,9 @@ public class JwtService {
         refreshTokenRepository
                 .findByRefreshToken(hashingService.hash(token))
                 .ifPresentOrElse(refreshTokenRepository::delete,
-                        () -> {throw new InvalidTokenException("Refresh token not found");}
-                );
+                        () -> {
+                            throw new InvalidTokenException("Refresh token not found");
+                        });
     }
 
     public void deleteRefreshTokenByUserId(Integer userId) {

@@ -1,31 +1,46 @@
 package tech.zodiac.px_um.dto;
 
 import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+import tech.zodiac.px_um.model.Gender;
+
+import java.time.LocalDate;
 
 public class UpdateUserDto {
-
-    private String name;
+    private String firstName;
+    private String lastName;
 
     @Email(message = "Invalid email format")
     private String email;
 
+    private LocalDate dob;
+
+    private Gender gender;
+
     public UpdateUserDto() {
     }
 
-    public UpdateUserDto(String name, String email) {
-        this.name = name;
+    public UpdateUserDto(String firstName, String lastName, String email, LocalDate dob, Gender gender) {
+        this.firstName = firstName;
+        this.lastName = lastName;
         this.email = email;
+        this.dob = dob;
+        this.gender = gender;
     }
 
-    public String getName() {
-        return name;
+    public String getFirstName() {
+        return firstName;
     }
 
-    public void setName(String name) {
-        this.name = name;
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
+    }
+
+    public String getLastName() {
+        return lastName;
+    }
+
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
     }
 
     public String getEmail() {
@@ -34,5 +49,21 @@ public class UpdateUserDto {
 
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    public LocalDate getDob() {
+        return dob;
+    }
+
+    public void setDob(LocalDate dob) {
+        this.dob = dob;
+    }
+
+    public Gender getGender() {
+        return gender;
+    }
+
+    public void setGender(Gender gender) {
+        this.gender = gender;
     }
 }

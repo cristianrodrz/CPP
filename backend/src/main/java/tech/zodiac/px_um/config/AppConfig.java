@@ -30,23 +30,23 @@ public class AppConfig {
                 "/reset-password",
                 "/verify-link",
                 "/verify-user",
+                "/devices/**", // TODO: PATCH and POST should require authentication
+                "/files/**", // TODO: POST should require authentication
+                // "/readings/**", // TODO: Remove this entry
                 "/swagger-ui/**",
-                "/api-docs/**"
-        );
+                "/api-docs/**");
     }
 
     @Bean
     public Set<String> refreshEndpoints() {
         return Set.of(
                 "/users/logout",
-                "/users/refresh"
-        );
+                "/users/refresh");
     }
 
     @Bean
     public Set<String> adminEndpoints() {
         return Set.of(
-                "/logs/**"
-        );
+                "/logs/**");
     }
 }

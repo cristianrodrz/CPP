@@ -17,6 +17,7 @@ import tech.zodiac.px_um.exception.*;
 import tech.zodiac.px_um.model.*;
 import tech.zodiac.px_um.repository.UserRepository;
 
+import java.time.LocalDate;
 import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -47,14 +48,28 @@ class UserServiceTest {
 
     @BeforeEach
     void setUp() {
-        testUser = new User("Test User", "test@example.com", "encodedPassword");
+        testUser = new User(
+                "Test",
+                "User",
+                "test@example.com",
+                "encodedPassword",
+                LocalDate.of(2000, 1, 1),
+                Gender.MALE
+        );
         testUser.setId(1);
         testUser.setActive(true);
     }
 
     @Test
     void register_NewUser_Success() {
-        UserRegistrationDto dto = new UserRegistrationDto("New User", "new@example.com", "password");
+        UserRegistrationDto dto = new UserRegistrationDto(
+                "New",
+                "User",
+                "new@example.com",
+                "password",
+                LocalDate.of(1995, 5, 10),
+                Gender.FEMALE
+        );
         when(userRepository.findByEmail(dto.getEmail())).thenReturn(Optional.empty());
         when(passwordEncoder.encode(dto.getPassword())).thenReturn("encodedPassword");
         when(userRepository.save(any(User.class))).thenReturn(testUser);
@@ -62,13 +77,21 @@ class UserServiceTest {
         User savedUser = userService.register(dto);
 
         assertNotNull(savedUser);
-        assertEquals("Test User", savedUser.getName());
+        assertEquals("Test", savedUser.getFirstName());
+        assertEquals("User", savedUser.getLastName());
         verify(userRepository).save(any(User.class));
     }
 
     @Test
     void register_UserAlreadyExists_ThrowsException() {
-        UserRegistrationDto dto = new UserRegistrationDto("New User", "test@example.com", "password");
+        UserRegistrationDto dto = new UserRegistrationDto(
+                "New",
+                "User",
+                "test@example.com",
+                "password",
+                LocalDate.of(1995, 5, 10),
+                Gender.FEMALE
+        );
         when(userRepository.findByEmail(dto.getEmail())).thenReturn(Optional.of(testUser));
 
         assertThrows(UserAlreadyExistsException.class, () -> userService.register(dto));
@@ -133,7 +156,8 @@ class UserServiceTest {
     @Test
     void updateUser_ValidUpdate_Success() {
         UpdateUserDto dto = new UpdateUserDto();
-        dto.setName("Updated Name");
+        dto.setFirstName("Updated");
+        dto.setLastName("Name");
 
         when(userRepository.findById(1)).thenReturn(Optional.of(testUser));
         when(userRepository.save(any(User.class))).thenReturn(testUser);
@@ -141,13 +165,15 @@ class UserServiceTest {
         User updatedUser = userService.updateUser(dto, 1, 1);
 
         assertNotNull(updatedUser);
-        assertEquals("Updated Name", updatedUser.getName());
+        assertEquals("Updated", updatedUser.getFirstName());
+        assertEquals("Name", updatedUser.getLastName());
     }
 
     @Test
     void updateUser_ForbiddenUpdate_ThrowsException() {
         UpdateUserDto dto = new UpdateUserDto();
-        dto.setName("Updated Name");
+        dto.setFirstName("Updated");
+        dto.setLastName("Name");
 
         when(userRepository.findById(2)).thenReturn(Optional.of(testUser));
 
@@ -184,7 +210,14 @@ class UserServiceTest {
 
     @Test
     void deactivateUserById_Admin_Success() {
-        User admin = new User("Admin", "admin@example.com", "password");
+        User admin = new User(
+                "Admin",
+                "User",
+                "admin@example.com",
+                "password",
+                LocalDate.of(1980, 2, 2),
+                Gender.MALE
+        );
         admin.setId(2);
         admin.setRole(Role.ADMIN);
         when(userRepository.findById(2)).thenReturn(Optional.of(admin));
@@ -198,7 +231,14 @@ class UserServiceTest {
 
     @Test
     void deactivateUserById_Forbidden_ThrowsException() {
-        User user = new User("User", "user@example.com", "password");
+        User user = new User(
+                "User",
+                "User",
+                "user@example.com",
+                "password",
+                LocalDate.of(1991, 3, 3),
+                Gender.OTHER
+        );
         user.setId(2);
         user.setRole(Role.USER);
         when(userRepository.findById(2)).thenReturn(Optional.of(user));
@@ -208,7 +248,14 @@ class UserServiceTest {
 
     @Test
     void activateUserById_Admin_Success() {
-        User admin = new User("Admin", "admin@example.com", "password");
+        User admin = new User(
+                "Admin",
+                "User",
+                "admin@example.com",
+                "password",
+                LocalDate.of(1980, 2, 2),
+                Gender.MALE
+        );
         testUser.setActive(false);
         admin.setId(2);
         admin.setRole(Role.ADMIN);
@@ -221,7 +268,14 @@ class UserServiceTest {
     }
     @Test
     void activateUserById_Forbidden_ThrowsException() {
-        User user = new User("User", "user@example.com", "password");
+        User user = new User(
+                "User",
+                "User",
+                "user@example.com",
+                "password",
+                LocalDate.of(1991, 3, 3),
+                Gender.OTHER
+        );
         user.setId(2);
         user.setRole(Role.USER);
         when(userRepository.findById(1)).thenReturn(Optional.of(testUser

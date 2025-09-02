@@ -13,7 +13,8 @@ public interface UserRepository extends JpaRepository<User, Integer> {
     Optional<User> findByEmail(String email);
 
     @Query("SELECT u FROM User u " +
-            "WHERE (:name IS NULL OR LOWER(u.name) LIKE LOWER(CONCAT('%', :name, '%'))) " +
+            "WHERE ((:name IS NULL) OR (LOWER(CONCAT(u.firstName, ' ', u.lastName)) LIKE LOWER(CONCAT('%', :name, '%')))) "
+            +
             "AND (:role IS NULL OR u.role = :role)")
     List<User> findAllByRoleAndName(Role role, String name, Pageable pageable);
 }
