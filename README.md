@@ -125,14 +125,14 @@ This will start:
 
 - MySQL database on port 3307
 - Spring Boot backend on port 8081
-- Vue frontend on port 5173
+- AidBox Server on port 8101
 
 5. Verify the application is running by visiting:
 
 ```
 http://localhost:3307 - db - HeidiSQL for connection
 http://localhost:8081 - backend
-http://localhost:5173 - frontend
+http://localhost:8101 - AidBox Server
 ```
 
 6. Access the API documentation by visiting:
@@ -166,3 +166,8 @@ docker compose down -v
 ![alt text](image.png)
 
 > Note: Feel free to use any other IDE of you choice
+
+
+## Running the Frontend
+
+For instructions on how to run the frontend, please see [Frontend README's Setup Guide](./frontend/Readme#setup-guide).
