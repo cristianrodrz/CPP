@@ -14,7 +14,7 @@
     "newArchEnabled": false,
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.anonymous.fhirmobilemvp"
+      "bundleIdentifier": "com.yipeng.adaptit"
     },
     "android": {
       "adaptiveIcon": {

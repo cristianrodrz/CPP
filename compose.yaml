@@ -64,6 +64,10 @@ services:
       PGPASSWORD: SjvWC3fGnO
       PGPORT: '5432'
       BOX_SEARCH_INCLUDE_CONFORMANT: true
+      BOX_SUBSCRIPTIONS__ENABLED: "true"
+      BOX_SUBSCRIPTIONS__ENGINE__ENABLED: "true"
+      BOX_SUBSCRIPTIONS__DELIVERY__ENABLED: "true"
+      BOX_SUBSCRIPTIONS__DELIVERY__REST__ENABLED: "true"
     networks:
       - net
 
@@ -90,6 +94,23 @@ services:
     depends_on:
       - db
       - aidbox
+
+  # New epic writer
+  epic-writer:
+    build: ./epic-writer           # build a image based on epic-writer DockerFile
+    image: epic-writer:latest
+    ports:
+      - "8082:8080"                # local machine 8082 → container 8080
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/${MYSQL_DATABASE}
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      AIDBOX_WEBHOOK_TOKEN: ${AIDBOX_WEBHOOK_TOKEN:-any-secret} # -changeme or -any-secret
+    depends_on:
+      - db
+      - aidbox
+    networks:
+      - net
 
   # frontend:
   #   image: node:22.13.0-alpine3.21

@@ -87,9 +87,9 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace 'com.anonymous.fhirmobilemvp'
+    namespace 'com.yipeng.adaptit'
     defaultConfig {
-        applicationId 'com.anonymous.fhirmobilemvp'
+        applicationId 'com.yipeng.adaptit'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

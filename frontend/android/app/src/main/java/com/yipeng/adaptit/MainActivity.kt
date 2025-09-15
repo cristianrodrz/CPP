@@ -1,4 +1,4 @@
-package com.anonymous.fhirmobilemvp
+package com.yipeng.adaptit
 import expo.modules.splashscreen.SplashScreenManager
 
 import android.os.Build

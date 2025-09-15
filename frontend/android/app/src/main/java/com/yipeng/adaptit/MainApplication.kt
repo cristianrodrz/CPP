@@ -1,4 +1,4 @@
-package com.anonymous.fhirmobilemvp
+package com.yipeng.adaptit
 
 import android.app.Application
 import android.content.res.Configuration

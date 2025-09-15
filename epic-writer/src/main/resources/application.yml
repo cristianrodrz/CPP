@@ -1,0 +1,23 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: update     # 本周先自动建表，周后续可改成 validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  jackson:
+    serialization.WRITE_DATES_AS_TIMESTAMPS: false
+
+logging:
+  level:
+    root: INFO
+    tech.zodiac.epicwriter: INFO
+
+app:
+  webhookToken: ${AIDBOX_WEBHOOK_TOKEN:changeme}
