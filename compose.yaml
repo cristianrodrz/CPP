@@ -37,6 +37,7 @@ services:
   # Aidbox FHIR server
   aidbox:
     image: healthsamurai/aidboxone:edge
+    # image: healthsamurai/aidboxone:2409 # Yipeng 9.22 update (change to stable version)
     pull_policy: always
     depends_on:
       - aidbox_db
@@ -63,11 +64,14 @@ services:
       PGDATABASE: aidbox
       PGPASSWORD: SjvWC3fGnO
       PGPORT: '5432'
+      BOX_EVENTS__ENABLED: "true"
       BOX_SEARCH_INCLUDE_CONFORMANT: true
       BOX_SUBSCRIPTIONS__ENABLED: "true"
       BOX_SUBSCRIPTIONS__ENGINE__ENABLED: "true"
       BOX_SUBSCRIPTIONS__DELIVERY__ENABLED: "true"
       BOX_SUBSCRIPTIONS__DELIVERY__REST__ENABLED: "true"
+      BOX_LOG__LEVEL__events: debug
+      BOX_LOG__LEVEL__subscriptions: debug
     networks:
       - net
 
@@ -107,6 +111,11 @@ services:
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       AIDBOX_WEBHOOK_TOKEN: ${AIDBOX_WEBHOOK_TOKEN:-any-secret} # -changeme or -any-secret
+      # Yipeng 9.22 update for subscription issues
+      AIDBOX_BASE_URL: http://aidbox:8080
+      AIDBOX_TOKEN_URL: http://aidbox:8080/auth/token
+      AIDBOX_CLIENT_ID: root
+      AIDBOX_CLIENT_SECRET: hZpB2JalNt
     depends_on:
       - db
       - aidbox

@@ -5,24 +5,54 @@ import lombok.*;
 import java.time.Instant;
 
 @Entity
-@Table(name = "observation_events")
-@Data @Builder @NoArgsConstructor @AllArgsConstructor
+@Table(
+    name = "observation_events",
+    indexes = {
+        @Index(name = "idx_obs_id", columnList = "observation_id")  // create index for observation_id
+    }
+)
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class ObservationEvent {
 
-  @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-  private Long id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
-  private String resourceType;     // "Observation"
-  private String observationId;    // FHIR id
+    /** FHIR source tpye，normally "Observation" */
+    @Column(name = "resource_type", length = 32, nullable = false)
+    private String resourceType;
 
-  @Enumerated(EnumType.STRING)
-  private Status status;           // PENDING / PROCESSED / FAILED
+    /** FHIR Observation's id（contain index，easy to existsByObservationId query） */
+    @Column(name = "observation_id", length = 64, nullable = false)
+    private String observationId;
 
-  @Lob @Column(columnDefinition = "LONGTEXT")
-  private String payload;          // raw JSON
+    /** Event status */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false, length = 16)
+    @Builder.Default
+    private Status status = Status.PENDING;
 
-  private Instant receivedAt;
+    /** raw JSON workload（MySQL use LONGTEXT to store） */
+    @Lob
+    @Column(name = "payload", columnDefinition = "LONGTEXT", nullable = false)
+    private String payload;
 
-  public enum Status { PENDING, PROCESSED, FAILED }
+    /** receiving time（default as current time） */
+    @Column(name = "received_at", nullable = false)
+    private Instant receivedAt;
+
+    public enum Status { PENDING, PROCESSED, FAILED }
+
+    /** when not upload receivedAt, automatic fill out current time */
+    @PrePersist
+    protected void onCreate() {
+        if (receivedAt == null) {
+            receivedAt = Instant.now();
+        }
+    }
 }
+
 

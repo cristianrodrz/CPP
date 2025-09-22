@@ -1,7 +1,6 @@
 package tech.zodiac.epicwriter.web;
 
 import com.fasterxml.jackson.databind.JsonNode;
-
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -12,91 +11,103 @@ import tech.zodiac.epicwriter.domain.ObservationEvent;
 import tech.zodiac.epicwriter.repo.ObservationEventRepository;
 
 import java.time.Instant;
-import java.util.Collections;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 
 @RestController
 @RequiredArgsConstructor
 @Slf4j
-
-/**
- * AidboxHookController
- *
- * Purpose:
- * - Receive Aidbox webhook events (FHIR Observation) at POST /aidbox-hook
- * - Perform minimal auth (shared header token) and shape validation
- * - Persist a new ObservationEvent with status PENDING
- * - Log a concise summary to console (id/code/value/unit/timestamp)
- * - Expose /events (debug listing) and /health endpoints
- *
- * Notes:
- * - Token is read from environment variable AIDBOX_WEBHOOK_TOKEN (docker-compose `.env`)
- * - Aidbox should send header: X-Aidbox-Token: <same token>
- * - If body is not an Observation or lacks valueQuantity/component -> 400
- * - On success -> 200 { "status": "OK", "eventId": <id> }
- */
-
 public class AidboxHookController {
 
   private final ObservationEventRepository repo;
 
-  // Read the shared secret directly from env var AIDBOX_WEBHOOK_TOKEN (falls back to "changeme")
-  @Value("${app.webhookToken:changeme}")
+  // Read from env:AIDBOX_WEBHOOK_TOKEN first; fallback to app.webhookToken; default "any-secret"
+  @Value("${AIDBOX_WEBHOOK_TOKEN:${app.webhookToken:any-secret}}")
   private String token;
 
-  @PostMapping("/aidbox-hook")
+  // Accept both application/json and application/fhir+json
+  @PostMapping(
+      value = "/aidbox-hook",
+      consumes = {"application/json", "application/fhir+json"}
+  )
   public ResponseEntity<?> handle(
       @RequestHeader(value = "X-Aidbox-Token", required = false) String sig,
-      @RequestBody JsonNode body, HttpServletRequest request) {
-        // Yipeng 9.19 update
-        log.info("=== Webhook received ===");
-        log.info("Headers: {}", Collections.list(request.getHeaderNames()));
-        log.info("Token received: {}", sig);
-        log.info("Expected token: {}", token);
-        log.info("Body: {}", body.toPrettyString());
+      @RequestBody JsonNode body,
+      HttpServletRequest request) {
 
-    // 1) Auth: reject if missing/wrong token (401)
+    log.info("=== Webhook received ===");
+    log.info("Content-Type: {}", request.getContentType());
+    log.info("Token received: {}", sig);
+
+    // 1) Token validation
     if (token != null && !token.isBlank() && !Objects.equals(token, sig)) {
+      log.warn("Bad token");
       return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("bad token");
     }
 
-    // 2) Minimal shape validation
-    String resourceType = body.path("resourceType").asText(null);
-    if (!"Observation".equals(resourceType)) {
-      return ResponseEntity.badRequest().body("resourceType must be Observation");
-    }
-    boolean hasValue = body.has("valueQuantity") || body.has("component");
-    if (!hasValue) {
-      return ResponseEntity.badRequest().body("no valueQuantity/component");
+    // 2) Handle both Bundle and single Observation
+    String rt = body.path("resourceType").asText(null);
+    int saved = 0;
+
+    if ("Bundle".equals(rt) && body.has("entry") && body.get("entry").isArray()) {
+      for (JsonNode entry : body.get("entry")) {
+        JsonNode res = entry.path("resource");
+        if (res != null && "Observation".equals(res.path("resourceType").asText())) {
+          saved += persistObservation(res);
+        }
+      }
+    } else if ("Observation".equals(rt)) {
+      saved += persistObservation(body);
+    } else {
+      log.warn("Unsupported payload resourceType: {}", rt);
+      return ResponseEntity.badRequest().body("payload must be Observation or Bundle");
     }
 
-    // 3) Persist as PENDING
-    var e = ObservationEvent.builder()
+    return ResponseEntity.ok(Map.of("status", "OK", "saved", saved));
+  }
+
+  private int persistObservation(JsonNode obs) {
+    String obsId = Optional.ofNullable(obs.path("id").asText(null))
+                           .orElse(UUID.randomUUID().toString());
+
+    boolean hasValue = obs.has("valueQuantity") || obs.has("component");
+    if (!hasValue) {
+      log.warn("Observation without valueQuantity/component, id={}", obsId);
+    }
+
+    var event = ObservationEvent.builder()
         .resourceType("Observation")
-        .observationId(body.path("id").asText(null))
+        .observationId(obsId)
         .status(ObservationEvent.Status.PENDING)
-        .payload(body.toString())
+        .payload(obs.toString())
         .receivedAt(Instant.now())
         .build();
-    repo.save(e);
+    repo.save(event);
 
-    // 4) Console log
-    String code = body.path("code").path("coding").isArray() && body.path("code").path("coding").size()>0
-        ? body.path("code").path("coding").get(0).path("code").asText(null) : null;
-    String effective = body.path("effectiveDateTime").asText(null);
-    log.info("Observation received: id={} code={} effective={}", e.getObservationId(), code, effective);
-
-    return ResponseEntity.ok(Map.of("status", "OK", "eventId", e.getId()));
+    // Extract representative code (support both valueQuantity and component Observations)
+    String code = extractCode(obs);
+    String effective = obs.path("effectiveDateTime").asText(null);
+    log.info("Observation received: id={} code={} effective={}", obsId, code, effective);
+    return 1;
   }
 
-  // Debug: list recent events
-  @GetMapping("/events")
-  public ResponseEntity<?> list() {
-    return ResponseEntity.ok(repo.findAll());
+  /** Try to extract a representative code from code.coding[0].code or component[0].code.coding[0].code */
+  private String extractCode(JsonNode obs) {
+    JsonNode codeNode = obs.path("code").path("coding");
+    if (codeNode.isArray() && codeNode.size() > 0) {
+      String c = codeNode.get(0).path("code").asText(null);
+      if (c != null && !c.isBlank()) return c;
+    }
+    JsonNode components = obs.path("component");
+    if (components.isArray() && components.size() > 0) {
+      JsonNode cc = components.get(0).path("code").path("coding");
+      if (cc.isArray() && cc.size() > 0) {
+        String c = cc.get(0).path("code").asText(null);
+        if (c != null && !c.isBlank()) return c;
+      }
+    }
+    return null;
   }
 
-  // Health probe
+  @GetMapping("/events") public ResponseEntity<?> list(){ return ResponseEntity.ok(repo.findAll()); }
   @GetMapping("/health") public String health(){ return "ok"; }
 }
-
