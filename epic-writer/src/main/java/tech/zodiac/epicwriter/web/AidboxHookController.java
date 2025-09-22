@@ -1,6 +1,8 @@
 package tech.zodiac.epicwriter.web;
 
 import com.fasterxml.jackson.databind.JsonNode;
+
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -10,6 +12,7 @@ import tech.zodiac.epicwriter.domain.ObservationEvent;
 import tech.zodiac.epicwriter.repo.ObservationEventRepository;
 
 import java.time.Instant;
+import java.util.Collections;
 import java.util.Map;
 import java.util.Objects;
 
@@ -45,7 +48,13 @@ public class AidboxHookController {
   @PostMapping("/aidbox-hook")
   public ResponseEntity<?> handle(
       @RequestHeader(value = "X-Aidbox-Token", required = false) String sig,
-      @RequestBody JsonNode body) {
+      @RequestBody JsonNode body, HttpServletRequest request) {
+        // Yipeng 9.19 update
+        log.info("=== Webhook received ===");
+        log.info("Headers: {}", Collections.list(request.getHeaderNames()));
+        log.info("Token received: {}", sig);
+        log.info("Expected token: {}", token);
+        log.info("Body: {}", body.toPrettyString());
 
     // 1) Auth: reject if missing/wrong token (401)
     if (token != null && !token.isBlank() && !Objects.equals(token, sig)) {

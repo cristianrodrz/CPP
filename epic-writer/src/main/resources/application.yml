@@ -8,7 +8,7 @@ spring:
     password: ${SPRING_DATASOURCE_PASSWORD}
   jpa:
     hibernate:
-      ddl-auto: update     # 本周先自动建表，周后续可改成 validate
+      ddl-auto: update   
     properties:
       hibernate.jdbc.time_zone: UTC
   jackson:

@@ -99,6 +99,7 @@ services:
   epic-writer:
     build: ./epic-writer           # build a image based on epic-writer DockerFile
     image: epic-writer:latest
+    container_name: epic-writer    # Yipeng 9.19 update
     ports:
       - "8082:8080"                # local machine 8082 → container 8080
     environment:
