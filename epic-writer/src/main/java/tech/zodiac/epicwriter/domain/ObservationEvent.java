@@ -44,7 +44,13 @@ public class ObservationEvent {
     @Column(name = "received_at", nullable = false)
     private Instant receivedAt;
 
-    public enum Status { PENDING, PROCESSED, FAILED }
+    public enum Status { PENDING, PROCESSED, FAILED, SUCCESS, QUEUED_NO_PATIENT, ERROR_4XX, ERROR_5XX }
+
+    @Column(name = "error_message", length = 1024)
+    private String errorMessage;
+
+    @Column(name = "epic_response", columnDefinition = "TEXT")
+    private String epicResponse;
 
     /** when not upload receivedAt, automatic fill out current time */
     @PrePersist

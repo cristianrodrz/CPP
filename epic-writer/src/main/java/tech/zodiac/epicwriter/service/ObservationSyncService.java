@@ -35,7 +35,11 @@ public class ObservationSyncService {
     @Value("${AIDBOX_CLIENT_ID:root}")
     private String clientId;
 
-    @Value("${AIDBOX_CLIENT_SECRET}")
+/*     @Value("${AIDBOX_CLIENT_SECRET}")
+    private String clientSecret; */
+
+    // Yipeng 9.28 update for test h2 database
+    @Value("${AIDBOX_CLIENT_SECRET:hZpB2JalNt}")
     private String clientSecret;
 
     private String accessToken = null;

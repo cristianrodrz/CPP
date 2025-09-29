@@ -17,11 +17,18 @@ import java.util.List;
 public class ObservationEventProcessor {
 
     private final ObservationEventRepository repo;
+    private final EpicObservationSender epicSender;
+
+    // ===== NEW: single-event API so controllers can trigger immediately =====
+    // ADD
+    @Transactional
+    public void process(ObservationEvent e) {
+        handleOne(e);     // do the work
+        repo.save(e);     // persist the new status/id
+    }
 
     /**
-     * every 3s process a batch of PENDING event.。
-     * Running a single instance is sufficient; if we need to process multiple instances concurrently 
-     * in the future, we can perform "preemption/locking" expansion.
+     * every 3s process a batch of PENDING events.
      */
     @Transactional
     @Scheduled(fixedDelay = 3000)
@@ -30,26 +37,42 @@ public class ObservationEventProcessor {
         if (batch.isEmpty()) return;
 
         log.info("Processing {} pending observation events", batch.size());
-
         for (ObservationEvent e : batch) {
-            try {
-                // TODO: Implement our actual business processing here:
-                //  For example: map/validate Observation → send to Epic → record audit, etc.
-                //  Here, use placeholder logic to simulate "success processing":
-                log.debug("Processing obsId={}", e.getObservationId());
-
-                // processed success → mark as PROCESSED
-                e.setStatus(Status.PROCESSED);
-
-                // If we need to write processing time/remarks, we can add another field in the entity
-
-            } catch (Exception ex) {
-                log.error("Process failed, obsId={}", e.getObservationId(), ex);
-                e.setStatus(Status.FAILED);
-                // Record the failure reason field (if errorMessage is added to the entity) if needed
-            }
+            handleOne(e);   // CHANGE: reuse the same logic
+            repo.save(e);   // persist per item
         }
-        // @Transactional will flush at the end of the method
+    }
+
+    // ===== Extracted core logic, shared by both paths =====
+    private void handleOne(ObservationEvent e) {
+        try {
+            log.debug("Processing obsId={} (event id={})", e.getObservationId(), e.getId());
+            String epicId = epicSender.sendObservationToEpic(e.getPayload());
+            e.setStatus(Status.PROCESSED);
+            e.setObservationId(epicId);
+            log.info("Event {} processed successfully, epicId={}", e.getId(), epicId);
+            
+        } catch (RuntimeException ex) {
+            String msg = ex.getMessage() == null ? "" : ex.getMessage();
+            e.setErrorMessage(msg);  // Store error for debugging
+            
+            if (msg.contains("Epic error 400")) {
+                e.setStatus(Status.ERROR_4XX);
+                log.warn("Epic 400 error for event {}: {}", e.getId(), msg);
+            } else if (msg.contains("Epic error 401")) {
+                // Token expired, should trigger refresh
+                e.setStatus(Status.PENDING);  // Retry later
+                log.warn("Auth error, marking for retry: {}", msg);
+            } else {
+                e.setStatus(Status.FAILED);
+                log.error("Epic send failed for event {}: {}", e.getId(), msg);
+            }
+        } catch (Exception ex) {
+            log.error("Unexpected error processing event {}", e.getId(), ex);
+            e.setStatus(Status.FAILED);
+            e.setErrorMessage(ex.getMessage());
+        }
     }
 }
+
 

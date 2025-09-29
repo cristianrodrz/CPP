@@ -107,15 +107,50 @@ services:
     ports:
       - "8082:8080"                # local machine 8082 → container 8080
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/${MYSQL_DATABASE}
-      SPRING_DATASOURCE_USERNAME: root
-      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      #SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/${MYSQL_DATABASE}
+      #SPRING_DATASOURCE_USERNAME: root
+      #SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      SPRING_PROFILES_ACTIVE: h2
       AIDBOX_WEBHOOK_TOKEN: ${AIDBOX_WEBHOOK_TOKEN:-any-secret} # -changeme or -any-secret
       # Yipeng 9.22 update for subscription issues
       AIDBOX_BASE_URL: http://aidbox:8080
       AIDBOX_TOKEN_URL: http://aidbox:8080/auth/token
       AIDBOX_CLIENT_ID: root
       AIDBOX_CLIENT_SECRET: hZpB2JalNt
+      # Yipeng 9.28 update for Epic FHIR access
+      EPIC_CLIENT_ID: 47ed6552-df26-4e36-8941-97605187a432
+      EPIC_TOKEN_ENDPOINT: https://fhir.epic.com/interconnect-fhir-oauth/oauth2/token
+      EPIC_FHIR_BASE_URL: https://fhir.epic.com/interconnect-fhir-oauth/api/FHIR/R4
+      EPIC_PRIVATE_KEY: |-
+        -----BEGIN PRIVATE KEY-----
+        MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQCtf1XUyrfQirms
+        erijTDCKbO0/5GPQsji8nnxu547nr+Ldwd4knepq35h4BFjtzJL3MxkQFeq21iSO
+        yxcMw3oefqxEO/3npmc/pHopKPcb6DjJ+wUMatSAoWK+gyMj4GfuFHl99AzU51Yd
+        Qi+IYpM7MhJK1e53lsxcd4RMttyd3gXDf0VC0+6tQ8H7QXAZXL3oZrB/4zRQF5dc
+        p20OnCwcUYmL48c2vZAGxrL1ZSM9dyHfrKvxEFlawwR0thBaNm0vksUqI9Wx0adI
+        Jm8QpHgCewQZQ/PVomadkoDmhfuV7IuHXxdhlpsJmiwS3ppjZ2jqe/5MkrCo8WNu
+        /at6TR1RAgMBAAECggEAA+uGXDA3XoAf6Vh9fv0L9Li41JJ7ud2pAAQBsjzLowr7
+        kICenQuvXfpO1tlcTAUtBeZS6OTh4H8upMZMb0akZfd9O25ykm8VUqAL/Y2WJbyF
+        ufSQvOLWCdD7quvKGbeqiXvPcevXdWEDtlYGPmnhwzripGu4f126INW3eMdB7VQr
+        G7TRQMLNRg+kAZYeCP2euFet1AYf2vLGCspW4dNLZw2VwO4eeWL9n/7MRatOMmD6
+        smqGvHpRdCj6TQ7D+3ZUEv2XH4o5qyS67sQO4dCVNK0p40bFE+9ccTiu82wQbSaM
+        TBSCX1SiEntan/9vdxYSs7SbyyTyPJP1BssVlm+CtQKBgQDbUkZNmSyvEWarqY8p
+        sgyJ7ZSjeNChJkxjG/xFqis5vcFz6NELBAWkh7zk8KJViaJE9emqhuv97XYJ94Ds
+        6gjZrUhFff8eH85jWnfhqKnkSNM0s5cf8xwd0SG8YDfsDtRT28MP2xozJNJ5Obx5
+        o/XNviGC+wx8i1Ft4bPlCLSGdQKBgQDKgzcov6S8U3uRdfAPfmjus9NGWOYT6DRo
+        EF4ahvHLG4dYEMp8UOSb13uEYAfwCBUpx1y3raTz1EQJ05h0RBTvCjGVY+dOhaAw
+        WZBbuT2yPOXoedUMeCrZZyazIaPLdc98J23KcCO7gdDi5IiGktUud3Yvz24FLFRu
+        9ehrBvO37QKBgQCQ7Lr8B92ZCZyYjoDFgpv6gH2Zz/m8ovwS+aknt5y8mQE+QHfy
+        GYRJBlDxz3jVoQ8TFpSDVIiY0NMRHvWYl8WlYXXCRdHQ7B+LU3qoKLWq3dyClLGm
+        MRVBNrJeMg6B9AKmLy+kSJn1db2G0XoTvx5sB9lJHe9QVRdHzr7691ejCQKBgAag
+        BE3w9xKyKHi5wwC+wfANMfw7LEu6bPx6jJmRkJd0bxkSc41dmB0BD6lk+t1/ZjHX
+        s9DOfXb8mr03juU+1PB9BOI+QnLvLC5ov7BAfyQ1mc/hLHcb90rldP6nOxSM5hzJ
+        rW3R/VlFBfBmSZEdfJvojJVD0/WXXavDn7bgo1iBAoGAIBREsKd8N8BG/znZhfpt
+        XQF5mXUmRUYO0PWLYgPbOvYshLJ8Hf0UjT+WBKtmJElv5XyDgxB9EwIl+nrnlNbd
+        ckEeZpW+d6pRKlYjU6WqnMxTNaemwh68uozJbTj4polbabKZEufqzSsby0f32g95
+        xsOdHtSI/FZTcLlejlSw+OE=
+        -----END PRIVATE KEY-----
+
     depends_on:
       - db
       - aidbox

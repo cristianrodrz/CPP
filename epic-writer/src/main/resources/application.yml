@@ -21,3 +21,10 @@ logging:
 
 app:
   webhookToken: ${AIDBOX_WEBHOOK_TOKEN:changeme}
+
+# Yipeng 9.27 add Epic config
+epic:
+  client-id: ${EPIC_CLIENT_ID:your-client-id-here}
+  private-key: ${EPIC_PRIVATE_KEY:your-private-key-here}
+  token-endpoint: ${EPIC_TOKEN_ENDPOINT:https://fhir.epic.com/interconnect-fhir-oauth/oauth2/token}
+  fhir-base-url: ${EPIC_FHIR_BASE_URL:https://fhir.epic.com/interconnect-fhir-oauth/api/FHIR/R4}

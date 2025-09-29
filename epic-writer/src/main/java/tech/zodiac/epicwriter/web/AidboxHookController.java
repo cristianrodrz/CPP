@@ -9,7 +9,7 @@ import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 import tech.zodiac.epicwriter.domain.ObservationEvent;
 import tech.zodiac.epicwriter.repo.ObservationEventRepository;
-
+import tech.zodiac.epicwriter.service.ObservationEventProcessor;
 import java.time.Instant;
 import java.util.*;
 
@@ -19,6 +19,7 @@ import java.util.*;
 public class AidboxHookController {
 
   private final ObservationEventRepository repo;
+  private final ObservationEventProcessor processor;
 
   // Read from env:AIDBOX_WEBHOOK_TOKEN first; fallback to app.webhookToken; default "any-secret"
   @Value("${AIDBOX_WEBHOOK_TOKEN:${app.webhookToken:any-secret}}")
@@ -26,7 +27,7 @@ public class AidboxHookController {
 
   // Accept both application/json and application/fhir+json
   @PostMapping(
-      value = "/aidbox-hook",
+      value = {"/aidbox-hook", "/webhook/observation"},
       consumes = {"application/json", "application/fhir+json"}
   )
   public ResponseEntity<?> handle(
@@ -82,6 +83,7 @@ public class AidboxHookController {
         .receivedAt(Instant.now())
         .build();
     repo.save(event);
+    processor.process(event);
 
     // Extract representative code (support both valueQuantity and component Observations)
     String code = extractCode(obs);
