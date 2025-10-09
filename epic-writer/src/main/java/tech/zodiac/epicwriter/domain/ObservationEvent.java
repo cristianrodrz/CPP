@@ -26,7 +26,7 @@ public class ObservationEvent {
     private String resourceType;
 
     /** FHIR Observation's id（contain index，easy to existsByObservationId query） */
-    @Column(name = "observation_id", length = 64, nullable = false)
+    @Column(name = "observation_id", length = 128 /*or 256*/, nullable = true)
     private String observationId;
 
     /** Event status */
