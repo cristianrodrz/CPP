@@ -28,3 +28,12 @@ epic:
   private-key: ${EPIC_PRIVATE_KEY:your-private-key-here}
   token-endpoint: ${EPIC_TOKEN_ENDPOINT:https://fhir.epic.com/interconnect-fhir-oauth/oauth2/token}
   fhir-base-url: ${EPIC_FHIR_BASE_URL:https://fhir.epic.com/interconnect-fhir-oauth/api/FHIR/R4}
+
+# Yipeng 10.13 add SMART on FHIR config
+smart:
+  client-id: ${SMART_CLIENT_ID}
+  client-secret: ${SMART_CLIENT_SECRET}
+  authorize-url: ${SMART_AUTH_URL:https://fhir.epic.com/interconnect-fhir-oauth/oauth2/authorize}
+  token-url: ${SMART_TOKEN_URL:https://fhir.epic.com/interconnect-fhir-oauth/oauth2/token}
+  redirect-uri: ${SMART_REDIRECT_URI:http://localhost:8082/oauth/callback}
+  fhir-base-url: ${EPIC_FHIR_BASE_URL}

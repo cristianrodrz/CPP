@@ -117,6 +117,13 @@ services:
       AIDBOX_TOKEN_URL: http://aidbox:8080/auth/token
       AIDBOX_CLIENT_ID: root
       AIDBOX_CLIENT_SECRET: hZpB2JalNt
+      # Yipeng 10.13 add SMART on FHIR config
+      SMART_CLIENT_ID: ${SMART_CLIENT_ID}
+      SMART_CLIENT_SECRET: ${SMART_CLIENT_SECRET}
+      SMART_REDIRECT_URI: ${SMART_REDIRECT_URI}
+      SMART_AUTH_URL: ${SMART_AUTH_URL}
+      SMART_TOKEN_URL: ${SMART_TOKEN_URL}
+
       # Yipeng 9.28 update for Epic FHIR access
       EPIC_CLIENT_ID: 47ed6552-df26-4e36-8941-97605187a432
       EPIC_TOKEN_ENDPOINT: https://fhir.epic.com/interconnect-fhir-oauth/oauth2/token
