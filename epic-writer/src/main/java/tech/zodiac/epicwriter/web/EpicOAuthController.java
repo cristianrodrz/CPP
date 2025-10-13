@@ -123,7 +123,7 @@ public class EpicOAuthController {
             log.info("Successfully obtained access token and patient ID: {}", patientId);
             
             // For now, just return the patient ID as requested
-            // In the future, you might want to store this in your database
+            // In the future, we might want to store this in our database
             return ResponseEntity.ok(Map.of(
                 "success", true,
                 "patientId", patientId,
